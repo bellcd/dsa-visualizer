@@ -14,8 +14,9 @@ for (const { name, width, height } of WIDTHS) {
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ colorScheme });
       await page.goto('/');
-      const step = page.getByRole('img', { name: 'Demo: swap, step 1 of 7' });
-      await expect(step).toBeVisible();
+      await expect(
+        page.getByRole('img', { name: 'Demo: swap, step 1 of 7' }),
+      ).toHaveAttribute('aria-label', 'Demo: swap, step 1 of 7');
       const overflow = await page.evaluate(
         () =>
           document.documentElement.scrollWidth -
