@@ -49,6 +49,11 @@ test('check-no-npx fails on npm exec passed to spawnSync', () => {
   expect(result.status).toBe(1);
 });
 
+test('check-no-npx fails on npm exec passed to a wrapper function', () => {
+  const { result } = check('probe.js', "run('npm', ['exec', 'biome']);\n");
+  expect(result.status).toBe(1);
+});
+
 test('check-no-npx fails on npm exec in a spawnSync call wrapped the way biome format lays it out', () => {
   const { result, file } = check(
     'probe.js',

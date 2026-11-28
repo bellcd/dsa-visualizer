@@ -14,8 +14,7 @@ const OWN_FILES = new Set([
 
 const SHELL_NPX = /(^|[\s;&|(`'"])npx($|[\s'"`])/;
 const SHELL_NPM_EXEC = /(^|[\s;&|(`'"])npm\s+exec($|[\s'"`])/;
-const SPAWN_NPM_EXEC =
-  /\b(?:spawn|spawnSync|exec|execSync)\s*\(\s*['"`]npm['"`]\s*,\s*\[\s*['"`]exec['"`]/g;
+const SPAWN_NPM_EXEC = /['"`]npm['"`]\s*,\s*\[\s*['"`]exec['"`]/g;
 
 function isShellNpx(line) {
   return SHELL_NPX.test(line) || SHELL_NPM_EXEC.test(line);
