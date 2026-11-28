@@ -88,13 +88,13 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
       }),
     );
 
-    spec.pinned.forEach((pinned) => {
+    for (const pinned of spec.pinned) {
       test(`4. pinned counts: ${JSON.stringify(pinned.input)}`, () => {
         const recordedTrace = run(pinned.input);
         expect(recordedTrace.stats).toEqual(pinned.stats);
         if ('result' in pinned)
           expect(recordedTrace.result).toEqual(pinned.result);
       });
-    });
+    }
   });
 }
