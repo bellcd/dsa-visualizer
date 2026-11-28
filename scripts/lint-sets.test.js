@@ -281,6 +281,61 @@ test('strict lint set accepts a loop outside a test body in a test file', () => 
   expect(lintTestSource('probe.test.ts', source).status).toBe(0);
 });
 
+const GENERATE_MESSAGE =
+  'Do not generate tests in a loop or iteration callback. Spell each case out as its own `test` with a title naming the whole behavior.';
+
+test('strict lint set rejects a loop in a three-argument test body', () => {
+  const source =
+    "import { expect, test } from 'vitest';\ntest('x', () => {\nfor (const n of [1, 2]) { expect(n).toBe(n); }\n}, 1000);\n";
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(LOOP_MESSAGE);
+});
+
+test('strict lint set rejects a loop in a test.skip body', () => {
+  const source =
+    "import { expect, test } from 'vitest';\ntest.skip('x', () => {\nfor (const n of [1, 2]) { expect(n).toBe(n); }\n});\n";
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(LOOP_MESSAGE);
+});
+
+test('strict lint set rejects reduce with an initial value and an expect in a test body', () => {
+  const source = inTest(
+    '[1, 2].reduce((sum, n) => { expect(n).toBe(n); return sum + n; }, 0);',
+  );
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(LOOP_MESSAGE);
+});
+
+test('strict lint set rejects a for...of generating tests in a describe', () => {
+  const source =
+    "import { describe, expect, test } from 'vitest';\ndescribe('d', () => {\nfor (const n of [1, 2]) { test('n', () => { expect(n).toBe(n); }); }\n});\n";
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(GENERATE_MESSAGE);
+});
+
+test('strict lint set rejects a forEach generating tests in a describe', () => {
+  const source =
+    "import { describe, expect, test } from 'vitest';\ndescribe('d', () => {\n[1, 2].forEach((n) => { test('n', () => { expect(n).toBe(n); }); });\n});\n";
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(GENERATE_MESSAGE);
+});
+
+test('strict lint set accepts test/contract.ts, which generates tests from pinned cases', () => {
+  const result = spawnSync(
+    './node_modules/.bin/biome',
+    ['lint', 'test/contract.ts'],
+    {
+      encoding: 'utf8',
+    },
+  );
+  expect(result.status).toBe(0);
+});
+
 test('strict lint set rejects test.each and says to spell the cases out', () => {
   const source =
     "import { test } from 'vitest';\ntest.each([1, 2])('x %s', () => {});\n";

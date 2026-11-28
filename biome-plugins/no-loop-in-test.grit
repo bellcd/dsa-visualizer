@@ -6,7 +6,7 @@ or {
   JsForInStatement(),
   JsWhileStatement(),
   JsDoWhileStatement(),
-  `$_.$method($callback)` where {
+  `$_.$method($...)` as $call where {
     $method <: or {
       `forEach`,
       `map`,
@@ -16,16 +16,31 @@ or {
       `every`,
       `reduce`
     },
-    $callback <: contains or {
+    $call <: contains or {
       `expect($_)`,
-      `test($_, $_)`,
-      `it($_, $_)`
+      `test($...)`,
+      `it($...)`,
+      `test.$_($...)`,
+      `it.$_($...)`
     }
   }
 } as $loop where {
-  $loop <: within or {
-    `test($_, $_)`,
-    `it($_, $_)`
-  },
-  register_diagnostic(span=$loop, message="Do not loop in a test body. Spell each case out as its own assertion line, even when that repeats the matcher and the expected value.")
+  // NOTE: algorithmContract generates tests from each algorithm's pinned cases, so it cannot spell them out.
+  $filename <: not r".*test/contract\.ts$",
+  if ($loop <: contains or {
+    `test($...)`,
+    `it($...)`,
+    `test.$_($...)`,
+    `it.$_($...)`
+  }) {
+    register_diagnostic(span=$loop, message="Do not generate tests in a loop or iteration callback. Spell each case out as its own `test` with a title naming the whole behavior.")
+  } else {
+    $loop <: within or {
+      `test($...)`,
+      `it($...)`,
+      `test.$_($...)`,
+      `it.$_($...)`
+    },
+    register_diagnostic(span=$loop, message="Do not loop in a test body. Spell each case out as its own assertion line, even when that repeats the matcher and the expected value.")
+  }
 }
