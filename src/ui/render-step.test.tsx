@@ -123,7 +123,9 @@ test('renderStep outlines both items of a compare', () => {
   const html = markupAt(1);
   expect(html).toContain('<g class="bar compare" data-id="0">');
   expect(html).toContain('<g class="bar compare" data-id="1">');
-  expect(html).toContain('<rect class="outline compare" x="31.8" y="143"');
+  expect(html).toContain(
+    '<rect class="outline compare" x="31.799999999999997" y="143"',
+  );
 });
 
 test('renderStep outlines only the item of a compareValue', () => {
@@ -134,7 +136,9 @@ test('renderStep outlines only the item of a compareValue', () => {
 
 test('renderStep emphasizes both items of a swap', () => {
   const html = markupAt(2);
-  expect(html).toContain('<rect class="outline swap" x="31.8" y="173"');
+  expect(html).toContain(
+    '<rect class="outline swap" x="31.799999999999997" y="173"',
+  );
   expect(html.split('outline swap').length - 1).toBe(2);
 });
 

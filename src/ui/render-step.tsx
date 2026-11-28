@@ -1,4 +1,5 @@
 import type { Item, Marks, Operation, Step, Trace } from '../trace/index.js';
+import { statKey } from '../trace/operations.js';
 
 const WIDTH = 640;
 const PADDING = 24;
@@ -8,11 +9,6 @@ const RANGE_LABEL_HEIGHT = 16;
 const ARROW_HEIGHT = 20;
 const ROW_HEIGHT = 20;
 const TAG_PALETTE_SIZE = 6;
-const STAT_OPERATIONS: Record<string, string[]> = {
-  compares: ['compare', 'compareValue'],
-  swaps: ['swap'],
-  sets: ['set'],
-};
 
 type ArrayLayout = {
   name: string;
@@ -169,7 +165,7 @@ function Bars(props: { layout: ArrayLayout; step: Step; allTags: string[] }) {
             {highlight === undefined ? null : (
               <rect
                 className={`outline ${highlight.kind}`}
-                x={Number((x - 3).toFixed(2))}
+                x={x - 3}
                 y={y - 3}
                 width={layout.barWidth + 6}
                 height={barHeight + 6}
@@ -299,10 +295,9 @@ function Rows(props: {
 }
 
 function statsSoFar(trace: Trace, index: number): Array<[string, string]> {
-  const operations = trace.steps.slice(0, index + 1).map((s) => s.operation.op);
+  const keys = trace.steps.slice(0, index + 1).map((s) => statKey(s.operation));
   return Object.keys(trace.stats).map((name) => {
-    const counted = STAT_OPERATIONS[name] ?? [];
-    const count = operations.filter((op) => counted.includes(op)).length;
+    const count = keys.filter((key) => key === name).length;
     return [name, String(count)];
   });
 }
@@ -324,32 +319,34 @@ function Pseudocode(props: { trace: Trace; step: Step; y: number }) {
           {`depth ${step.depth}`}
         </text>
       )}
-      {trace.algorithm.pseudocode.map((text, row) => {
-        const current = step.line === row;
-        return (
-          <g
-            key={text}
-            className={current ? 'code-line current' : 'code-line'}
-            aria-current={current ? 'step' : undefined}
-          >
-            <rect
-              className="code-highlight"
-              x={PADDING - 4}
-              y={y + ROW_HEIGHT * row + 6}
-              width={WIDTH - 2 * PADDING + 8}
-              height={ROW_HEIGHT}
-            />
-            <text
-              className="code-text"
-              x={PADDING}
-              y={y + ROW_HEIGHT * (row + 1) + 4}
-              xmlSpace="preserve"
+      {trace.algorithm.pseudocode
+        .map((text, row) => ({ text, row }))
+        .map(({ text, row }) => {
+          const current = step.line === row;
+          return (
+            <g
+              key={row}
+              className={current ? 'code-line current' : 'code-line'}
+              aria-current={current ? 'step' : undefined}
             >
-              {text}
-            </text>
-          </g>
-        );
-      })}
+              <rect
+                className="code-highlight"
+                x={PADDING - 4}
+                y={y + ROW_HEIGHT * row + 6}
+                width={WIDTH - 2 * PADDING + 8}
+                height={ROW_HEIGHT}
+              />
+              <text
+                className="code-text"
+                x={PADDING}
+                y={y + ROW_HEIGHT * (row + 1) + 4}
+                xmlSpace="preserve"
+              >
+                {text}
+              </text>
+            </g>
+          );
+        })}
     </g>
   );
 }
@@ -362,11 +359,11 @@ function StepView(props: { trace: Trace; index: number }) {
   }
   const allTags = tagNames(trace);
   let y = 8;
-  const arrays: Array<{ layout: ArrayLayout }> = [];
+  const arrays: ArrayLayout[] = [];
   for (const [name, structure] of Object.entries(step.state)) {
     if (structure.kind !== 'array') continue;
     const layout = layoutArray({ trace, name, items: structure.items, top: y });
-    arrays.push({ layout });
+    arrays.push(layout);
     y += layout.height + ARROW_HEIGHT * 2 + 16;
   }
   const legendY = y;
@@ -390,7 +387,7 @@ function StepView(props: { trace: Trace; index: number }) {
       role="img"
       aria-label={`${trace.algorithm.name}, step ${index + 1} of ${trace.steps.length}`}
     >
-      {arrays.map(({ layout }) => (
+      {arrays.map((layout) => (
         <g key={layout.name} className="array" data-structure={layout.name}>
           <Ranges layout={layout} marks={step.marks} />
           <Bars layout={layout} step={step} allTags={allTags} />
