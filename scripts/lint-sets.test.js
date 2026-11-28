@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 
@@ -181,6 +181,18 @@ function lintTestSource(fileName, source) {
   }
 }
 
+function lintRootTestDirSource(source) {
+  const file = join(process.cwd(), 'test', `lint-probe-${process.pid}.ts`);
+  writeFileSync(file, source);
+  try {
+    return spawnSync('./node_modules/.bin/biome', ['lint', file], {
+      encoding: 'utf8',
+    });
+  } finally {
+    unlinkSync(file);
+  }
+}
+
 const LOOP_MESSAGE =
   'Do not loop in a test body. Spell each case out as its own assertion line, even when that repeats the matcher and the expected value.';
 const EACH_MESSAGE =
@@ -216,6 +228,29 @@ test('strict lint set rejects a for...in loop in a test body', () => {
 test('strict lint set rejects a while loop in a test body', () => {
   const source = inTest('let i = 0; while (i < 2) { expect(i).toBe(i); i++; }');
   const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(LOOP_MESSAGE);
+});
+
+test('strict lint set rejects a do...while loop in a test body', () => {
+  const source = inTest(
+    'let i = 0; do { expect(i).toBe(i); i++; } while (i < 2);',
+  );
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(LOOP_MESSAGE);
+});
+
+test('strict lint set rejects a loop in a test body in a .test.tsx file', () => {
+  const source = inTest('for (const n of [1, 2]) { expect(n).toBe(n); }');
+  const result = lintTestSource('probe.test.tsx', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(LOOP_MESSAGE);
+});
+
+test('strict lint set rejects a loop in a test body in a file under test/', () => {
+  const source = inTest('for (const n of [1, 2]) { expect(n).toBe(n); }');
+  const result = lintRootTestDirSource(source);
   expect(result.status).toBe(1);
   expect(result.stderr).toContain(LOOP_MESSAGE);
 });
