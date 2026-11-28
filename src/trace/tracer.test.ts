@@ -35,6 +35,16 @@ const run = (
 const ops = (values: number[], fn: (t: ArrayTracer) => unknown) =>
   run(values, fn).steps.map((s) => s.operation.op);
 
+const steps = (count: number) =>
+  trace(
+    def((t) => {
+      for (let index = 0; index < count; index++) {
+        t.step();
+      }
+    }),
+    { values: [] },
+  );
+
 describe('trace()', () => {
   test('builds the envelope from the def and input', () => {
     const recordedTrace = trace(
@@ -538,13 +548,6 @@ describe('errors', () => {
   });
 
   test('more than 10,000 steps throws TraceLimitExceeded', () => {
-    const steps = (n: number) =>
-      trace(
-        def((t) => {
-          for (let k = 0; k < n; k++) t.step();
-        }),
-        { values: [] },
-      );
     expect(steps(MAX_STEPS - 2).steps).toHaveLength(MAX_STEPS);
     expect(() => steps(MAX_STEPS - 1)).toThrow(TraceLimitExceeded);
     expect(() => steps(MAX_STEPS * 2)).toThrow(TraceLimitExceeded);

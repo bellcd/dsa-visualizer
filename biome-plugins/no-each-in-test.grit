@@ -1,0 +1,9 @@
+language js
+
+or {
+  `test.each($_)`,
+  `it.each($_)`,
+  `describe.each($_)`
+} as $call where {
+  register_diagnostic(span=$call, message="Do not parametrise with `.each`. Spell each case out as its own `test` with a title naming the whole behavior.")
+}
