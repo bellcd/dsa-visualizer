@@ -20,5 +20,15 @@
     "./biome-plugins/no-negative-index-slicing.grit",
     "./biome-plugins/no-tr-name.grit",
     "./biome-plugins/no-type-assertion.grit"
+  ],
+  "overrides": [
+    {
+      "includes": ["**/*.test.ts", "**/*.test.tsx", "test/**"],
+      "plugins": [
+        "./biome-plugins/no-each-in-test.grit",
+        "./biome-plugins/no-loop-in-test.grit",
+        "./biome-plugins/no-presence-only-assertion.grit"
+      ]
+    }
   ]
 }

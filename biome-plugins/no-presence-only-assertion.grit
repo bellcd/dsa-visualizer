@@ -1,0 +1,8 @@
+language js
+
+or {
+  `$_.toBeDefined()`,
+  `$_.not.toBeUndefined()`
+} as $call where {
+  register_diagnostic(span=$call, message="Do not assert only that a value exists. Assert the exact value, e.g. `expect(actual).toBe('expected')` or `toEqual(expected)`.")
+}

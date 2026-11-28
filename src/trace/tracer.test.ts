@@ -541,7 +541,7 @@ describe('errors', () => {
     const steps = (n: number) =>
       trace(
         def((t) => {
-          for (let k = 0; k < n; k++) t.step();
+          Array.from({ length: n }, () => t.step());
         }),
         { values: [] },
       );

@@ -167,3 +167,130 @@ test('strict lint set accepts value indexing with a literal', () => {
     lintSource('const items = [1];\nexport const x = items[0];\n').status,
   ).toBe(0);
 });
+
+function lintTestSource(fileName, source) {
+  const directory = mkdtempSync(join(process.cwd(), 'lint-probe-'));
+  try {
+    const file = join(directory, fileName);
+    writeFileSync(file, source);
+    return spawnSync('./node_modules/.bin/biome', ['lint', file], {
+      encoding: 'utf8',
+    });
+  } finally {
+    rmSync(directory, { recursive: true });
+  }
+}
+
+const LOOP_MESSAGE =
+  'Do not loop in a test body. Spell each case out as its own assertion line, even when that repeats the matcher and the expected value.';
+const EACH_MESSAGE =
+  'Do not parametrise with `.each`. Spell each case out as its own `test` with a title naming the whole behavior.';
+const DEFINED_MESSAGE =
+  "Do not assert only that a value exists. Assert the exact value, e.g. `expect(actual).toBe('expected')` or `toEqual(expected)`.";
+
+function inTest(body) {
+  return `import { expect, test } from 'vitest';\ntest('x', () => {\n${body}\n});\n`;
+}
+
+test('strict lint set rejects a for...of loop in a test body and says to spell the cases out', () => {
+  const source = inTest('for (const n of [1, 2]) { expect(n).toBe(n); }');
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(LOOP_MESSAGE);
+});
+
+test('strict lint set rejects a for loop in a test body', () => {
+  const source = inTest('for (let i = 0; i < 2; i++) { expect(i).toBe(i); }');
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(LOOP_MESSAGE);
+});
+
+test('strict lint set rejects a for...in loop in a test body', () => {
+  const source = inTest('for (const k in { a: 1 }) { expect(k).toBe(k); }');
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(LOOP_MESSAGE);
+});
+
+test('strict lint set rejects a while loop in a test body', () => {
+  const source = inTest('let i = 0; while (i < 2) { expect(i).toBe(i); i++; }');
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(LOOP_MESSAGE);
+});
+
+test('strict lint set rejects forEach with an expect in a test body', () => {
+  const source = inTest('[1, 2].forEach((n) => { expect(n).toBe(n); });');
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(LOOP_MESSAGE);
+});
+
+test('strict lint set accepts map without an expect in a test body', () => {
+  const source = inTest(
+    'const doubled = [1, 2].map((n) => n * 2);\nexpect(doubled).toEqual([2, 4]);',
+  );
+  expect(lintTestSource('probe.test.ts', source).status).toBe(0);
+});
+
+test('strict lint set accepts a loop in a non-test source file', () => {
+  const source =
+    'export function sum(a) { let s = 0; for (const n of a) { s += n; } return s; }\n';
+  expect(lintTestSource('sum.ts', source).status).toBe(0);
+});
+
+test('strict lint set accepts a loop outside a test body in a test file', () => {
+  const source =
+    'export function sum(a) { let s = 0; for (const n of a) { s += n; } return s; }\n';
+  expect(lintTestSource('probe.test.ts', source).status).toBe(0);
+});
+
+test('strict lint set rejects test.each and says to spell the cases out', () => {
+  const source =
+    "import { test } from 'vitest';\ntest.each([1, 2])('x %s', () => {});\n";
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(EACH_MESSAGE);
+});
+
+test('strict lint set rejects it.each', () => {
+  const source =
+    "import { it } from 'vitest';\nit.each([1, 2])('x %s', () => {});\n";
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(EACH_MESSAGE);
+});
+
+test('strict lint set rejects describe.each', () => {
+  const source =
+    "import { describe } from 'vitest';\ndescribe.each([1, 2])('x %s', () => {});\n";
+  const result = lintTestSource('probe.test.ts', source);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(EACH_MESSAGE);
+});
+
+test('strict lint set rejects toBeDefined and says to assert the exact value', () => {
+  const result = lintTestSource(
+    'probe.test.ts',
+    inTest('expect(1).toBeDefined();'),
+  );
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(DEFINED_MESSAGE);
+});
+
+test('strict lint set rejects not.toBeUndefined', () => {
+  const result = lintTestSource(
+    'probe.test.ts',
+    inTest('expect(1).not.toBeUndefined();'),
+  );
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(DEFINED_MESSAGE);
+});
+
+test('strict lint set accepts toBeUndefined and an exact value assertion', () => {
+  const source = inTest(
+    'expect(undefined).toBeUndefined();\nexpect(1).toBe(1);',
+  );
+  expect(lintTestSource('probe.test.ts', source).status).toBe(0);
+});

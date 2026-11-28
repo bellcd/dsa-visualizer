@@ -1,0 +1,31 @@
+language js
+
+or {
+  JsForStatement(),
+  JsForOfStatement(),
+  JsForInStatement(),
+  JsWhileStatement(),
+  JsDoWhileStatement(),
+  `$_.$method($callback)` where {
+    $method <: or {
+      `forEach`,
+      `map`,
+      `flatMap`,
+      `filter`,
+      `some`,
+      `every`,
+      `reduce`
+    },
+    $callback <: contains or {
+      `expect($_)`,
+      `test($_, $_)`,
+      `it($_, $_)`
+    }
+  }
+} as $loop where {
+  $loop <: within or {
+    `test($_, $_)`,
+    `it($_, $_)`
+  },
+  register_diagnostic(span=$loop, message="Do not loop in a test body. Spell each case out as its own assertion line, even when that repeats the matcher and the expected value.")
+}
