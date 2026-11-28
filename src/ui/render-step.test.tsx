@@ -123,9 +123,7 @@ test('renderStep outlines both items of a compare', () => {
   const html = markupAt(1);
   expect(html).toContain('<g class="bar compare" data-id="0">');
   expect(html).toContain('<g class="bar compare" data-id="1">');
-  expect(html).toContain(
-    '<rect class="outline compare" x="31.799999999999997" y="143"',
-  );
+  expect(outlineX(html, 'compare', '143')).toBeCloseTo(31.8);
 });
 
 test('renderStep outlines only the item of a compareValue', () => {
@@ -136,9 +134,7 @@ test('renderStep outlines only the item of a compareValue', () => {
 
 test('renderStep emphasizes both items of a swap', () => {
   const html = markupAt(2);
-  expect(html).toContain(
-    '<rect class="outline swap" x="31.799999999999997" y="173"',
-  );
+  expect(outlineX(html, 'swap', '173')).toBeCloseTo(31.8);
   expect(html.split('outline swap').length - 1).toBe(2);
 });
 
@@ -203,3 +199,10 @@ test('renderStep throws for a step index outside the trace', () => {
     'Step 7 is out of range',
   );
 });
+
+function outlineX(html: string, kind: string, y: string): number {
+  const match = html.match(
+    new RegExp(`<rect class="outline ${kind}" x="([^"]+)" y="${y}"`),
+  );
+  return Number(match?.[1]);
+}

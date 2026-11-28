@@ -14,7 +14,7 @@ async function checkStepZero(
   await page.emulateMedia({ colorScheme });
   await page.goto('/');
   await expect(
-    page.getByRole('img', { name: 'Demo: swap, step 1 of 7' }),
+    page.getByRole('group', { name: 'Demo: swap, step 1 of 7' }),
   ).toHaveAttribute('aria-label', 'Demo: swap, step 1 of 7');
   const overflow = await page.evaluate(
     () =>

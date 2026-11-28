@@ -294,8 +294,10 @@ function Rows(props: {
   );
 }
 
-function statsSoFar(trace: Trace, index: number): Array<[string, string]> {
-  const keys = trace.steps.slice(0, index + 1).map((s) => statKey(s.operation));
+function statsSoFar(trace: Trace, stepIndex: number): Array<[string, string]> {
+  const keys = trace.steps
+    .slice(0, stepIndex + 1)
+    .map((s) => statKey(s.operation));
   return Object.keys(trace.stats).map((name) => {
     const count = keys.filter((key) => key === name).length;
     return [name, String(count)];
@@ -319,43 +321,42 @@ function Pseudocode(props: { trace: Trace; step: Step; y: number }) {
           {`depth ${step.depth}`}
         </text>
       )}
-      {trace.algorithm.pseudocode
-        .map((text, row) => ({ text, row }))
-        .map(({ text, row }) => {
-          const current = step.line === row;
-          return (
-            <g
-              key={row}
-              className={current ? 'code-line current' : 'code-line'}
-              aria-current={current ? 'step' : undefined}
+      {trace.algorithm.pseudocode.map((text, row) => {
+        const current = step.line === row;
+        return (
+          <g
+            // biome-ignore lint/suspicious/noArrayIndexKey: pseudocode rows are static
+            key={row}
+            className={current ? 'code-line current' : 'code-line'}
+            aria-current={current ? 'step' : undefined}
+          >
+            <rect
+              className="code-highlight"
+              x={PADDING - 4}
+              y={y + ROW_HEIGHT * row + 6}
+              width={WIDTH - 2 * PADDING + 8}
+              height={ROW_HEIGHT}
+            />
+            <text
+              className="code-text"
+              x={PADDING}
+              y={y + ROW_HEIGHT * (row + 1) + 4}
+              xmlSpace="preserve"
             >
-              <rect
-                className="code-highlight"
-                x={PADDING - 4}
-                y={y + ROW_HEIGHT * row + 6}
-                width={WIDTH - 2 * PADDING + 8}
-                height={ROW_HEIGHT}
-              />
-              <text
-                className="code-text"
-                x={PADDING}
-                y={y + ROW_HEIGHT * (row + 1) + 4}
-                xmlSpace="preserve"
-              >
-                {text}
-              </text>
-            </g>
-          );
-        })}
+              {text}
+            </text>
+          </g>
+        );
+      })}
     </g>
   );
 }
 
-function StepView(props: { trace: Trace; index: number }) {
-  const { trace, index } = props;
-  const step = trace.steps[index];
+function StepView(props: { trace: Trace; stepIndex: number }) {
+  const { trace, stepIndex } = props;
+  const step = trace.steps[stepIndex];
   if (step === undefined) {
-    throw new RangeError(`Step ${index} is out of range`);
+    throw new RangeError(`Step ${stepIndex} is out of range`);
   }
   const allTags = tagNames(trace);
   let y = 8;
@@ -376,16 +377,17 @@ function StepView(props: { trace: Trace; index: number }) {
   const noteY = y;
   y += ROW_HEIGHT * 2 + 8;
   const statsY = y;
-  const stats = statsSoFar(trace, index);
+  const stats = statsSoFar(trace, stepIndex);
   y += ROW_HEIGHT * (Math.max(stats.length, 1) + 1) + 8;
   const codeY = y;
   const height = codeY + ROW_HEIGHT * (trace.algorithm.pseudocode.length + 1);
   return (
+    // biome-ignore lint/a11y/useSemanticElements: fieldset cannot be an svg root
     <svg
       className="step"
       viewBox={`0 0 ${WIDTH} ${height}`}
-      role="img"
-      aria-label={`${trace.algorithm.name}, step ${index + 1} of ${trace.steps.length}`}
+      role="group"
+      aria-label={`${trace.algorithm.name}, step ${stepIndex + 1} of ${trace.steps.length}`}
     >
       {arrays.map((layout) => (
         <g key={layout.name} className="array" data-structure={layout.name}>
@@ -413,5 +415,5 @@ function StepView(props: { trace: Trace; index: number }) {
 }
 
 export function renderStep(trace: Trace, stepIndex: number) {
-  return <StepView trace={trace} index={stepIndex} />;
+  return <StepView trace={trace} stepIndex={stepIndex} />;
 }
