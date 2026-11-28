@@ -60,7 +60,7 @@ test('check-no-npx fails on npm exec in a spawnSync call wrapped the way biome f
     "import { spawnSync } from 'node:child_process';\n\nconst result = spawnSync(\n  'npm',\n  ['exec', 'biome', '--', 'lint', 'src/some/long/path/to/a/file.ts'],\n  { encoding: 'utf8', stdio: 'inherit' },\n);\n",
   );
   expect(result.status).toBe(1);
-  expect(result.stderr).toBe(`${file}:3: ${MESSAGE}\n`);
+  expect(result.stderr).toBe(`${file}:4: ${MESSAGE}\n`);
 });
 
 test('check-no-npx fails on npm exec in a wrapped call with the array split across lines', () => {
@@ -69,7 +69,7 @@ test('check-no-npx fails on npm exec in a wrapped call with the array split acro
     "spawn(\n  'npm',\n  [\n    'exec',\n    'biome',\n  ],\n);\n",
   );
   expect(result.status).toBe(1);
-  expect(result.stderr).toBe(`${file}:1: ${MESSAGE}\n`);
+  expect(result.stderr).toBe(`${file}:2: ${MESSAGE}\n`);
 });
 
 test('check-no-npx fails on npx in a wrapped spawnSync call', () => {
