@@ -1,11 +1,15 @@
 import type { AlgorithmGroup } from '../algorithms/index.js';
+import type { Trace } from '../trace/index.js';
+import { renderStep } from './render-step.js';
 
 export function App({
   search,
   menuGroups,
+  trace,
 }: {
   search: string;
   menuGroups: (search: string) => readonly AlgorithmGroup[];
+  trace: Trace;
 }) {
   return (
     <main>
@@ -22,6 +26,7 @@ export function App({
           </section>
         ))}
       </nav>
+      {renderStep(trace, 0)}
     </main>
   );
 }
