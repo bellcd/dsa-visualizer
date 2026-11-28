@@ -1,0 +1,139 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1b1f24;
+  --muted: #5b6573;
+  --bar: #6b7a90;
+  --band: #e6ebf2;
+  --accent: #b54708;
+  --highlight: #fff1c2;
+  --tag-0: #1a7f64;
+  --tag-1: #7b4fc9;
+  --tag-2: #c2410c;
+  --tag-3: #0e7490;
+  --tag-4: #a21caf;
+  --tag-5: #4d7c0f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171c;
+    --fg: #e6e9ee;
+    --muted: #9aa5b4;
+    --bar: #7d8ba1;
+    --band: #232a35;
+    --accent: #ffb454;
+    --highlight: #3a3315;
+    --tag-0: #3ecf9f;
+    --tag-1: #b494f2;
+    --tag-2: #ff9e6b;
+    --tag-3: #4cc9e3;
+    --tag-4: #e879f9;
+    --tag-5: #a3e635;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+
+svg.step {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 14px;
+  fill: var(--fg);
+}
+
+.bar-fill {
+  fill: var(--bar);
+}
+.range-band {
+  fill: var(--band);
+}
+.range-label,
+.panel-empty,
+.legend-label,
+.pointer-label {
+  fill: var(--muted);
+}
+.panel-title {
+  font-weight: 600;
+}
+.baseline {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.arrow {
+  fill: var(--accent);
+}
+.outline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.outline.swap {
+  stroke-width: 4;
+}
+.code-highlight {
+  fill: transparent;
+}
+.code-line.current .code-highlight {
+  fill: var(--highlight);
+}
+.code-text {
+  font-family: ui-monospace, monospace;
+}
+.depth-badge {
+  fill: var(--muted);
+}
+
+.tag-0 .bar-fill,
+.legend-swatch.tag-0 {
+  fill: var(--tag-0);
+}
+.tag-1 .bar-fill,
+.legend-swatch.tag-1 {
+  fill: var(--tag-1);
+}
+.tag-2 .bar-fill,
+.legend-swatch.tag-2 {
+  fill: var(--tag-2);
+}
+.tag-3 .bar-fill,
+.legend-swatch.tag-3 {
+  fill: var(--tag-3);
+}
+.tag-4 .bar-fill,
+.legend-swatch.tag-4 {
+  fill: var(--tag-4);
+}
+.tag-5 .bar-fill,
+.legend-swatch.tag-5 {
+  fill: var(--tag-5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .outline.set {
+    animation: flash 600ms ease-out;
+  }
+}
+
+@keyframes flash {
+  from {
+    stroke-opacity: 0;
+  }
+  to {
+    stroke-opacity: 1;
+  }
+}
