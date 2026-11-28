@@ -412,6 +412,6 @@ function StepView(props: { trace: Trace; index: number }) {
   );
 }
 
-export function renderStep(trace: Trace, i: number) {
-  return <StepView trace={trace} index={i} />;
+export function renderStep(trace: Trace, stepIndex: number) {
+  return <StepView trace={trace} index={stepIndex} />;
 }
