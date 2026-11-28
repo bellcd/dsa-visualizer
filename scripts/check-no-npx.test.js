@@ -49,6 +49,54 @@ test('check-no-npx fails on npm exec passed to spawnSync', () => {
   expect(result.status).toBe(1);
 });
 
+test('check-no-npx fails on npm exec passed to a wrapper function', () => {
+  const { result } = check('probe.js', "run('npm', ['exec', 'biome']);\n");
+  expect(result.status).toBe(1);
+});
+
+test('check-no-npx fails on npm exec in a spawnSync call wrapped the way biome format lays it out', () => {
+  const { result, file } = check(
+    'probe.js',
+    "import { spawnSync } from 'node:child_process';\n\nconst result = spawnSync(\n  'npm',\n  ['exec', 'biome', '--', 'lint', 'src/some/long/path/to/a/file.ts'],\n  { encoding: 'utf8', stdio: 'inherit' },\n);\n",
+  );
+  expect(result.status).toBe(1);
+  expect(result.stderr).toBe(`${file}:4: ${MESSAGE}\n`);
+});
+
+test('check-no-npx fails on npm exec in a wrapped call with the array split across lines', () => {
+  const { result, file } = check(
+    'probe.js',
+    "spawn(\n  'npm',\n  [\n    'exec',\n    'biome',\n  ],\n);\n",
+  );
+  expect(result.status).toBe(1);
+  expect(result.stderr).toBe(`${file}:2: ${MESSAGE}\n`);
+});
+
+test('check-no-npx fails on npx in a wrapped spawnSync call', () => {
+  const { result, file } = check(
+    'probe.js',
+    "spawnSync(\n  'npx',\n  ['biome', 'lint'],\n);\n",
+  );
+  expect(result.status).toBe(1);
+  expect(result.stderr).toBe(`${file}:2: ${MESSAGE}\n`);
+});
+
+test('check-no-npx passes on a wrapped call to a local binary', () => {
+  const { result } = check(
+    'probe.js',
+    "spawnSync(\n  './node_modules/.bin/biome',\n  ['lint'],\n);\n",
+  );
+  expect(result.status).toBe(0);
+});
+
+test('check-no-npx passes on a wrapped npm run call', () => {
+  const { result } = check(
+    'probe.js',
+    "spawnSync(\n  'npm',\n  ['run', 'check'],\n);\n",
+  );
+  expect(result.status).toBe(0);
+});
+
 test('check-no-npx fails on npx passed to exec', () => {
   const { result } = check('probe.js', 'exec("npx vitest run");\n');
   expect(result.status).toBe(1);
