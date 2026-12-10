@@ -384,3 +384,18 @@ test('strict lint set accepts toBeUndefined and an exact value assertion', () =>
   );
   expect(lintTestSource('probe.test.ts', source).status).toBe(0);
 });
+
+test('strict lint set rejects forEach and names for...of', () => {
+  const result = lintTestSource(
+    'each.ts',
+    'export function log(a) { a.forEach((n) => console.log(n)); }\n',
+  );
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain('Prefer for...of instead of forEach');
+});
+
+test('strict lint set accepts for...of', () => {
+  const source =
+    'export function log(a) { for (const n of a) { console.log(n); } }\n';
+  expect(lintTestSource('of.ts', source).status).toBe(0);
+});

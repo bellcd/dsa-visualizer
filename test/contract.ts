@@ -75,9 +75,9 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
       '3. the guarantees hold on every step',
       property((input) => {
         const { steps } = run(input);
-        steps.forEach((step, index) => {
+        for (const [index, step] of steps.entries()) {
           spec.guarantee(step, { input, index, prev: steps[index - 1] });
-        });
+        }
       }),
     );
 
