@@ -2,7 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Trace } from '../trace/index.js';
 import { renderStep } from './render-step.js';
 
-const SPEEDS = [0.5, 1, 2, 4];
+function speedOptions() {
+  return [0.5, 1, 2, 4];
+}
 const STEP_INTERVAL_MS = 800;
 const FLIP_DURATION_MS = 200;
 
@@ -153,7 +155,7 @@ export function Player(props: PlayerProps) {
           value={speed}
           onChange={(event) => setSpeed(Number(event.target.value))}
         >
-          {SPEEDS.map((option) => (
+          {speedOptions().map((option) => (
             <option key={option} value={option}>
               {`${option}×`}
             </option>
