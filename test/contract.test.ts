@@ -46,13 +46,29 @@ describe('inputArbitrary', () => {
     );
   });
 
-  test('inputArbitrary keeps array sizes and values within the declared bounds', () => {
+  test('inputArbitrary keeps array item counts within minItems and maxItems', () => {
     fc.assert(
-      fc.property(inputArbitrary(def), ({ values, target }) => {
+      fc.property(inputArbitrary(def), ({ values }) => {
         expect(values.length).toBeGreaterThanOrEqual(2);
         expect(values.length).toBeLessThanOrEqual(6);
+      }),
+      { numRuns: RUNS },
+    );
+  });
+
+  test('inputArbitrary keeps array item values within min and max', () => {
+    fc.assert(
+      fc.property(inputArbitrary(def), ({ values }) => {
         expect(Math.min(...values)).toBeGreaterThanOrEqual(-5);
         expect(Math.max(...values)).toBeLessThanOrEqual(5);
+      }),
+      { numRuns: RUNS },
+    );
+  });
+
+  test('inputArbitrary keeps number fields within min and max', () => {
+    fc.assert(
+      fc.property(inputArbitrary(def), ({ target }) => {
         expect(target).toBeGreaterThanOrEqual(10);
         expect(target).toBeLessThanOrEqual(20);
       }),
