@@ -31,7 +31,7 @@ export type ChoiceField = {
 export type InputField = NumberArrayField | NumberField | ChoiceField;
 
 export type FormField =
-  | (Required<NumberArrayField> & { sorted: boolean })
+  | Required<NumberArrayField>
   | Required<NumberField>
   | ChoiceField;
 
