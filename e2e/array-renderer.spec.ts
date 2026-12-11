@@ -12,7 +12,7 @@ async function checkStepZero(
     height: viewport.height,
   });
   await page.emulateMedia({ colorScheme });
-  await page.goto('/');
+  await page.goto('/?fixtures');
   await expect(
     page.getByRole('group', { name: 'Demo: swap, step 1 of 7' }),
   ).toHaveAttribute('aria-label', 'Demo: swap, step 1 of 7');
