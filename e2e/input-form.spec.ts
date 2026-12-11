@@ -70,5 +70,8 @@ test('Random shows its seed and fills the form from it', async ({ page }) => {
     '1',
   );
   await expect(values).not.toHaveValue('5, 2, 8, -3, 9');
-  await expect(page.getByRole('group', { name: TRACE_LABEL })).toBeVisible();
+  // NOTE: a random input can take a different number of steps.
+  await expect(
+    page.getByRole('group', { name: /^Demo: swap, step 1 of \d+$/ }),
+  ).toBeVisible();
 });
