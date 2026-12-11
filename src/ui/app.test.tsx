@@ -63,7 +63,9 @@ test('App shows no form and no trace without an algorithm', () => {
   expect(html).not.toContain('step 1 of');
 });
 
-const groups = [{ name: 'Fixtures', hidden: false, defs: [demoSwapDef] }];
+const createGroups = () => [
+  { name: 'Fixtures', hidden: false, defs: [demoSwapDef] },
+];
 
 function renderAt(search: string): string {
   return renderToStaticMarkup(
@@ -71,7 +73,7 @@ function renderAt(search: string): string {
       newSeed={newSeed}
       onSearchChange={() => {}}
       search={search}
-      menuGroups={() => groups}
+      menuGroups={() => createGroups()}
     />,
   );
 }
