@@ -47,7 +47,9 @@ test('a value out of range shows an inline error and no trace', async ({
   page,
 }) => {
   await page.getByRole('textbox', { name: 'values' }).fill('5, 2, 8, 1, 100');
-  await expect(page.getByRole('alert')).toHaveCount(1);
+  await expect(page.getByRole('alert')).toHaveText(
+    'values[4] must be an integer from -99 to 99, got 100',
+  );
   await expect(page.getByRole('group', { name: TRACE_LABEL })).toHaveCount(0);
 });
 
@@ -65,7 +67,7 @@ test('Random shows its seed and fills the form from it', async ({ page }) => {
   await page.getByRole('spinbutton', { name: 'Seed' }).fill('1');
   await page.getByRole('button', { name: 'Random' }).click();
   await expect(page.getByRole('spinbutton', { name: 'Seed' })).not.toHaveValue(
-    '',
+    '1',
   );
   await expect(values).not.toHaveValue('5, 2, 8, -3, 9');
   await expect(page.getByRole('group', { name: TRACE_LABEL })).toBeVisible();
