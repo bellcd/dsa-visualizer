@@ -1,41 +1,29 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
-import { trace } from '../trace/index.js';
 import { App } from './app.js';
 
-const demoTrace = trace(demoSwapDef, { values: [5, 2, 8, 1, 9] });
+const newSeed = () => 7;
 
-test('App lists each algorithm name from the given menuGroups', () => {
+test('App lists each algorithm as a button and marks the current one', () => {
   const html = renderToStaticMarkup(
     <App
-      trace={demoTrace}
+      newSeed={newSeed}
       search=""
       menuGroups={() => [
-        {
-          name: 'Sorting',
-          hidden: false,
-          defs: [
-            {
-              id: 'swap-one',
-              name: 'Swap one',
-              pseudocode: [],
-              input: [],
-              setup: () => ({}),
-              run() {},
-            },
-          ],
-        },
+        { name: 'Sorting', hidden: false, defs: [demoSwapDef] },
       ]}
     />,
   );
-  expect(html).toContain('<h2>Sorting</h2><ul><li>Swap one</li></ul>');
+  expect(html).toContain(
+    '<h2>Sorting</h2><ul><li><button type="button" aria-current="true">Demo: swap</button></li></ul>',
+  );
 });
 
 test('App passes its search to menuGroups', () => {
   const html = renderToStaticMarkup(
     <App
-      trace={demoTrace}
+      newSeed={newSeed}
       search="?probe"
       menuGroups={(search) => [
         { name: `Searched ${search}`, hidden: false, defs: [] },
@@ -45,9 +33,24 @@ test('App passes its search to menuGroups', () => {
   expect(html).toContain('<h2>Searched ?probe</h2>');
 });
 
-test('App shows demo-swap step 0 from the given trace', () => {
+test('App shows the first step of the default input of the first algorithm', () => {
   const html = renderToStaticMarkup(
-    <App search="" menuGroups={() => []} trace={demoTrace} />,
+    <App
+      newSeed={newSeed}
+      search=""
+      menuGroups={() => [
+        { name: 'Sorting', hidden: false, defs: [demoSwapDef] },
+      ]}
+    />,
   );
   expect(html).toContain('aria-label="Demo: swap, step 1 of 7"');
+  expect(html).toContain('value="5, 2, 8, -3, 9"');
+});
+
+test('App shows no form and no trace without an algorithm', () => {
+  const html = renderToStaticMarkup(
+    <App newSeed={newSeed} search="" menuGroups={() => []} />,
+  );
+  expect(html).not.toContain('<form');
+  expect(html).not.toContain('step 1 of');
 });

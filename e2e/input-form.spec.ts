@@ -1,0 +1,72 @@
+import { expect, test } from '@playwright/test';
+
+const TRACE_LABEL = 'Demo: swap, step 1 of 7';
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/?fixtures');
+});
+
+test('input form starts with the default input and its trace', async ({
+  page,
+}) => {
+  await expect(page.getByRole('textbox', { name: 'values' })).toHaveValue(
+    '5, 2, 8, -3, 9',
+  );
+  await expect(page.getByRole('group', { name: TRACE_LABEL })).toBeVisible();
+});
+
+test('picker marks the current algorithm with aria-current', async ({
+  page,
+}) => {
+  await expect(
+    page.getByRole('button', { name: 'Demo: swap' }),
+  ).toHaveAttribute('aria-current', 'true');
+});
+
+test('the wrong number of items shows an inline error and no trace', async ({
+  page,
+}) => {
+  await page.getByRole('textbox', { name: 'values' }).fill('5, 2');
+  await expect(page.getByRole('alert')).toHaveText(
+    'values must hold exactly 5 items, got 2',
+  );
+  await expect(page.getByRole('group', { name: TRACE_LABEL })).toHaveCount(0);
+});
+
+test('text that is not a number shows an inline error and no trace', async ({
+  page,
+}) => {
+  await page.getByRole('textbox', { name: 'values' }).fill('5, x, 8, 1, 9');
+  await expect(page.getByRole('alert')).toHaveText(
+    'values[1] must be a whole number, got "x"',
+  );
+  await expect(page.getByRole('group', { name: TRACE_LABEL })).toHaveCount(0);
+});
+
+test('a value out of range shows an inline error and no trace', async ({
+  page,
+}) => {
+  await page.getByRole('textbox', { name: 'values' }).fill('5, 2, 8, 1, 100');
+  await expect(page.getByRole('alert')).toHaveCount(1);
+  await expect(page.getByRole('group', { name: TRACE_LABEL })).toHaveCount(0);
+});
+
+test('fixing an invalid input brings the trace back', async ({ page }) => {
+  const values = page.getByRole('textbox', { name: 'values' });
+  await values.fill('5, 2');
+  await expect(page.getByRole('alert')).toHaveCount(1);
+  await values.fill('5, 2, 8, 1, 9');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByRole('group', { name: TRACE_LABEL })).toBeVisible();
+});
+
+test('Random shows its seed and fills the form from it', async ({ page }) => {
+  const values = page.getByRole('textbox', { name: 'values' });
+  await page.getByRole('spinbutton', { name: 'Seed' }).fill('1');
+  await page.getByRole('button', { name: 'Random' }).click();
+  await expect(page.getByRole('spinbutton', { name: 'Seed' })).not.toHaveValue(
+    '',
+  );
+  await expect(values).not.toHaveValue('5, 2, 8, -3, 9');
+  await expect(page.getByRole('group', { name: TRACE_LABEL })).toBeVisible();
+});
