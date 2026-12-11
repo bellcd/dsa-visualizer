@@ -5,6 +5,7 @@ export {
   type InputField,
   validateInput,
 } from './input.js';
+export { slotsTouched, statsAfterStep } from './operations.js';
 export { type AlgorithmDef, trace } from './trace.js';
 export { type ArrayHandle, type ArrayTracer, MAX_STEPS } from './tracer.js';
 export type {
