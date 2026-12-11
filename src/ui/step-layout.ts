@@ -1,0 +1,126 @@
+import type { Item, Step, Trace } from '../trace/index.js';
+import type { TraceFacts } from './trace-facts.js';
+
+export const WIDTH = 640;
+export const PADDING = 24;
+export const RANGE_LABEL_HEIGHT = 16;
+export const ARROW_HEIGHT = 20;
+export const ROW_HEIGHT = 20;
+const MAX_SLOT_WIDTH = 72;
+const BAR_SCALE_HEIGHT = 120;
+
+export type ArrayLayout = {
+  name: string;
+  items: Item[];
+  slotWidth: number;
+  barWidth: number;
+  baselineY: number;
+  top: number;
+  height: number;
+  scale: number;
+};
+
+export type StepLayout = {
+  arrays: ArrayLayout[];
+  legendY: number;
+  varsY: number;
+  noteY: number;
+  statsY: number;
+  codeY: number;
+  height: number;
+  vars: Array<[string, string]>;
+  stats: Array<[string, string]>;
+};
+
+export type BarGeometry = {
+  x: number;
+  y: number;
+  height: number;
+  negative: boolean;
+};
+
+export function slotX(layout: ArrayLayout, index: number): number {
+  return PADDING + index * layout.slotWidth;
+}
+
+export function barGeometry(
+  layout: ArrayLayout,
+  item: Item,
+  index: number,
+): BarGeometry {
+  const height = Math.abs(item.value) * layout.scale;
+  const negative = item.value < 0;
+  const x = slotX(layout, index) + (layout.slotWidth - layout.barWidth) / 2;
+  const y = negative ? layout.baselineY : layout.baselineY - height;
+  return { x, y, height, negative };
+}
+
+function layoutArray(params: {
+  extent: [number, number];
+  name: string;
+  items: Item[];
+  top: number;
+}): ArrayLayout {
+  const { extent, name, items, top } = params;
+  const [low, high] = extent;
+  const largest = Math.max(Math.abs(low), high, 1);
+  const scale = BAR_SCALE_HEIGHT / largest;
+  const slotWidth = Math.min(
+    MAX_SLOT_WIDTH,
+    (WIDTH - 2 * PADDING) / Math.max(items.length, 1),
+  );
+  const chartTop = top + RANGE_LABEL_HEIGHT * 3 + ROW_HEIGHT;
+  const baselineY = chartTop + high * scale;
+  const height = RANGE_LABEL_HEIGHT * 3 + ROW_HEIGHT + (high - low) * scale;
+  return {
+    name,
+    items,
+    slotWidth,
+    barWidth: slotWidth * 0.7,
+    baselineY,
+    top,
+    height,
+    scale,
+  };
+}
+
+export function layoutStep(params: {
+  trace: Trace;
+  step: Step;
+  stepIndex: number;
+  facts: TraceFacts;
+}): StepLayout {
+  const { trace, step, stepIndex, facts } = params;
+  let y = 8;
+  const arrays: ArrayLayout[] = [];
+  for (const [name, structure] of Object.entries(step.state)) {
+    if (structure.kind !== 'array') continue;
+    const layout = layoutArray({
+      extent: facts.extents.get(name) ?? [0, 0],
+      name,
+      items: structure.items,
+      top: y,
+    });
+    arrays.push(layout);
+    y += layout.height + ARROW_HEIGHT * 2 + 16;
+  }
+  const legendY = y;
+  y += 28;
+  const varsY = y;
+  const vars = Object.entries(step.marks.vars).map(
+    ([key, value]): [string, string] => [key, String(value)],
+  );
+  y += ROW_HEIGHT * (Math.max(vars.length, 1) + 1) + 8;
+  const noteY = y;
+  y += ROW_HEIGHT * 2 + 8;
+  const statsY = y;
+  const counts = facts.statsThrough[stepIndex] ?? {};
+  const stats = Object.keys(trace.stats).map((name): [string, string] => [
+    name,
+    String(counts[name] ?? 0),
+  ]);
+  y += ROW_HEIGHT * (Math.max(stats.length, 1) + 1) + 8;
+  const codeY = y;
+  const height = codeY + ROW_HEIGHT * (trace.algorithm.pseudocode.length + 1);
+  return { arrays, legendY, varsY, noteY, statsY, codeY, height, vars, stats };
+}

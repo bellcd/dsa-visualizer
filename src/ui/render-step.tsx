@@ -1,25 +1,18 @@
-import type { Item, Marks, Operation, Step, Trace } from '../trace/index.js';
-import { statKey } from '../trace/operations.js';
+import type { Marks, Operation, Step, Trace } from '../trace/index.js';
+import {
+  ARROW_HEIGHT,
+  type ArrayLayout,
+  barGeometry,
+  layoutStep,
+  PADDING,
+  RANGE_LABEL_HEIGHT,
+  ROW_HEIGHT,
+  slotX,
+  WIDTH,
+} from './step-layout.js';
+import { traceFacts } from './trace-facts.js';
 
-const WIDTH = 640;
-const PADDING = 24;
-const MAX_SLOT_WIDTH = 72;
-const BAR_SCALE_HEIGHT = 120;
-const RANGE_LABEL_HEIGHT = 16;
-const ARROW_HEIGHT = 20;
-const ROW_HEIGHT = 20;
 const TAG_PALETTE_SIZE = 6;
-
-type ArrayLayout = {
-  name: string;
-  items: Item[];
-  slotWidth: number;
-  barWidth: number;
-  baselineY: number;
-  top: number;
-  height: number;
-  scale: number;
-};
 
 type Highlight = { index: number; kind: 'compare' | 'swap' | 'set' };
 
@@ -45,65 +38,8 @@ function highlightsFor(operation: Operation, name: string): Highlight[] {
   return [];
 }
 
-function tagNames(trace: Trace): string[] {
-  const names = new Set<string>();
-  for (const step of trace.steps) {
-    for (const entries of Object.values(step.marks.tags)) {
-      for (const entry of entries) names.add(entry.tag);
-    }
-  }
-  return [...names].sort();
-}
-
 function tagClass(allTags: string[], tag: string): string {
   return `tag-${allTags.indexOf(tag) % TAG_PALETTE_SIZE}`;
-}
-
-function valueExtent(trace: Trace, name: string): [number, number] {
-  let high = 0;
-  let low = 0;
-  for (const step of trace.steps) {
-    const structure = step.state[name];
-    if (structure?.kind !== 'array') continue;
-    for (const item of structure.items) {
-      high = Math.max(high, item.value);
-      low = Math.min(low, item.value);
-    }
-  }
-  return [low, high];
-}
-
-function layoutArray(params: {
-  trace: Trace;
-  name: string;
-  items: Item[];
-  top: number;
-}): ArrayLayout {
-  const { trace, name, items, top } = params;
-  const [low, high] = valueExtent(trace, name);
-  const largest = Math.max(Math.abs(low), high, 1);
-  const scale = BAR_SCALE_HEIGHT / largest;
-  const slotWidth = Math.min(
-    MAX_SLOT_WIDTH,
-    (WIDTH - 2 * PADDING) / Math.max(items.length, 1),
-  );
-  const chartTop = top + RANGE_LABEL_HEIGHT * 3 + ROW_HEIGHT;
-  const baselineY = chartTop + high * scale;
-  const height = RANGE_LABEL_HEIGHT * 3 + ROW_HEIGHT + (high - low) * scale;
-  return {
-    name,
-    items,
-    slotWidth,
-    barWidth: slotWidth * 0.7,
-    baselineY,
-    top,
-    height,
-    scale,
-  };
-}
-
-function slotX(layout: ArrayLayout, index: number): number {
-  return PADDING + index * layout.slotWidth;
 }
 
 function Ranges(props: { layout: ArrayLayout; marks: Marks }) {
@@ -144,11 +80,12 @@ function Bars(props: { layout: ArrayLayout; step: Step; allTags: string[] }) {
         const tag = Object.values(step.marks.tags)
           .flat()
           .find((entry) => entry.target === layout.name && entry.at === index);
-        const barHeight = Math.abs(item.value) * layout.scale;
-        const negative = item.value < 0;
-        const x =
-          slotX(layout, index) + (layout.slotWidth - layout.barWidth) / 2;
-        const y = negative ? layout.baselineY : layout.baselineY - barHeight;
+        const {
+          x,
+          y,
+          height: barHeight,
+          negative,
+        } = barGeometry(layout, item, index);
         const highlight = highlights.find((entry) => entry.index === index);
         const classes = ['bar'];
         if (tag !== undefined) classes.push(tagClass(allTags, tag.tag));
@@ -294,16 +231,6 @@ function Rows(props: {
   );
 }
 
-function statsSoFar(trace: Trace, stepIndex: number): Array<[string, string]> {
-  const keys = trace.steps
-    .slice(0, stepIndex + 1)
-    .map((s) => statKey(s.operation));
-  return Object.keys(trace.stats).map((name) => {
-    const count = keys.filter((key) => key === name).length;
-    return [name, String(count)];
-  });
-}
-
 function Pseudocode(props: { trace: Trace; step: Step; y: number }) {
   const { trace, step, y } = props;
   return (
@@ -358,29 +285,10 @@ function StepView(props: { trace: Trace; stepIndex: number }) {
   if (step === undefined) {
     throw new RangeError(`Step ${stepIndex} is out of range`);
   }
-  const allTags = tagNames(trace);
-  let y = 8;
-  const arrays: ArrayLayout[] = [];
-  for (const [name, structure] of Object.entries(step.state)) {
-    if (structure.kind !== 'array') continue;
-    const layout = layoutArray({ trace, name, items: structure.items, top: y });
-    arrays.push(layout);
-    y += layout.height + ARROW_HEIGHT * 2 + 16;
-  }
-  const legendY = y;
-  y += 28;
-  const varsY = y;
-  const vars = Object.entries(step.marks.vars).map(
-    ([key, value]): [string, string] => [key, String(value)],
-  );
-  y += ROW_HEIGHT * (Math.max(vars.length, 1) + 1) + 8;
-  const noteY = y;
-  y += ROW_HEIGHT * 2 + 8;
-  const statsY = y;
-  const stats = statsSoFar(trace, stepIndex);
-  y += ROW_HEIGHT * (Math.max(stats.length, 1) + 1) + 8;
-  const codeY = y;
-  const height = codeY + ROW_HEIGHT * (trace.algorithm.pseudocode.length + 1);
+  const facts = traceFacts(trace);
+  const allTags = facts.tagNames;
+  const { arrays, legendY, varsY, noteY, statsY, codeY, height, vars, stats } =
+    layoutStep({ trace, step, stepIndex, facts });
   return (
     // biome-ignore lint/a11y/useSemanticElements: fieldset cannot be an svg root
     <svg

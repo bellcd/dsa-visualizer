@@ -1,0 +1,56 @@
+import { expect, test } from 'vitest';
+import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
+import { trace } from '../trace/index.js';
+import { barGeometry, layoutStep, slotX } from './step-layout.js';
+import { traceFacts } from './trace-facts.js';
+
+const demoTrace = trace(demoSwapDef, { values: [5, 2, -8, 1, 12] });
+
+function firstArrayLayout() {
+  const step = demoTrace.steps[0];
+  if (step === undefined) throw new Error('demo trace has no steps');
+  const { arrays } = layoutStep({
+    trace: demoTrace,
+    step,
+    stepIndex: 0,
+    facts: traceFacts(demoTrace),
+  });
+  const [layout] = arrays;
+  if (layout === undefined) throw new Error('demo trace has no array');
+  return layout;
+}
+
+test('layoutStep places slots one slot width apart', () => {
+  const layout = firstArrayLayout();
+  expect([slotX(layout, 0), slotX(layout, 1), layout.slotWidth]).toEqual([
+    24, 96, 72,
+  ]);
+});
+
+test('layoutStep puts the baseline below the tallest positive bar', () => {
+  expect(firstArrayLayout().baselineY).toBe(196);
+});
+
+test('barGeometry stands a positive bar on the baseline', () => {
+  const layout = firstArrayLayout();
+  const item = layout.items[4];
+  if (item === undefined) throw new Error('missing item');
+  expect(barGeometry(layout, item, 4)).toEqual({
+    x: 322.8,
+    y: 76,
+    height: 120,
+    negative: false,
+  });
+});
+
+test('barGeometry hangs a negative bar from the baseline', () => {
+  const layout = firstArrayLayout();
+  const item = layout.items[2];
+  if (item === undefined) throw new Error('missing item');
+  expect(barGeometry(layout, item, 2)).toEqual({
+    x: 178.8,
+    y: 196,
+    height: 80,
+    negative: true,
+  });
+});
