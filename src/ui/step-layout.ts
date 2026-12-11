@@ -1,4 +1,9 @@
-import type { Item, Step, Trace } from '../trace/index.js';
+import {
+  type Item,
+  type Step,
+  statsAfterStep,
+  type Trace,
+} from '../trace/index.js';
 import type { TraceFacts } from './trace-facts.js';
 
 export const WIDTH = 640;
@@ -114,7 +119,7 @@ export function layoutStep(params: {
   const noteY = y;
   y += ROW_HEIGHT * 2 + 8;
   const statsY = y;
-  const counts = facts.statsThrough[stepIndex] ?? {};
+  const counts = statsAfterStep(trace, stepIndex);
   const stats = Object.keys(trace.stats).map((name): [string, string] => [
     name,
     String(counts[name] ?? 0),

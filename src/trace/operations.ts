@@ -1,10 +1,16 @@
-import type { Item, Operation, State, Structure } from './types.js';
+import type { Item, Operation, State, Structure, Trace } from './types.js';
 
 type ArrayStructure = Extract<Structure, { kind: 'array' }>;
 
 type Applied = { ok: true; state: State } | { ok: false; problem: string };
 
 type StatKey = 'compares' | 'swaps' | 'sets';
+
+export type SlotTouch = { index: number; kind: 'compare' | 'swap' | 'set' };
+
+function unreachable(operation: never): never {
+  throw new Error(`Unhandled operation ${JSON.stringify(operation)}`);
+}
 
 export function sign(n: number): -1 | 0 | 1 {
   if (n < 0) return -1;
@@ -46,9 +52,72 @@ export function statKey(operation: Operation): StatKey | undefined {
       return 'swaps';
     case 'set':
       return 'sets';
-    default:
+    case 'init':
+    case 'mark':
+    case 'done':
       return undefined;
+    default:
+      return unreachable(operation);
   }
+}
+
+export function slotsTouched(operation: Operation, name: string): SlotTouch[] {
+  switch (operation.op) {
+    case 'compare':
+      if (operation.target !== name) return [];
+      return [
+        { index: operation.i, kind: 'compare' },
+        { index: operation.j, kind: 'compare' },
+      ];
+    case 'compareValue':
+      if (operation.target !== name) return [];
+      return [{ index: operation.i, kind: 'compare' }];
+    case 'swap':
+      if (operation.target !== name) return [];
+      return [
+        { index: operation.i, kind: 'swap' },
+        { index: operation.j, kind: 'swap' },
+      ];
+    case 'set':
+      if (operation.target !== name) return [];
+      return [{ index: operation.i, kind: 'set' }];
+    case 'init':
+    case 'mark':
+    case 'done':
+      return [];
+    default:
+      return unreachable(operation);
+  }
+}
+
+const statsThroughByTrace = new WeakMap<Trace, Array<Record<string, number>>>();
+
+function computeStatsThrough(trace: Trace): Array<Record<string, number>> {
+  const counts: Record<string, number> = {};
+  for (const name of Object.keys(trace.stats)) counts[name] = 0;
+  return trace.steps.map((step) => {
+    const key = statKey(step.operation);
+    if (key !== undefined && key in counts) {
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return { ...counts };
+  });
+}
+
+export function statsAfterStep(
+  trace: Trace,
+  stepIndex: number,
+): Record<string, number> {
+  let through = statsThroughByTrace.get(trace);
+  if (through === undefined) {
+    through = computeStatsThrough(trace);
+    statsThroughByTrace.set(trace, through);
+  }
+  const stats = through[stepIndex];
+  if (stats === undefined) {
+    throw new RangeError(`Step ${stepIndex} is out of range`);
+  }
+  return { ...stats };
 }
 
 type Context = {

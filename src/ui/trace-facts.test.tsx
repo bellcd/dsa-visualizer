@@ -32,14 +32,14 @@ test('traceFacts returns the same facts for the same trace object', () => {
 });
 
 test('traceFacts keeps extents separate between different traces', () => {
-  const tall = trace(demoSwapDef, { values: [100, 1, 2, 3, 4] });
+  const tall = trace(demoSwapDef, { values: [99, 1, 2, 3, 4] });
   const short = trace(demoSwapDef, { values: [2, 1, 1, 1, 1] });
   traceFacts(tall);
   expect(traceFacts(short).extents.get('a')).toEqual([0, 2]);
 });
 
 test('renderStep scales a trace by its own extent after rendering a taller trace', () => {
-  const tall = trace(demoSwapDef, { values: [100, 1, 2, 3, 4] });
+  const tall = trace(demoSwapDef, { values: [99, 1, 2, 3, 4] });
   const short = trace(demoSwapDef, { values: [2, 1, 1, 1, 1] });
   renderToStaticMarkup(renderStep(tall, 0));
   const fresh = renderToStaticMarkup(renderStep(short, 0));
@@ -47,12 +47,4 @@ test('renderStep scales a trace by its own extent after rendering a taller trace
     renderStep(trace(demoSwapDef, { values: [2, 1, 1, 1, 1] }), 0),
   );
   expect(fresh).toBe(alone);
-});
-
-test('traceFacts counts stats up to each step', () => {
-  const source = trace(demoSwapDef, { values: [5, 2, -8, 1, 12] });
-  const facts = traceFacts(source);
-  const last = facts.statsThrough[source.steps.length - 1];
-  expect(last).toEqual(source.stats);
-  expect(facts.statsThrough[0]).toEqual({ compares: 0, swaps: 0, sets: 0 });
 });

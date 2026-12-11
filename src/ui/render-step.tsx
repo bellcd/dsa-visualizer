@@ -1,4 +1,9 @@
-import type { Marks, Operation, Step, Trace } from '../trace/index.js';
+import {
+  type Marks,
+  type Step,
+  slotsTouched,
+  type Trace,
+} from '../trace/index.js';
 import {
   ARROW_HEIGHT,
   type ArrayLayout,
@@ -13,30 +18,6 @@ import {
 import { traceFacts } from './trace-facts.js';
 
 const TAG_PALETTE_SIZE = 6;
-
-type Highlight = { index: number; kind: 'compare' | 'swap' | 'set' };
-
-function highlightsFor(operation: Operation, name: string): Highlight[] {
-  if (operation.op === 'compare' && operation.target === name) {
-    return [
-      { index: operation.i, kind: 'compare' },
-      { index: operation.j, kind: 'compare' },
-    ];
-  }
-  if (operation.op === 'compareValue' && operation.target === name) {
-    return [{ index: operation.i, kind: 'compare' }];
-  }
-  if (operation.op === 'swap' && operation.target === name) {
-    return [
-      { index: operation.i, kind: 'swap' },
-      { index: operation.j, kind: 'swap' },
-    ];
-  }
-  if (operation.op === 'set' && operation.target === name) {
-    return [{ index: operation.i, kind: 'set' }];
-  }
-  return [];
-}
 
 function tagClass(allTags: string[], tag: string): string {
   return `tag-${allTags.indexOf(tag) % TAG_PALETTE_SIZE}`;
@@ -73,7 +54,7 @@ function Ranges(props: { layout: ArrayLayout; marks: Marks }) {
 
 function Bars(props: { layout: ArrayLayout; step: Step; allTags: string[] }) {
   const { layout, step, allTags } = props;
-  const highlights = highlightsFor(step.operation, layout.name);
+  const highlights = slotsTouched(step.operation, layout.name);
   return (
     <g className="bars">
       {layout.items.map((item, index) => {

@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { type AlgorithmDef, trace } from './index.js';
-import { applyOperation, sign, slotProblem, statKey } from './operations.js';
+import {
+  applyOperation,
+  sign,
+  slotProblem,
+  slotsTouched,
+  statKey,
+  statsAfterStep,
+} from './operations.js';
 import type { Operation, State } from './types.js';
 
 const state = (): State => ({
@@ -346,5 +353,105 @@ describe('pinned trace', () => {
 
   test('the Tracer reproduces a hand-written Stats count', () => {
     expect(recordedTrace.stats).toEqual({ compares: 1, swaps: 2, sets: 1 });
+  });
+});
+
+describe('slotsTouched', () => {
+  test('slotsTouched marks both slots of a compare on the named structure', () => {
+    expect(
+      slotsTouched({ op: 'compare', target: 'a', i: 0, j: 2, result: 0 }, 'a'),
+    ).toEqual([
+      { index: 0, kind: 'compare' },
+      { index: 2, kind: 'compare' },
+    ]);
+  });
+
+  test('slotsTouched marks the one slot of a compareValue', () => {
+    expect(
+      slotsTouched(
+        { op: 'compareValue', target: 'a', i: 1, value: 4, result: 1 },
+        'a',
+      ),
+    ).toEqual([{ index: 1, kind: 'compare' }]);
+  });
+
+  test('slotsTouched marks both slots of a swap', () => {
+    expect(slotsTouched({ op: 'swap', target: 'a', i: 0, j: 1 }, 'a')).toEqual([
+      { index: 0, kind: 'swap' },
+      { index: 1, kind: 'swap' },
+    ]);
+  });
+
+  test('slotsTouched marks the one slot of a set', () => {
+    expect(
+      slotsTouched({ op: 'set', target: 'a', i: 2, value: 7, prev: 5 }, 'a'),
+    ).toEqual([{ index: 2, kind: 'set' }]);
+  });
+
+  test('slotsTouched touches nothing in a structure other than the target', () => {
+    expect(slotsTouched({ op: 'swap', target: 'a', i: 0, j: 1 }, 'b')).toEqual(
+      [],
+    );
+  });
+
+  test('slotsTouched touches nothing for init', () => {
+    expect(slotsTouched({ op: 'init' }, 'a')).toEqual([]);
+  });
+
+  test('slotsTouched touches nothing for mark', () => {
+    expect(slotsTouched({ op: 'mark' }, 'a')).toEqual([]);
+  });
+
+  test('slotsTouched touches nothing for done', () => {
+    expect(slotsTouched({ op: 'done' }, 'a')).toEqual([]);
+  });
+});
+
+describe('statsAfterStep', () => {
+  const def: AlgorithmDef<{ values: number[] }, unknown> = {
+    id: 'stats',
+    name: 'Stats',
+    pseudocode: [],
+    input: [{ name: 'values', kind: 'numberArray' }],
+    run: (t) => {
+      const a = t.array('a');
+      a.compare(0, 1);
+      a.swap(0, 1);
+      a.set(2, 9);
+      a.swap(1, 2);
+    },
+  };
+  const source = trace(def, { values: [4, 4, 1] });
+
+  test('statsAfterStep at step 0 lists every stat with a zero count', () => {
+    expect(statsAfterStep(source, 0)).toEqual({
+      compares: 0,
+      swaps: 0,
+      sets: 0,
+    });
+  });
+
+  test('statsAfterStep in the middle counts only the steps so far', () => {
+    expect(statsAfterStep(source, 3)).toEqual({
+      compares: 1,
+      swaps: 1,
+      sets: 1,
+    });
+  });
+
+  test('statsAfterStep at the last step equals the trace stats', () => {
+    expect(statsAfterStep(source, source.steps.length - 1)).toEqual(
+      source.stats,
+    );
+  });
+
+  test('statsAfterStep keeps the stat names in trace order', () => {
+    expect(Object.keys(statsAfterStep(source, 2))).toEqual(
+      Object.keys(source.stats),
+    );
+  });
+
+  test('statsAfterStep rejects a step outside the trace', () => {
+    expect(() => statsAfterStep(source, 99)).toThrow('Step 99 is out of range');
   });
 });
