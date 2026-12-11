@@ -44,9 +44,10 @@ F1 is split into four tickets. F1a, the npm and TypeScript scaffold, is done.
 - The `Trace`, `Step`, `Structure`, `Marks` and `Operation` types, exactly as in trace-format.md. Only `array` is implemented. The other structure kinds are declared but unused.
 - `AlgorithmDef<I, R>`, which has:
   - `id`, `name` and `pseudocode: string[]`;
-  - `inputFields`, a list of `{ name, kind: 'numberArray' | 'number' | 'choice', options? }` that the UI builds its form from;
-  - `validate(input)`, which throws `InputError` with a readable message;
-  - `setup(input)`, which returns the initial structures;
+  - `input`, the declared fields (kind plus bounds) that the UI builds its form from and that validation and the Test contract arbitrary derive from;
+  - optional `defaultInput`, the form's starting input;
+  - optional `validate(input)`, which throws `InputError` with a readable message for rules the declaration can't express;
+  - optional `setup(input)`, which returns the initial structures. Only needed when the input isn't exactly one `numberArray` field;
   - `run(t, input): R`, which returns the result.
 - `trace(def, input, seed?) → Trace`.
 
