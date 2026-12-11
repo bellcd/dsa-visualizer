@@ -1,0 +1,118 @@
+import { expect, test } from 'vitest';
+import { algorithmContract } from '../../test/contract.js';
+import { trace } from '../trace/index.js';
+import { linearSearchDef } from './linear-search.js';
+
+algorithmContract(linearSearchDef, {
+  check({ values, target }, result) {
+    expect(result).toBe(values.indexOf(target));
+  },
+  guarantee(step, { input }) {
+    const a = step.state.a;
+    if (a?.kind !== 'array') throw new Error('expected array a');
+    expect(a.items.map((item) => item.value)).toEqual(input.values);
+    const checked = step.marks.ranges.checked;
+    if (checked === undefined) return;
+    const checkedValues = a.items
+      .slice(checked.from, checked.to)
+      .map((item) => item.value);
+    expect(checkedValues).not.toContain(input.target);
+  },
+  bounds(recordedTrace, { values, target }) {
+    const index = values.indexOf(target);
+    const expected = index === -1 ? values.length : index + 1;
+    expect(recordedTrace.stats.compares).toBe(expected);
+    expect(recordedTrace.stats.swaps).toBe(0);
+    expect(recordedTrace.stats.sets).toBe(0);
+  },
+  examples: [
+    { values: [], target: 0 },
+    { values: [5, 1, 2], target: 5 },
+    { values: [1, 2, 5], target: 5 },
+    { values: [1, 2, 3], target: 9 },
+    { values: [7, 3, 7], target: 7 },
+  ],
+  pinned: [
+    {
+      input: { values: [4, -7, 12, 0, 9, 3], target: 9 },
+      stats: { compares: 5, swaps: 0, sets: 0 },
+      result: 4,
+    },
+    {
+      input: { values: [1, 2, 3], target: 9 },
+      stats: { compares: 3, swaps: 0, sets: 0 },
+      result: -1,
+    },
+    {
+      input: { values: [], target: 0 },
+      stats: { compares: 0, swaps: 0, sets: 0 },
+      result: -1,
+    },
+    {
+      input: { values: [7, 3, 7], target: 7 },
+      stats: { compares: 1, swaps: 0, sets: 0 },
+      result: 0,
+    },
+  ],
+});
+
+test('linear search shows its pseudocode line, pointer, checked range and target on each step', () => {
+  const recorded = trace(linearSearchDef, { values: [3, 5], target: 5 });
+  const shown = recorded.steps.map((step) => ({
+    line: step.line,
+    pointer: step.marks.pointers.i?.at,
+    checked: step.marks.ranges.checked,
+    target: step.marks.vars.target,
+  }));
+  expect(shown).toEqual([
+    {
+      line: undefined,
+      pointer: undefined,
+      checked: undefined,
+      target: undefined,
+    },
+    {
+      line: 1,
+      pointer: 0,
+      checked: { target: 'a', from: 0, to: 0 },
+      target: 5,
+    },
+    {
+      line: 1,
+      pointer: 1,
+      checked: { target: 'a', from: 0, to: 1 },
+      target: 5,
+    },
+    {
+      line: 2,
+      pointer: 1,
+      checked: { target: 'a', from: 0, to: 1 },
+      target: 5,
+    },
+  ]);
+  expect(recorded.algorithm.name).toBe('Linear search');
+  expect(recorded.algorithm.pseudocode).toEqual([
+    'for i from 0 to n-1',
+    '  if a[i] == target',
+    '    return i',
+    'return -1',
+  ]);
+});
+
+test('linear search ends an absent target with the whole array checked and no pointer', () => {
+  const recorded = trace(linearSearchDef, { values: [3], target: 5 });
+  const last = recorded.steps[recorded.steps.length - 1];
+  expect(last?.line).toBe(3);
+  expect(last?.marks.pointers).toEqual({});
+  expect(last?.marks.ranges.checked).toEqual({ target: 'a', from: 0, to: 1 });
+});
+
+test('linear search starts from a default input that finds its target at index 4', () => {
+  const { defaultInput } = linearSearchDef;
+  if (defaultInput === undefined) throw new Error('expected a default input');
+  const recorded = trace(linearSearchDef, defaultInput);
+  expect({ result: recorded.result, steps: recorded.steps.length }).toEqual({
+    result: 4,
+    steps: 7,
+  });
+});

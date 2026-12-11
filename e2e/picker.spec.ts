@@ -5,7 +5,10 @@ test('picker lists the demo-swap fixture under ?fixtures', async ({
 }, testInfo) => {
   await page.goto('/?fixtures');
   const picker = page.getByRole('navigation', { name: 'Algorithm picker' });
-  await expect(picker.getByRole('listitem')).toHaveText(['Demo: swap']);
+  await expect(picker.getByRole('listitem')).toHaveText([
+    'Linear search',
+    'Demo: swap',
+  ]);
   await page.screenshot({ path: testInfo.outputPath('picker.png') });
 });
 

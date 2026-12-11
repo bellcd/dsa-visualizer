@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const TRACE_LABEL = 'Demo: swap, step 1 of 7';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/?fixtures');
+  await page.goto('/?fixtures&alg=demo-swap');
 });
 
 test('input form starts with the default input and its trace', async ({

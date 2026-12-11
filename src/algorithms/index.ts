@@ -1,5 +1,6 @@
 import type { AlgorithmDef } from '../trace/index.js';
 import { demoSwapDef } from './fixtures/demo-swap.js';
+import { linearSearchDef } from './linear-search.js';
 
 export type AnyAlgorithmDef = AlgorithmDef<Record<string, unknown>, unknown>;
 
@@ -11,7 +12,7 @@ export type AlgorithmGroup = {
 };
 
 export const registry: readonly AlgorithmGroup[] = [
-  { name: 'Algorithms', hidden: false, defs: [] },
+  { name: 'Algorithms', hidden: false, defs: [linearSearchDef] },
   { name: 'Fixtures', hidden: true, defs: [demoSwapDef] },
 ];
 
