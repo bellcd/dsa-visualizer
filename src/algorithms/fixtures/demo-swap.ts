@@ -1,4 +1,4 @@
-import { type AlgorithmDef, InputError } from '../../trace/index.js';
+import type { AlgorithmDef } from '../../trace/index.js';
 
 type Input = { values: number[] };
 
@@ -11,13 +11,7 @@ export const demoSwapDef: AlgorithmDef<Input, number[]> = {
     'compare a[2] with the held value',
     'write the held value to a[4]',
   ],
-  inputFields: [{ name: 'values', kind: 'numberArray' }],
-  validate(input) {
-    if (input.values.length !== 5) {
-      throw new InputError('demo-swap needs exactly 5 values');
-    }
-  },
-  setup: (input) => ({ a: input.values }),
+  input: [{ name: 'values', kind: 'numberArray', minItems: 5, maxItems: 5 }],
   run(t, input) {
     const a = t.array('a');
     t.line(0);

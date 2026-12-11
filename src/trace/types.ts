@@ -71,9 +71,3 @@ export type Trace<R = unknown> = {
   result: R;
   stats: Record<string, number>;
 };
-
-export type InputField = {
-  name: string;
-  kind: 'numberArray' | 'number' | 'choice';
-  options?: string[];
-};

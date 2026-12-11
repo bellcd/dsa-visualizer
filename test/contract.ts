@@ -2,36 +2,53 @@ import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import {
   type AlgorithmDef,
+  type FormField,
+  formFields,
   type Step,
   type Trace,
   trace,
+  validateInput,
 } from '../src/trace/index.js';
 import { checkConsistency } from './consistency.js';
 
 const RUNS = 200;
 
-type Range = { min: number; max: number; lo: number; hi: number };
-
-export function numberArrays({
-  min,
-  max,
-  lo,
-  hi,
-}: Range): fc.Arbitrary<number[]> {
-  return fc.array(fc.integer({ min: lo, max: hi }), {
-    minLength: min,
-    maxLength: max,
-  });
+function fieldArbitrary(field: FormField): fc.Arbitrary<unknown> {
+  switch (field.kind) {
+    case 'numberArray': {
+      const items = fc.array(fc.integer({ min: field.min, max: field.max }), {
+        minLength: field.minItems,
+        maxLength: field.maxItems,
+      });
+      return field.sorted
+        ? items.map((values) => values.toSorted((a, b) => a - b))
+        : items;
+    }
+    case 'number':
+      return fc.integer({ min: field.min, max: field.max });
+    case 'choice':
+      return fc.constantFrom(...field.options);
+  }
 }
 
-export function sortedNumberArrays(range: Range): fc.Arbitrary<number[]> {
-  return numberArrays(range).map((values) => values.sort((a, b) => a - b));
+export function inputArbitrary<I extends Record<string, unknown>>(
+  def: AlgorithmDef<I, unknown>,
+): fc.Arbitrary<I> {
+  const shape = Object.fromEntries(
+    formFields(def.input).map((field) => [field.name, fieldArbitrary(field)]),
+  );
+  // NOTE: The declaration is what defines I, so validating it is the check that the guard holds.
+  return fc.record(shape).filter((input): input is I => {
+    validateInput(def.input, input);
+    return true;
+  });
 }
 
 type Ctx<I> = { input: I; index: number; prev: Step | undefined };
 
 type ContractSpec<I, R> = {
-  arbitrary: fc.Arbitrary<I>;
+  /** Defaults to inputs generated from the algorithm's input declaration. */
+  arbitrary?: fc.Arbitrary<I>;
   /** Throws (e.g. via `expect`) when the result is wrong for the input. */
   check(input: I, result: R): void;
   /** Throws when an algorithm-specific guarantee fails at a step. */
@@ -49,7 +66,7 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
   spec: ContractSpec<I, R>,
 ): void {
   const property = (body: (input: I) => void) => () => {
-    fc.assert(fc.property(spec.arbitrary, body), {
+    fc.assert(fc.property(spec.arbitrary ?? inputArbitrary(def), body), {
       numRuns: RUNS,
       examples: spec.examples.map((input) => [input]),
     });
