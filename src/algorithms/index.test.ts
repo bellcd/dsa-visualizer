@@ -4,12 +4,12 @@ import { demoSwapDef } from './fixtures/demo-swap.js';
 import { menuGroups, registry, showFixtures } from './index.js';
 
 describe('registry', () => {
-  test('holds demo-swap in a hidden fixtures group', () => {
+  test('registry lists binary search, leftmost in the visible group and demo-swap in a hidden fixtures group', () => {
     const fixtures = registry.find((g) => g.hidden);
     expect(fixtures?.defs.map((d) => d.id)).toEqual(['demo-swap']);
-    expect(registry.filter((g) => !g.hidden).flatMap((g) => g.defs)).toEqual(
-      [],
-    );
+    expect(
+      registry.filter((g) => !g.hidden).flatMap((g) => g.defs.map((d) => d.id)),
+    ).toEqual(['binary-search-leftmost']);
   });
 
   test('menuGroups hides the fixtures group when the URL has no ?fixtures', () => {

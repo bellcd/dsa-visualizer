@@ -1,4 +1,5 @@
 import type { AlgorithmDef } from '../trace/index.js';
+import { binarySearchLeftmostDef } from './binary-search-leftmost.js';
 import { demoSwapDef } from './fixtures/demo-swap.js';
 
 export type AnyAlgorithmDef = AlgorithmDef<Record<string, unknown>, unknown>;
@@ -11,7 +12,7 @@ export type AlgorithmGroup = {
 };
 
 export const registry: readonly AlgorithmGroup[] = [
-  { name: 'Algorithms', hidden: false, defs: [] },
+  { name: 'Algorithms', hidden: false, defs: [binarySearchLeftmostDef] },
   { name: 'Fixtures', hidden: true, defs: [demoSwapDef] },
 ];
 
