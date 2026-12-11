@@ -124,7 +124,7 @@ describe('binary-search-leftmost trace', () => {
     ]);
   });
 
-  test('binary-search-leftmost points each branch at its own line', () => {
+  test('binary-search-leftmost points init at no line, each compare at line 3 and done at line 9 when the target is absent', () => {
     expect(absent.steps.map((step) => step.line)).toEqual([undefined, 3, 3, 9]);
   });
 });
