@@ -75,3 +75,17 @@ test('Random shows its seed and fills the form from it', async ({ page }) => {
     page.getByRole('group', { name: /^Demo: swap, step 1 of \d+$/ }),
   ).toBeVisible();
 });
+
+test('an edge case button fills the form with that case and starts from the first step', async ({
+  page,
+}) => {
+  await page.goto('/?alg=reverse-in-place');
+  const edgeCases = page.getByRole('group', { name: 'Edge cases' });
+  await edgeCases.getByRole('button', { name: 'Palindrome' }).click();
+  await expect(page.getByRole('textbox', { name: 'values' })).toHaveValue(
+    '3, 6, 9, 6, 3',
+  );
+  await expect(
+    page.getByRole('group', { name: /^Reverse in place, step 1 of \d+$/ }),
+  ).toBeVisible();
+});

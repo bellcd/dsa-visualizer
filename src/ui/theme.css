@@ -5,6 +5,10 @@
   --muted: light-dark(#5b6573, #9aa5b4);
   --bar: light-dark(#6b7a90, #7d8ba1);
   --band: light-dark(#e6ebf2, #232a35);
+  --band-0: light-dark(#dbe7fb, #1d2f4a);
+  --band-1: light-dark(#fbe6c8, #3d2e16);
+  --band-2: light-dark(#d8f0e3, #16372a);
+  --band-3: light-dark(#ebe2fa, #2e2445);
   --accent: light-dark(#b54708, #ffb454);
   --highlight: light-dark(#fff1c2, #3a3315);
   --tag-0: light-dark(#1a7f64, #3ecf9f);
@@ -50,6 +54,10 @@ svg.step {
 }
 .range-band {
   fill: var(--band);
+}
+.index-label {
+  fill: var(--muted);
+  font-size: 11px;
 }
 .range-label,
 .panel-empty,
@@ -126,4 +134,30 @@ svg.step {
   to {
     stroke-opacity: 1;
   }
+}
+.edge-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.range-band.band-0 {
+  fill: var(--band-0);
+}
+.range-band.band-1 {
+  fill: var(--band-1);
+}
+.range-band.band-2 {
+  fill: var(--band-2);
+}
+.range-band.band-3 {
+  fill: var(--band-3);
+}
+
+.complexity dt {
+  font-weight: 600;
+}
+.complexity dd {
+  margin: 0.25rem 0 0.75rem;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AlgorithmGroup, AnyAlgorithmDef } from '../algorithms/index.js';
+import { ComplexityPanel } from './complexity.js';
 import {
   type FormTexts,
   randomInput,
@@ -34,9 +35,18 @@ function InputForm(props: {
   onTextChange: (name: string, text: string) => void;
   onSeedChange: (seed: number) => void;
   onRandom: () => void;
+  onEdgeCase: (input: Record<string, unknown>) => void;
 }) {
-  const { def, texts, seed, error, onTextChange, onSeedChange, onRandom } =
-    props;
+  const {
+    def,
+    texts,
+    seed,
+    error,
+    onTextChange,
+    onSeedChange,
+    onRandom,
+    onEdgeCase,
+  } = props;
   return (
     <form aria-label="Input" onSubmit={(event) => event.preventDefault()}>
       {def.input.map((field) => (
@@ -80,6 +90,20 @@ function InputForm(props: {
       <button type="button" onClick={onRandom}>
         Random
       </button>
+      {def.edgeCases === undefined ? null : (
+        <fieldset className="edge-cases">
+          <legend>Edge cases</legend>
+          {def.edgeCases.map((edgeCase) => (
+            <button
+              key={edgeCase.name}
+              type="button"
+              onClick={() => onEdgeCase(edgeCase.input)}
+            >
+              {edgeCase.name}
+            </button>
+          ))}
+        </fieldset>
+      )}
       {error === undefined ? null : <p role="alert">{error}</p>}
     </form>
   );
@@ -175,6 +199,10 @@ export function App(props: AppProps) {
             setStepIndex(0);
           }}
           onRandom={random}
+          onEdgeCase={(input) => {
+            setTexts(textsFromInput(def.input, input));
+            setStepIndex(0);
+          }}
         />
       )}
       {outcome?.kind === 'trace' ? (
@@ -184,6 +212,9 @@ export function App(props: AppProps) {
           onStepIndexChange={setStepIndex}
         />
       ) : null}
+      {def?.complexity === undefined ? null : (
+        <ComplexityPanel complexity={def.complexity} />
+      )}
     </main>
   );
 }

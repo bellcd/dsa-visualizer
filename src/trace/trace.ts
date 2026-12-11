@@ -2,6 +2,18 @@ import { type InputField, setupFromInput, validateInput } from './input.js';
 import { type ArrayTracer, Tracer } from './tracer.js';
 import type { Trace } from './types.js';
 
+export type EdgeCase<I> = { name: string; input: I };
+
+/** One big-O figure, such as the worst-case time, and the reason for it. */
+export type ComplexityEntry = { label: string; bigO: string; why: string };
+
+export type Complexity = {
+  time: ComplexityEntry[];
+  space: ComplexityEntry[];
+  /** What each symbol in the big-O figures stands for, such as n. */
+  terms: Array<{ symbol: string; meaning: string }>;
+};
+
 export type AlgorithmDef<
   I extends Record<string, unknown> = Record<string, unknown>,
   R = unknown,
@@ -11,6 +23,8 @@ export type AlgorithmDef<
   pseudocode: string[];
   input: InputField[];
   defaultInput?: I;
+  edgeCases?: EdgeCase<I>[];
+  complexity?: Complexity;
   validate?(input: I): void;
   setup?(input: I): Record<string, number[]>;
   run(t: ArrayTracer, input: I): R;

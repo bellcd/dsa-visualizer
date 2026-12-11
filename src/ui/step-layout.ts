@@ -11,6 +11,7 @@ export const PADDING = 24;
 export const RANGE_LABEL_HEIGHT = 16;
 export const ARROW_HEIGHT = 20;
 export const ROW_HEIGHT = 20;
+const INDEX_ROW_HEIGHT = 34;
 const MAX_SLOT_WIDTH = 72;
 const BAR_SCALE_HEIGHT = 120;
 
@@ -22,6 +23,8 @@ export type ArrayLayout = {
   baselineY: number;
   top: number;
   height: number;
+  indexY: number;
+  arrowY: number;
   scale: number;
 };
 
@@ -85,6 +88,8 @@ function layoutArray(params: {
     baselineY,
     top,
     height,
+    indexY: top + height + INDEX_ROW_HEIGHT - 4,
+    arrowY: top + height + INDEX_ROW_HEIGHT + 4,
     scale,
   };
 }
@@ -107,7 +112,7 @@ export function layoutStep(params: {
       top: y,
     });
     arrays.push(layout);
-    y += layout.height + ARROW_HEIGHT * 2 + 16;
+    y += layout.height + INDEX_ROW_HEIGHT + ARROW_HEIGHT * 2 + 16;
   }
   const legendY = y;
   y += 28;

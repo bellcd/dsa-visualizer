@@ -35,13 +35,6 @@ algorithmContract(reverseInPlaceDef, {
       values.map((_, index) => values.length - 1 - index),
     );
   },
-  examples: [
-    { values: [] },
-    { values: [7] },
-    { values: [1, 2] },
-    { values: [1, 2, 3] },
-    { values: [1, 2, 3, 4] },
-  ],
   pinned: [
     {
       input: { values: [] },
@@ -56,36 +49,78 @@ algorithmContract(reverseInPlaceDef, {
   ],
 });
 
-test('reverse-in-place moves both pointers inward on each swap and clears them when they meet', () => {
+test('reverse-in-place checks, swaps and moves the pointers on separate steps', () => {
   const recordedTrace = trace(reverseInPlaceDef, { values: [4, 5, 6, 7, 8] });
-  const pointers = recordedTrace.steps.map((step) => step.marks.pointers);
-  expect(pointers).toEqual([
-    {},
-    { i: { target: 'a', at: 0 }, j: { target: 'a', at: 4 } },
-    { i: { target: 'a', at: 1 }, j: { target: 'a', at: 3 } },
-    {},
+  expect(recordedTrace.steps.map((step) => step.operation.op)).toEqual([
+    'init',
+    'mark',
+    'mark',
+    'swap',
+    'mark',
+    'mark',
+    'swap',
+    'mark',
+    'done',
   ]);
 });
 
-test('reverse-in-place grows the done ranges from both ends after each swap', () => {
+test('reverse-in-place keeps the pointers in view until the end, where they have met', () => {
   const recordedTrace = trace(reverseInPlaceDef, { values: [4, 5, 6, 7, 8] });
-  const ranges = recordedTrace.steps.map((step) => step.marks.ranges);
-  expect(ranges[ranges.length - 1]).toEqual({
-    'done-left': { target: 'a', from: 0, to: 2 },
-    'done-right': { target: 'a', from: 3, to: 5 },
+  const at = (i: number, j: number) => ({
+    i: { target: 'a', at: i },
+    j: { target: 'a', at: j },
   });
-  expect(ranges[1]).toEqual({
-    'done-left': { target: 'a', from: 0, to: 0 },
-    'done-right': { target: 'a', from: 5, to: 5 },
-  });
+  expect(recordedTrace.steps.map((step) => step.marks.pointers)).toEqual([
+    {},
+    at(0, 4),
+    at(0, 4),
+    at(0, 4),
+    at(1, 3),
+    at(1, 3),
+    at(1, 3),
+    at(2, 2),
+    at(2, 2),
+  ]);
 });
 
-test('reverse-in-place points every swap step at the swap line', () => {
+test('reverse-in-place grows the done ranges when the pointers move', () => {
+  const recordedTrace = trace(reverseInPlaceDef, { values: [4, 5, 6, 7, 8] });
+  const ranges = recordedTrace.steps.map((step) => step.marks.ranges);
+  const done = (left: number, right: number) => ({
+    'done-left': { target: 'a', from: 0, to: left },
+    'done-right': { target: 'a', from: right, to: 5 },
+  });
+  expect(ranges).toEqual([
+    {},
+    done(0, 5),
+    done(0, 5),
+    done(0, 5),
+    done(1, 4),
+    done(1, 4),
+    done(1, 4),
+    done(2, 3),
+    done(2, 3),
+  ]);
+});
+
+test('reverse-in-place points each step at the pseudocode line it carries out', () => {
   const recordedTrace = trace(reverseInPlaceDef, { values: [1, 2, 3, 4] });
   expect(recordedTrace.steps.map((step) => step.line)).toEqual([
     undefined,
+    0,
+    1,
     2,
+    3,
+    1,
     2,
+    3,
     1,
   ]);
+});
+
+test('reverse-in-place sets up and ends on the while check when there is nothing to swap', () => {
+  const lines = (values: number[]) =>
+    trace(reverseInPlaceDef, { values }).steps.map((step) => step.line);
+  expect(lines([])).toEqual([undefined, 1]);
+  expect(lines([7])).toEqual([undefined, 0, 1]);
 });
