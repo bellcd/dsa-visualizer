@@ -4,7 +4,7 @@ type UrlState = {
   algorithmId: string | undefined;
   texts: FormTexts | undefined;
   seed: number | undefined;
-  stepNumber: number | undefined;
+  stepIndex: number | undefined;
 };
 
 function readTexts(raw: string | null): FormTexts | undefined {
@@ -27,13 +27,17 @@ function readInteger(raw: string | null): number | undefined {
   return Number(raw);
 }
 
+function stepIndexFromNumber(stepNumber: number | undefined) {
+  return stepNumber === undefined ? undefined : Math.max(0, stepNumber - 1);
+}
+
 export function parseUrlState(search: string): UrlState {
   const params = new URLSearchParams(search);
   return {
     algorithmId: params.get('alg') ?? undefined,
     texts: readTexts(params.get('input')),
     seed: readInteger(params.get('seed')),
-    stepNumber: readInteger(params.get('step')),
+    stepIndex: stepIndexFromNumber(readInteger(params.get('step'))),
   };
 }
 
@@ -42,12 +46,12 @@ export function buildSearch(params: {
   algorithmId: string;
   texts: FormTexts;
   seed: number;
-  stepNumber: number;
+  stepIndex: number;
 }): string {
   const query = new URLSearchParams(params.currentSearch);
   query.set('alg', params.algorithmId);
   query.set('input', JSON.stringify(params.texts));
   query.set('seed', `${params.seed}`);
-  query.set('step', `${params.stepNumber}`);
+  query.set('step', `${params.stepIndex + 1}`);
   return `?${query.toString()}`;
 }

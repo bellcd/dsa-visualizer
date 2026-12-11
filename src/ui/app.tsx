@@ -98,16 +98,16 @@ export function App(props: AppProps) {
     initial.texts ??
       (initialDef === undefined ? {} : defaultTexts(initialDef, seed)),
   );
-  const [stepNumber, setStepNumber] = useState(initial.stepNumber ?? 1);
+  const [stepIndex, setStepIndex] = useState(initial.stepIndex ?? 0);
 
   const outcome = useMemo(
     () =>
       def === undefined ? undefined : traceFromTexts({ def, texts, seed }),
     [def, texts, seed],
   );
-  const stepIndex =
+  const clampedStepIndex =
     outcome?.kind === 'trace'
-      ? Math.min(outcome.trace.steps.length, Math.max(1, stepNumber)) - 1
+      ? Math.min(outcome.trace.steps.length - 1, stepIndex)
       : 0;
 
   useEffect(() => {
@@ -118,22 +118,22 @@ export function App(props: AppProps) {
         algorithmId: def.id,
         texts,
         seed,
-        stepNumber: stepIndex + 1,
+        stepIndex: clampedStepIndex,
       }),
     );
-  }, [def, texts, seed, stepIndex, search, onSearchChange]);
+  }, [def, texts, seed, clampedStepIndex, search, onSearchChange]);
 
   const pick = (next: AnyAlgorithmDef) => {
     setDef(next);
     setTexts(defaultTexts(next, seed));
-    setStepNumber(1);
+    setStepIndex(0);
   };
   const random = () => {
     if (def === undefined) return;
     const nextSeed = newSeed();
     setSeed(nextSeed);
     setTexts(textsFromInput(def.input, randomInput(def.input, nextSeed)));
-    setStepNumber(1);
+    setStepIndex(0);
   };
 
   return (
@@ -168,17 +168,20 @@ export function App(props: AppProps) {
           error={outcome?.kind === 'error' ? outcome.message : undefined}
           onTextChange={(name, text) => {
             setTexts({ ...texts, [name]: text });
-            setStepNumber(1);
+            setStepIndex(0);
           }}
-          onSeedChange={setSeed}
+          onSeedChange={(nextSeed) => {
+            setSeed(nextSeed);
+            setStepIndex(0);
+          }}
           onRandom={random}
         />
       )}
       {outcome?.kind === 'trace' ? (
         <Player
           trace={outcome.trace}
-          stepIndex={stepIndex}
-          onStepIndexChange={(index) => setStepNumber(index + 1)}
+          stepIndex={clampedStepIndex}
+          onStepIndexChange={setStepIndex}
         />
       ) : null}
     </main>

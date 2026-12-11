@@ -7,7 +7,7 @@ test('parseUrlState reads alg, input, seed and step from the query string', () =
     algorithmId: 'demo-swap',
     texts: { values: '5, 2, 8' },
     seed: 7,
-    stepNumber: 3,
+    stepIndex: 2,
   };
   expect(parseUrlState(search)).toEqual(expected);
 });
@@ -17,7 +17,7 @@ test('parseUrlState leaves every part undefined for an empty query string', () =
     algorithmId: undefined,
     texts: undefined,
     seed: undefined,
-    stepNumber: undefined,
+    stepIndex: undefined,
   };
   expect(parseUrlState('')).toEqual(expected);
 });
@@ -31,7 +31,7 @@ test('parseUrlState ignores an input that is not a JSON object of strings', () =
 
 test('parseUrlState ignores a seed or step that is not a whole number', () => {
   const parsed = parseUrlState('?seed=abc&step=-2');
-  expect([parsed.seed, parsed.stepNumber]).toEqual([undefined, undefined]);
+  expect([parsed.seed, parsed.stepIndex]).toEqual([undefined, undefined]);
 });
 
 test('buildSearch output parses back to the same state and keeps other parameters', () => {
@@ -40,14 +40,14 @@ test('buildSearch output parses back to the same state and keeps other parameter
     algorithmId: 'demo-swap',
     texts: { values: '5, 2, 8, -3, 9' },
     seed: 4,
-    stepNumber: 6,
+    stepIndex: 5,
   });
   expect(new URLSearchParams(search).has('fixtures')).toBe(true);
   const expected = {
     algorithmId: 'demo-swap',
     texts: { values: '5, 2, 8, -3, 9' },
     seed: 4,
-    stepNumber: 6,
+    stepIndex: 5,
   };
   expect(parseUrlState(search)).toEqual(expected);
 });
