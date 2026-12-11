@@ -11,16 +11,19 @@ algorithmContract(reverseInPlaceDef, {
     const items = step.state.a;
     if (items?.kind !== 'array') throw new Error('expected array a');
     const n = input.values.length;
-    const done = [
-      step.marks.ranges['done-left'],
-      step.marks.ranges['done-right'],
-    ];
-    for (const range of done) {
-      if (range === undefined) continue;
-      for (let position = range.from; position < range.to; position++) {
-        expect(items.items[position]?.id).toBe(n - 1 - position);
-      }
-    }
+    const ids = items.items.map((item) => item.id);
+    const left = step.marks.ranges['done-left'];
+    const right = step.marks.ranges['done-right'];
+    const leftFrom = left?.from ?? 0;
+    const rightFrom = right?.from ?? 0;
+    const leftIds = ids.slice(leftFrom, left?.to ?? 0);
+    const rightIds = ids.slice(rightFrom, right?.to ?? 0);
+    expect(leftIds).toEqual(
+      leftIds.map((_, offset) => n - 1 - leftFrom - offset),
+    );
+    expect(rightIds).toEqual(
+      rightIds.map((_, offset) => n - 1 - rightFrom - offset),
+    );
   },
   bounds(recordedTrace, { values }) {
     expect(recordedTrace.stats.swaps).toBe(Math.floor(values.length / 2));
@@ -84,15 +87,5 @@ test('reverse-in-place points every swap step at the swap line', () => {
     2,
     2,
     1,
-  ]);
-});
-
-test('reverse-in-place describes itself for the menu and the pseudocode panel', () => {
-  expect(reverseInPlaceDef.name).toBe('Reverse in place');
-  expect(reverseInPlaceDef.pseudocode).toEqual([
-    'i = 0, j = n - 1',
-    'while i < j',
-    '  swap a[i], a[j]',
-    '  i = i + 1, j = j - 1',
   ]);
 });

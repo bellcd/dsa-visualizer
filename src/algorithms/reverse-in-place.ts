@@ -15,6 +15,7 @@ function reverseInPlace(t: ArrayTracer): number[] {
   };
 
   markProgress();
+  t.line(1);
   while (i < j) {
     t.line(2);
     a.swap(i, j);
