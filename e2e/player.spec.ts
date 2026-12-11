@@ -96,12 +96,14 @@ test('the swap animates for 200 ms at 1× and for 50 ms at 4×', async ({
   await player.open(`${DEMO_SWAP}&step=2`);
   await player.button('Forward').click();
   await expect(player.counter).toHaveText('3 / 7');
-  expect(await player.flipDurations()).toEqual([200, 200]);
+  const durationsAt1x = await player.flipDurations();
+  expect(durationsAt1x).toEqual([200, 200]);
   await player.speed.selectOption('4');
   await player.button('Back').click();
   await player.button('Forward').click();
   await expect(player.counter).toHaveText('3 / 7');
-  expect(await player.flipDurations()).toEqual([200, 200, 50, 50, 50, 50]);
+  const durationsAt4x = await player.flipDurations();
+  expect(durationsAt4x).toEqual([200, 200, 50, 50, 50, 50]);
 });
 
 test('nothing animates under prefers-reduced-motion', async ({ page }) => {
@@ -111,7 +113,8 @@ test('nothing animates under prefers-reduced-motion', async ({ page }) => {
   await player.open(`${DEMO_SWAP}&step=2`);
   await player.button('Forward').click();
   await expect(player.counter).toHaveText('3 / 7');
-  expect(await player.flipDurations()).toEqual([]);
+  const durations = await player.flipDurations();
+  expect(durations).toEqual([]);
 });
 
 test('the arrow keys step back and forward', async ({ page }) => {
