@@ -91,7 +91,7 @@ F1 is split into four tickets. F1a, the npm and TypeScript scaffold, is done.
   - `examples` (edge-case inputs that are always run);
   - `pinned` (`{ input, stats, result? }` exact snapshots).
 - It generates tests for contract items 1–4 in trace-format.md, with 200 fast-check runs.
-- Generators: `numberArrays({ min: 0, max: 64, lo: -99, hi: 99 })` and `sortedNumberArrays(...)`.
+- Generators: `inputArbitrary(def)` derives them from the declared `input`; `arbitrary` overrides it.
 
 **Consistency checker** (contract item 2), `checkConsistency(trace)`:
 - applying each operation to the previous state reproduces the next snapshot;
@@ -135,7 +135,7 @@ F1 is split into four tickets. F1a, the npm and TypeScript scaffold, is done.
 - Between steps, items animate by id using FLIP over 200 ms ÷ speed. There is no animation under `prefers-reduced-motion`.
 
 **Input**
-- The algorithm picker comes from the registry. The input form comes from `inputFields`, and numbers are comma-separated.
+- The algorithm picker comes from the registry. The input form comes from `input` (via `formFields`), and numbers are comma-separated.
 - A "Random" button uses a shown seed.
 - `validate` errors show inline. An invalid input never produces a trace.
 
@@ -183,7 +183,7 @@ Check: result === values.indexOf(target).
 ## 2. Binary search, leftmost (S)
 
 ```
-Input: values: number[] sorted ascending (validate rejects unsorted; generator uses sortedNumberArrays), target: number
+Input: values: number[] sorted ascending (validate rejects unsorted; `sorted: true` makes `inputArbitrary` generate ascending arrays), target: number
 Result: index of the first item equal to target, or -1.
 Algorithm: lo = 0, hi = n; while lo < hi: mid = floor((lo+hi)/2); if a[mid] < target then lo = mid+1 else hi = mid.
            Then if lo < n and a[lo] == target return lo, else -1.
