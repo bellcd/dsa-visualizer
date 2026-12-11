@@ -6,7 +6,7 @@ import {
   textsFromInput,
   traceFromTexts,
 } from './input-form.js';
-import { renderStep } from './render-step.js';
+import { Player } from './player.js';
 import { ThemeToggle } from './theme-toggle.js';
 
 const DEFAULT_SEED = 1;
@@ -93,6 +93,8 @@ export function App(props: AppProps) {
     firstDef === undefined ? {} : defaultTexts(firstDef, seed),
   );
 
+  const [stepIndex, setStepIndex] = useState(0);
+
   const outcome = useMemo(
     () =>
       def === undefined ? undefined : traceFromTexts({ def, texts, seed }),
@@ -102,12 +104,14 @@ export function App(props: AppProps) {
   const pick = (next: AnyAlgorithmDef) => {
     setDef(next);
     setTexts(defaultTexts(next, seed));
+    setStepIndex(0);
   };
   const random = () => {
     if (def === undefined) return;
     const nextSeed = newSeed();
     setSeed(nextSeed);
     setTexts(textsFromInput(def.input, randomInput(def.input, nextSeed)));
+    setStepIndex(0);
   };
 
   return (
@@ -140,12 +144,24 @@ export function App(props: AppProps) {
           texts={texts}
           seed={seed}
           error={outcome?.kind === 'error' ? outcome.message : undefined}
-          onTextChange={(name, text) => setTexts({ ...texts, [name]: text })}
-          onSeedChange={setSeed}
+          onTextChange={(name, text) => {
+            setTexts({ ...texts, [name]: text });
+            setStepIndex(0);
+          }}
+          onSeedChange={(nextSeed) => {
+            setSeed(nextSeed);
+            setStepIndex(0);
+          }}
           onRandom={random}
         />
       )}
-      {outcome?.kind === 'trace' ? renderStep(outcome.trace, 0) : null}
+      {outcome?.kind === 'trace' ? (
+        <Player
+          trace={outcome.trace}
+          stepIndex={stepIndex}
+          onStepIndexChange={setStepIndex}
+        />
+      ) : null}
     </main>
   );
 }
