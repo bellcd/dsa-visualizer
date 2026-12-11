@@ -12,7 +12,7 @@ import {
 
 export type FormTexts = Record<string, string>;
 
-export type TraceOutcome =
+type TraceOutcome =
   | { kind: 'trace'; trace: Trace }
   | { kind: 'error'; message: string };
 

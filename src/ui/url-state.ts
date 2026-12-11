@@ -1,6 +1,6 @@
 import type { FormTexts } from './input-form.js';
 
-export type UrlState = {
+type UrlState = {
   algorithmId: string | undefined;
   texts: FormTexts | undefined;
   seed: number | undefined;

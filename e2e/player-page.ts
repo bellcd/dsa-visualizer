@@ -18,7 +18,7 @@ export class PlayerPage {
   }
 
   get step(): Locator {
-    return this.page.getByRole('group', { name: /^Demo: swap, step/ });
+    return this.page.locator('[role="group"][aria-label^="Demo: swap, step"]');
   }
 
   button(name: string): Locator {

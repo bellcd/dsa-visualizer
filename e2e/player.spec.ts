@@ -58,13 +58,15 @@ test('Play advances through the steps, stops on the last one and offers Play aga
 });
 
 test('Pause stops playback where it is', async ({ page }) => {
+  await page.clock.install();
   const player = new PlayerPage(page);
   await player.open(DEMO_SWAP);
   await player.button('Play').click();
+  await page.clock.runFor(1500);
   await player.button('Pause').click();
   await expect(player.button('Play')).toBeVisible();
   const paused = await player.counter.textContent();
-  await page.waitForTimeout(1200);
+  await page.clock.runFor(5000);
   await expect(player.counter).toHaveText(paused ?? '');
 });
 
