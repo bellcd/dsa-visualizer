@@ -9,6 +9,7 @@ test('App lists each algorithm as a button and marks the current one', () => {
   const html = renderToStaticMarkup(
     <App
       newSeed={newSeed}
+      onSearchChange={() => {}}
       search=""
       menuGroups={() => [
         { name: 'Sorting', hidden: false, defs: [demoSwapDef] },
@@ -24,6 +25,7 @@ test('App passes its search to menuGroups', () => {
   const html = renderToStaticMarkup(
     <App
       newSeed={newSeed}
+      onSearchChange={() => {}}
       search="?probe"
       menuGroups={(search) => [
         { name: `Searched ${search}`, hidden: false, defs: [] },
@@ -37,6 +39,7 @@ test('App shows the first step of the default input of the first algorithm', () 
   const html = renderToStaticMarkup(
     <App
       newSeed={newSeed}
+      onSearchChange={() => {}}
       search=""
       menuGroups={() => [
         { name: 'Sorting', hidden: false, defs: [demoSwapDef] },
@@ -49,8 +52,60 @@ test('App shows the first step of the default input of the first algorithm', () 
 
 test('App shows no form and no trace without an algorithm', () => {
   const html = renderToStaticMarkup(
-    <App newSeed={newSeed} search="" menuGroups={() => []} />,
+    <App
+      newSeed={newSeed}
+      onSearchChange={() => {}}
+      search=""
+      menuGroups={() => []}
+    />,
   );
   expect(html).not.toContain('<form');
   expect(html).not.toContain('step 1 of');
+});
+
+const createGroups = () => [
+  { name: 'Fixtures', hidden: false, defs: [demoSwapDef] },
+];
+
+function renderAt(search: string): string {
+  return renderToStaticMarkup(
+    <App
+      newSeed={newSeed}
+      onSearchChange={() => {}}
+      search={search}
+      menuGroups={() => createGroups()}
+    />,
+  );
+}
+
+test('App starts on the step in the URL', () => {
+  expect(renderAt('?alg=demo-swap&step=4')).toContain(
+    'aria-label="Demo: swap, step 4 of 7"',
+  );
+});
+
+test('App clamps a step past the end of the trace to the last step', () => {
+  expect(renderAt('?alg=demo-swap&step=99')).toContain(
+    'aria-label="Demo: swap, step 7 of 7"',
+  );
+});
+
+test('App shows the input from the URL in the form', () => {
+  const input = encodeURIComponent('{"values":"1, 2, 3, 4, 5"}');
+  expect(renderAt(`?alg=demo-swap&input=${input}`)).toContain(
+    'value="1, 2, 3, 4, 5"',
+  );
+});
+
+test('App shows the seed from the URL in the form', () => {
+  expect(renderAt('?alg=demo-swap&seed=9')).toContain('value="9"');
+});
+
+test('App shows the validation error and no trace for an invalid input in the URL', () => {
+  const input = encodeURIComponent('{"values":"1, 2"}');
+  const html = renderAt(`?alg=demo-swap&input=${input}`);
+  expect(html).toContain(
+    '<p role="alert">values must hold exactly 5 items, got 2</p>',
+  );
+  expect(html).not.toContain('aria-label="Demo: swap, step');
 });

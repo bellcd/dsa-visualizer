@@ -175,11 +175,68 @@ test('the keys edit text instead of stepping while the input has focus', async (
   await expect(player.counter).toHaveText('3 / 7');
 });
 
-test('editing the input restarts at the first step', async ({ page }) => {
+test('the URL carries alg, input, seed and step and restores them on reload', async ({
+  page,
+}) => {
   const player = new PlayerPage(page);
-  await player.open(DEMO_SWAP);
-  await player.scrubber.fill('3');
-  await expect(player.counter).toHaveText('4 / 7');
+  await player.open(`${DEMO_SWAP}&seed=9&step=4`);
+  await player.button('Forward').click();
+  await expect(player.counter).toHaveText('5 / 7');
+  expect([
+    player.queryParam('alg'),
+    player.queryParam('input'),
+    player.queryParam('seed'),
+    player.queryParam('step'),
+  ]).toEqual(['demo-swap', '{"values":"5, 2, 8, -3, 9"}', '9', '5']);
+  await page.reload();
+  await expect(player.counter).toHaveText('5 / 7');
+  await expect(player.seed).toHaveValue('9');
+  await expect(player.values).toHaveValue('5, 2, 8, -3, 9');
+});
+
+test('a URL with a custom input opens on that input and step', async ({
+  page,
+}) => {
+  const player = new PlayerPage(page);
+  const input = encodeURIComponent('{"values":"3, 1, 2, 4, 5"}');
+  await player.open(`${DEMO_SWAP}&input=${input}&step=6`);
+  await expect(player.values).toHaveValue('3, 1, 2, 4, 5');
+  await expect(player.counter).toHaveText('6 / 7');
+});
+
+test('editing the input rewrites the URL and restarts at the first step', async ({
+  page,
+}) => {
+  const player = new PlayerPage(page);
+  await player.open(`${DEMO_SWAP}&step=4`);
   await player.values.fill('9, 8, 7, 6, 5');
   await expect(player.counter).toHaveText('1 / 7');
+  await expect
+    .poll(() => player.queryParam('input'))
+    .toBe('{"values":"9, 8, 7, 6, 5"}');
+  expect(player.queryParam('step')).toBe('1');
+});
+
+test('an invalid input in the URL shows its error on load', async ({
+  page,
+}) => {
+  const player = new PlayerPage(page);
+  const input = encodeURIComponent('{"values":"1"}');
+  await player.open(`${DEMO_SWAP}&input=${input}`);
+  await expect(player.error).toHaveText(
+    'values must hold exactly 5 items, got 1',
+  );
+  await expect(player.player).toHaveCount(0);
+});
+
+test('an invalid input round-trips through a reload', async ({ page }) => {
+  const player = new PlayerPage(page);
+  await player.open(DEMO_SWAP);
+  await player.values.fill('5, 2');
+  await expect.poll(() => player.queryParam('input')).toBe('{"values":"5, 2"}');
+  await page.reload();
+  await expect(player.values).toHaveValue('5, 2');
+  await expect(player.error).toHaveText(
+    'values must hold exactly 5 items, got 2',
+  );
 });

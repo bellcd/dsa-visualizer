@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { AlgorithmGroup, AnyAlgorithmDef } from '../algorithms/index.js';
 import {
   type FormTexts,
@@ -8,12 +8,14 @@ import {
 } from './input-form.js';
 import { Player } from './player.js';
 import { ThemeToggle } from './theme-toggle.js';
+import { buildSearch, parseUrlState } from './url-state.js';
 
 const DEFAULT_SEED = 1;
 
 type AppProps = {
   search: string;
   menuGroups: (search: string) => readonly AlgorithmGroup[];
+  onSearchChange: (search: string) => void;
   newSeed: () => number;
 };
 
@@ -84,22 +86,42 @@ function InputForm(props: {
 }
 
 export function App(props: AppProps) {
-  const { search, menuGroups, newSeed } = props;
+  const { search, menuGroups, onSearchChange, newSeed } = props;
   const groups = menuGroups(search);
-  const firstDef = groups.flatMap((group) => group.defs)[0];
-  const [def, setDef] = useState<AnyAlgorithmDef | undefined>(firstDef);
-  const [seed, setSeed] = useState(DEFAULT_SEED);
+  const defs = groups.flatMap((group) => group.defs);
+  const initial = parseUrlState(search);
+  const initialDef =
+    defs.find((def) => def.id === initial.algorithmId) ?? defs[0];
+  const [def, setDef] = useState<AnyAlgorithmDef | undefined>(initialDef);
+  const [seed, setSeed] = useState(initial.seed ?? DEFAULT_SEED);
   const [texts, setTexts] = useState<FormTexts>(
-    firstDef === undefined ? {} : defaultTexts(firstDef, seed),
+    initial.texts ??
+      (initialDef === undefined ? {} : defaultTexts(initialDef, seed)),
   );
-
-  const [stepIndex, setStepIndex] = useState(0);
+  const [stepIndex, setStepIndex] = useState(initial.stepIndex ?? 0);
 
   const outcome = useMemo(
     () =>
       def === undefined ? undefined : traceFromTexts({ def, texts, seed }),
     [def, texts, seed],
   );
+  const clampedStepIndex =
+    outcome?.kind === 'trace'
+      ? Math.min(outcome.trace.steps.length - 1, stepIndex)
+      : 0;
+
+  useEffect(() => {
+    if (def === undefined) return;
+    onSearchChange(
+      buildSearch({
+        currentSearch: search,
+        algorithmId: def.id,
+        texts,
+        seed,
+        stepIndex: clampedStepIndex,
+      }),
+    );
+  }, [def, texts, seed, clampedStepIndex, search, onSearchChange]);
 
   const pick = (next: AnyAlgorithmDef) => {
     setDef(next);
@@ -158,7 +180,7 @@ export function App(props: AppProps) {
       {outcome?.kind === 'trace' ? (
         <Player
           trace={outcome.trace}
-          stepIndex={stepIndex}
+          stepIndex={clampedStepIndex}
           onStepIndexChange={setStepIndex}
         />
       ) : null}

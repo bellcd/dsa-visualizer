@@ -142,6 +142,8 @@ F1 is split into four tickets. F1a, the npm and TypeScript scaffold, is done.
 
 **URL state**
 - The URL carries `?alg=&input=&seed=&step=`, so any step can be shared. This is useful for PR review and the portfolio.
+  - `input` is a JSON object of each field's text as typed, so an invalid input also round-trips.
+  - `step` is 1-based, matching the counter.
 
 **Theme:** light and dark, from `prefers-color-scheme`, with a toggle.
 

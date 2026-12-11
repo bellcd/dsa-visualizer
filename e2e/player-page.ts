@@ -37,6 +37,22 @@ export class PlayerPage {
     return this.page.getByRole('textbox', { name: 'values' });
   }
 
+  get seed(): Locator {
+    return this.page.getByRole('spinbutton', { name: 'Seed' });
+  }
+
+  get error(): Locator {
+    return this.page.getByRole('alert');
+  }
+
+  get player(): Locator {
+    return this.page.getByRole('region', { name: 'Player' });
+  }
+
+  queryParam(name: string): string | null {
+    return new URL(this.page.url()).searchParams.get(name);
+  }
+
   async recordFlipDurations() {
     await this.page.addInitScript(() => {
       const durations: number[] = [];
