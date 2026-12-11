@@ -20,7 +20,7 @@ export type ArrayLayout = {
   scale: number;
 };
 
-export type StepLayout = {
+type StepLayout = {
   arrays: ArrayLayout[];
   legendY: number;
   varsY: number;
@@ -32,7 +32,7 @@ export type StepLayout = {
   stats: Array<[string, string]>;
 };
 
-export type BarGeometry = {
+type BarGeometry = {
   x: number;
   y: number;
   height: number;
