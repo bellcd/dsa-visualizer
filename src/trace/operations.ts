@@ -6,7 +6,7 @@ type Applied = { ok: true; state: State } | { ok: false; problem: string };
 
 type StatKey = 'compares' | 'swaps' | 'sets';
 
-export type SlotTouch = { index: number; kind: 'compare' | 'swap' | 'set' };
+type SlotTouch = { index: number; kind: 'compare' | 'swap' | 'set' };
 
 function unreachable(operation: never): never {
   throw new Error(`Unhandled operation ${JSON.stringify(operation)}`);
