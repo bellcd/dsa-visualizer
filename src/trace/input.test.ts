@@ -3,13 +3,13 @@ import type { AlgorithmDef } from './index.js';
 import { formFields, InputError, type InputField, trace } from './index.js';
 
 function fail(fields: InputField[], input: Record<string, unknown>): string {
-  const def: AlgorithmDef<Record<string, unknown>, null> = {
+  const def: AlgorithmDef<Record<string, unknown>, undefined> = {
     id: 'x',
     name: 'X',
     pseudocode: [],
     input: fields,
     setup: () => ({ a: [] }),
-    run: () => null,
+    run: () => undefined,
   };
   try {
     trace(def, input);
@@ -188,12 +188,12 @@ describe('extra validate and setup', () => {
   });
 
   test('a definition with two array fields must give its own setup', () => {
-    const def: AlgorithmDef<{ values: number[]; more: number[] }, null> = {
+    const def: AlgorithmDef<{ values: number[]; more: number[] }, undefined> = {
       id: 'x',
       name: 'X',
       pseudocode: [],
       input: [values, { name: 'more', kind: 'numberArray' }],
-      run: () => null,
+      run: () => undefined,
     };
     expect(() => trace(def, { values: [], more: [] })).toThrow(
       'An algorithm needs its own setup unless it declares exactly one numberArray field',

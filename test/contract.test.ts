@@ -5,7 +5,7 @@ import { inputArbitrary } from './contract.js';
 
 type Input = { values: number[]; target: number; pivot: string };
 
-const def: AlgorithmDef<Input, null> = {
+const def: AlgorithmDef<Input, undefined> = {
   id: 'x',
   name: 'X',
   pseudocode: [],
@@ -22,7 +22,7 @@ const def: AlgorithmDef<Input, null> = {
     { name: 'target', kind: 'number', min: 10, max: 20 },
     { name: 'pivot', kind: 'choice', options: ['first', 'last'] },
   ],
-  run: () => null,
+  run: () => undefined,
 };
 
 const RUNS = 200;
