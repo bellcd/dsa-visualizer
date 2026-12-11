@@ -32,14 +32,14 @@ test('traceFacts returns the same facts for the same trace object', () => {
 });
 
 test('traceFacts keeps extents separate between different traces', () => {
-  const tall = trace(demoSwapDef, { values: [100, 1, 2, 3, 4] });
+  const tall = trace(demoSwapDef, { values: [99, 1, 2, 3, 4] });
   const short = trace(demoSwapDef, { values: [2, 1, 1, 1, 1] });
   traceFacts(tall);
   expect(traceFacts(short).extents.get('a')).toEqual([0, 2]);
 });
 
 test('renderStep scales a trace by its own extent after rendering a taller trace', () => {
-  const tall = trace(demoSwapDef, { values: [100, 1, 2, 3, 4] });
+  const tall = trace(demoSwapDef, { values: [99, 1, 2, 3, 4] });
   const short = trace(demoSwapDef, { values: [2, 1, 1, 1, 1] });
   renderToStaticMarkup(renderStep(tall, 0));
   const fresh = renderToStaticMarkup(renderStep(short, 0));
