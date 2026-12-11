@@ -1,53 +1,65 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
-import { trace } from '../trace/index.js';
+import type { AlgorithmGroup } from '../algorithms/index.js';
 import { App } from './app.js';
 
-const demoTrace = trace(demoSwapDef, { values: [5, 2, 8, 1, 9] });
+const groups: readonly AlgorithmGroup[] = [
+  { name: 'Fixtures', hidden: false, defs: [demoSwapDef] },
+];
 
-test('App lists each algorithm name from the given menuGroups', () => {
-  const html = renderToStaticMarkup(
+function render(search: string, menuGroups = () => groups): string {
+  return renderToStaticMarkup(
     <App
-      trace={demoTrace}
-      search=""
-      menuGroups={() => [
-        {
-          name: 'Sorting',
-          hidden: false,
-          defs: [
-            {
-              id: 'swap-one',
-              name: 'Swap one',
-              pseudocode: [],
-              input: [],
-              setup: () => ({}),
-              run() {},
-            },
-          ],
-        },
-      ]}
+      search={search}
+      menuGroups={menuGroups}
+      onSearchChange={() => {}}
+      newSeed={() => 1}
     />,
   );
-  expect(html).toContain('<h2>Sorting</h2><ul><li>Swap one</li></ul>');
+}
+
+test('App lists each algorithm name from the given menuGroups', () => {
+  expect(render('')).toContain(
+    '<h2>Fixtures</h2><ul><li><button type="button" aria-current="true">Demo: swap</button></li></ul>',
+  );
 });
 
 test('App passes its search to menuGroups', () => {
-  const html = renderToStaticMarkup(
-    <App
-      trace={demoTrace}
-      search="?probe"
-      menuGroups={(search) => [
-        { name: `Searched ${search}`, hidden: false, defs: [] },
-      ]}
-    />,
-  );
+  const html = render('?probe', () => [
+    { name: 'Searched ?probe', hidden: false, defs: [] },
+  ]);
   expect(html).toContain('<h2>Searched ?probe</h2>');
 });
 
-test('App shows demo-swap step 0 from the given trace', () => {
-  const html = renderToStaticMarkup(
-    <App search="" menuGroups={() => []} trace={demoTrace} />,
+test('App starts on the first step of the default input without alg in the URL', () => {
+  expect(render('')).toContain('aria-label="Demo: swap, step 1 of 7"');
+});
+
+test('App starts on the step in the URL', () => {
+  expect(render('?alg=demo-swap&step=4')).toContain(
+    'aria-label="Demo: swap, step 4 of 7"',
   );
-  expect(html).toContain('aria-label="Demo: swap, step 1 of 7"');
+});
+
+test('App clamps a step past the end of the trace to the last step', () => {
+  expect(render('?alg=demo-swap&step=99')).toContain(
+    'aria-label="Demo: swap, step 7 of 7"',
+  );
+});
+
+test('App shows the input from the URL in the form', () => {
+  const input = encodeURIComponent('{"values":"1, 2, 3, 4, 5"}');
+  expect(render(`?alg=demo-swap&input=${input}`)).toContain(
+    'value="1, 2, 3, 4, 5"',
+  );
+});
+
+test('App shows the validation error and no trace for an invalid input in the URL', () => {
+  const input = encodeURIComponent('{"values":"1, 2"}');
+  const html = render(`?alg=demo-swap&input=${input}`);
+  expect(html).toContain(
+    '<p role="alert">values must hold exactly 5 items, got 2</p>',
+  );
+  expect(html).not.toContain('aria-label="Demo: swap, step');
 });

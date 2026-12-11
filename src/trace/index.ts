@@ -6,7 +6,12 @@ export {
   validateInput,
 } from './input.js';
 export { type AlgorithmDef, trace } from './trace.js';
-export { type ArrayHandle, type ArrayTracer, MAX_STEPS } from './tracer.js';
+export {
+  type ArrayHandle,
+  type ArrayTracer,
+  MAX_STEPS,
+  seededRng,
+} from './tracer.js';
 export type {
   Item,
   Marks,

@@ -27,7 +27,7 @@ type ArrayPort = {
 };
 
 // NOTE: Mulberry32 is deterministic, so a seed reproduces a trace.
-function seededRng(seed: number): () => number {
+export function seededRng(seed: number): () => number {
   let s = seed >>> 0;
   return () => {
     s = (s + 0x6d2b79f5) >>> 0;

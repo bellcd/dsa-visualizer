@@ -12,6 +12,7 @@ export const demoSwapDef: AlgorithmDef<Input, number[]> = {
     'write the held value to a[4]',
   ],
   input: [{ name: 'values', kind: 'numberArray', minItems: 5, maxItems: 5 }],
+  defaultInput: { values: [5, 2, 8, -3, 9] },
   run(t, input) {
     const a = t.array('a');
     t.line(0);

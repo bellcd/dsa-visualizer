@@ -1,7 +1,11 @@
 import type { Page, TestInfo } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { DEMO_SWAP, PlayerPage } from './player-page.js';
 
-async function checkStepZero(
+const desktop = { name: 'desktop', width: 1280, height: 900 };
+const mobile = { name: 'mobile', width: 390, height: 844 };
+
+async function screenshotSteps(
   page: Page,
   testInfo: TestInfo,
   viewport: { name: string; width: number; height: number },
@@ -12,45 +16,51 @@ async function checkStepZero(
     height: viewport.height,
   });
   await page.emulateMedia({ colorScheme });
-  await page.goto('/');
-  await expect(
-    page.getByRole('group', { name: 'Demo: swap, step 1 of 7' }),
-  ).toHaveAttribute('aria-label', 'Demo: swap, step 1 of 7');
-  const overflow = await page.evaluate(
-    () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(0);
-  await page.screenshot({
-    path: testInfo.outputPath(`step-0-${viewport.name}-${colorScheme}.png`),
-    fullPage: true,
-  });
+  const player = new PlayerPage(page);
+  const steps = [
+    { label: 'first', number: 1 },
+    { label: 'middle', number: 4 },
+    { label: 'last', number: 7 },
+  ];
+  for (const { label, number } of steps) {
+    await player.open(`${DEMO_SWAP}&step=${number}`);
+    await expect(player.step).toHaveAttribute(
+      'aria-label',
+      `Demo: swap, step ${number} of 7`,
+    );
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+    await page.screenshot({
+      path: testInfo.outputPath(`${label}-${viewport.name}-${colorScheme}.png`),
+      fullPage: true,
+    });
+  }
 }
 
-const desktop = { name: 'desktop', width: 1280, height: 900 };
-const mobile = { name: 'mobile', width: 390, height: 844 };
-
-test('demo-swap step 0 at 1280px in light theme fits without horizontal scroll', async ({
+test('demo-swap first, middle and last steps at 1280px in light theme fit without horizontal scroll', async ({
   page,
 }, testInfo) => {
-  await checkStepZero(page, testInfo, desktop, 'light');
+  await screenshotSteps(page, testInfo, desktop, 'light');
 });
 
-test('demo-swap step 0 at 1280px in dark theme fits without horizontal scroll', async ({
+test('demo-swap first, middle and last steps at 1280px in dark theme fit without horizontal scroll', async ({
   page,
 }, testInfo) => {
-  await checkStepZero(page, testInfo, desktop, 'dark');
+  await screenshotSteps(page, testInfo, desktop, 'dark');
 });
 
-test('demo-swap step 0 at 390px in light theme fits without horizontal scroll', async ({
+test('demo-swap first, middle and last steps at 390px in light theme fit without horizontal scroll', async ({
   page,
 }, testInfo) => {
-  await checkStepZero(page, testInfo, mobile, 'light');
+  await screenshotSteps(page, testInfo, mobile, 'light');
 });
 
-test('demo-swap step 0 at 390px in dark theme fits without horizontal scroll', async ({
+test('demo-swap first, middle and last steps at 390px in dark theme fit without horizontal scroll', async ({
   page,
 }, testInfo) => {
-  await checkStepZero(page, testInfo, mobile, 'dark');
+  await screenshotSteps(page, testInfo, mobile, 'dark');
 });
