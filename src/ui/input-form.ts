@@ -41,7 +41,7 @@ function parseField(field: InputField, text: string): unknown {
   }
 }
 
-export function inputFromTexts(
+function inputFromTexts(
   fields: InputField[],
   texts: FormTexts,
 ): Record<string, unknown> {

@@ -1,12 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
 import { InputError, type InputField, validateInput } from '../trace/index.js';
-import {
-  inputFromTexts,
-  randomInput,
-  textsFromInput,
-  traceFromTexts,
-} from './input-form.js';
+import { randomInput, textsFromInput, traceFromTexts } from './input-form.js';
 
 const fiveValues = {
   name: 'values',
@@ -15,25 +10,45 @@ const fiveValues = {
   maxItems: 5,
 } as const;
 
-describe('inputFromTexts', () => {
-  test('inputFromTexts reads comma-separated numbers with any spacing', () => {
-    expect(inputFromTexts([fiveValues], { values: '5,2 , -8,  1,9' })).toEqual({
+describe('traceFromTexts input parsing', () => {
+  test('traceFromTexts reads comma-separated numbers with any spacing', () => {
+    const outcome = traceFromTexts({
+      def: demoSwapDef,
+      texts: { values: '5,2 , -8,  1,9' },
+      seed: 3,
+    });
+    expect(outcome.kind === 'trace' && outcome.trace.input).toEqual({
       values: [5, 2, -8, 1, 9],
     });
   });
 
-  test('inputFromTexts reads empty text as an empty array', () => {
-    expect(inputFromTexts([fiveValues], { values: '  ' })).toEqual({
-      values: [],
+  test('traceFromTexts reads empty text as an empty array', () => {
+    const outcome = traceFromTexts({
+      def: demoSwapDef,
+      texts: { values: '  ' },
+      seed: 3,
+    });
+    expect(outcome).toEqual({
+      kind: 'error',
+      message: 'values must hold exactly 5 items, got 0',
     });
   });
 
-  test('inputFromTexts reads a number field and passes a choice through', () => {
-    const fields: InputField[] = [
-      { name: 'target', kind: 'number' },
-      { name: 'order', kind: 'choice', options: ['asc', 'desc'] },
-    ];
-    expect(inputFromTexts(fields, { target: ' 12', order: 'desc' })).toEqual({
+  test('traceFromTexts reads a number field and passes a choice through', () => {
+    const outcome = traceFromTexts({
+      def: {
+        ...demoSwapDef,
+        input: [
+          { name: 'target', kind: 'number' },
+          { name: 'order', kind: 'choice', options: ['asc', 'desc'] },
+        ],
+        setup: () => ({ a: [] }),
+        run() {},
+      },
+      texts: { target: ' 12', order: 'desc' },
+      seed: 3,
+    });
+    expect(outcome.kind === 'trace' && outcome.trace.input).toEqual({
       target: 12,
       order: 'desc',
     });
