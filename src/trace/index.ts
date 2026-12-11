@@ -1,8 +1,13 @@
 export { InputError, TraceLimitExceeded } from './errors.js';
+export {
+  type FormField,
+  formFields,
+  type InputField,
+  validateInput,
+} from './input.js';
 export { type AlgorithmDef, trace } from './trace.js';
 export { type ArrayHandle, type ArrayTracer, MAX_STEPS } from './tracer.js';
 export type {
-  InputField,
   Item,
   Marks,
   Operation,

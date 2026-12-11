@@ -304,9 +304,7 @@ describe('pinned trace', () => {
     id: 'pin',
     name: 'Pin',
     pseudocode: [],
-    inputFields: [{ name: 'values', kind: 'numberArray' }],
-    validate: () => {},
-    setup: (input) => ({ a: input.values }),
+    input: [{ name: 'values', kind: 'numberArray' }],
     run: (t) => {
       const a = t.array('a');
       a.compare(0, 1);

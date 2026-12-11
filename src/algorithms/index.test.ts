@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { InputError, trace } from '../trace/index.js';
+import { formFields, InputError, trace } from '../trace/index.js';
 import { demoSwapDef } from './fixtures/demo-swap.js';
 import { menuGroups, registry, showFixtures } from './index.js';
 
@@ -135,15 +135,23 @@ describe('demo-swap', () => {
       'compare a[2] with the held value',
       'write the held value to a[4]',
     ]);
-    expect(demoSwapDef.inputFields).toEqual([
-      { name: 'values', kind: 'numberArray' },
+    expect(formFields(demoSwapDef.input)).toEqual([
+      {
+        name: 'values',
+        kind: 'numberArray',
+        minItems: 5,
+        maxItems: 5,
+        min: -99,
+        max: 99,
+        sorted: false,
+      },
     ]);
   });
 
   test('demo-swap needs exactly 5 values', () => {
     expect(() => trace(demoSwapDef, { values: [1] })).toThrow(InputError);
     expect(() => trace(demoSwapDef, { values: [1] })).toThrow(
-      'demo-swap needs exactly 5 values',
+      'values must hold exactly 5 items, got 1',
     );
   });
 });

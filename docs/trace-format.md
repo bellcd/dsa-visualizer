@@ -19,7 +19,7 @@ What an algorithm records as it runs, and what the renderer plays back. Decided 
 4. **Reads aren't recorded.** `t.get(i)` is silent, because reads are noise in playback. Comparisons are operations, because they are what the lesson is about.
 5. **Every algorithm has numbered pseudocode lines,** and each step can point at one (`line`). The renderer highlights that line. Quiz mode can later ask "what's the next line?"
 6. **Algorithms are deterministic.** A randomized algorithm takes `t.rng`, which is seeded from the trace's `seed`.
-7. **A trace is capped at 10,000 steps.** Past that, the tracer throws `TraceLimitExceeded`. The UI caps input at 64 items for arrays and 30 nodes for graphs.
+7. **A trace is capped at 10,000 steps.** Past that, the tracer throws `TraceLimitExceeded`. The input declaration caps arrays at 64 items by default (see Algorithm input), and the UI caps graphs at 30 nodes.
 8. **A trace is plain JSON:** no `Map`, no `undefined`, no functions. A test round-trips every trace through `JSON.stringify` and `JSON.parse`.
 
 ## Shape
@@ -93,9 +93,7 @@ export const bubbleSortDef: AlgorithmDef<{ values: number[] }> = {
   id: 'bubble-sort',
   name: 'Bubble sort',
   pseudocode: ['for end from n down to 2', '  for i from 0 to end-2', '    if a[i] > a[i+1]', '      swap a[i], a[i+1]'],
-  inputFields: [{ name: 'values', kind: 'numberArray' }],
-  validate: () => {},
-  setup: (input) => ({ a: input.values }),
+  input: [{ name: 'values', kind: 'numberArray' }],   // setup is derived: { a: values }
   run: bubbleSort,                        // run returns the result
 };
 ```
@@ -103,6 +101,26 @@ export const bubbleSortDef: AlgorithmDef<{ values: number[] }> = {
 `ArrayTracer` gives you `array(name)`. That returns `length`, `get(i)`, `compare(i, j)`, `compareValue(i, v)`, `swap(i, j)`, `set(i, v)` and `values()`. The tracer itself has `pointer`, `range`, `tag`, `untag`, `setVar`, `line`, `note`, `step`, `rng` and `depth` (with `enter()` and `exit()`). Passing `null` to `pointer` or `range` clears the mark.
 
 Pass an `AlgorithmDef` to `trace(def, input, seed?)` to get a `Trace`. A registry lists all the defs. The UI builds its algorithm menu from the registry.
+
+## Algorithm input
+
+Decided 2026-12-10. An Algorithm declares its input once, in `input`. One module (`src/trace/input.ts`) derives the form fields, the validation, `setup` for the plain single-array case, and the Test contract's arbitrary.
+
+| Field kind | Declares | Default limits |
+|---|---|---|
+| `numberArray` | `minItems`, `maxItems`, `min`, `max`, `sorted` | 0 to 64 integers, each -99 to 99, any order |
+| `number` | `min`, `max` | an integer from -99 to 99 |
+| `choice` | `options` | none: the value must be one of the options |
+
+- **Overrides:** any field can override a limit it names. Pair sum's target, for example, is `{ name: 'target', kind: 'number', min: -198, max: 198 }`.
+- **`sorted`:** an array field can require ascending order (duplicates allowed). Validation rejects unsorted input and the arbitrary generates sorted arrays. Binary search and pair sum use this.
+- **Choice fields** declare their options. Quicksort's `pivotChoice` uses this.
+- **Validation:** `trace()` checks the declaration first and throws an `InputError` that names the field (and the index, for an item), such as `values[1] must be an integer from -99 to 99, got 100`.
+- **Extra validation:** an Algorithm may give its own `validate(input)` for rules the declaration can't express. It runs after the declared checks.
+- **`setup`:** omit it when the declaration has exactly one `numberArray` field. The derived setup is `{ a: <that array> }`, whatever other fields there are (binary search's target). An Algorithm with two array fields gives its own `setup`.
+- **Default input:** an Algorithm may give `defaultInput`, which the form starts with. The Dutch national flag uses it for values from {0, 1, 2} with pivot 1.
+- **Form fields:** `formFields(def.input)` returns every field with its limits filled in, for the input form.
+- **Test contract:** `algorithmContract` takes its generated inputs from `inputArbitrary(def)` unless the spec gives its own `arbitrary`. Don't repeat the bounds in the spec.
 
 ## Test contract (every algorithm ticket must pass all five)
 

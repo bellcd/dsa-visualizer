@@ -18,9 +18,7 @@ function def(
     id: 'test',
     name: 'Test',
     pseudocode: ['one', 'two'],
-    inputFields: [{ name: 'values', kind: 'numberArray' }],
-    validate: () => {},
-    setup: (input) => ({ a: input.values }),
+    input: [{ name: 'values', kind: 'numberArray' }],
     run,
     ...extra,
   };

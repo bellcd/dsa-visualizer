@@ -1,5 +1,6 @@
+import { type InputField, setupFromInput, validateInput } from './input.js';
 import { type ArrayTracer, Tracer } from './tracer.js';
-import type { InputField, Trace } from './types.js';
+import type { Trace } from './types.js';
 
 export type AlgorithmDef<
   I extends Record<string, unknown> = Record<string, unknown>,
@@ -8,9 +9,10 @@ export type AlgorithmDef<
   id: string;
   name: string;
   pseudocode: string[];
-  inputFields: InputField[];
-  validate(input: I): void;
-  setup(input: I): Record<string, number[]>;
+  input: InputField[];
+  defaultInput?: I;
+  validate?(input: I): void;
+  setup?(input: I): Record<string, number[]>;
   run(t: ArrayTracer, input: I): R;
 };
 
@@ -19,8 +21,12 @@ export function trace<I extends Record<string, unknown>, R>(
   input: I,
   seed?: number,
 ): Trace<R> {
-  def.validate(input);
-  const t = new Tracer(def.setup(input), seed);
+  validateInput(def.input, input);
+  def.validate?.(input);
+  const t = new Tracer(
+    def.setup?.(input) ?? setupFromInput(def.input, input),
+    seed,
+  );
   const result = def.run(t, input);
   const { steps, stats } = t.finish();
   const out: Trace<R> = {

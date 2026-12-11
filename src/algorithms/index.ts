@@ -1,7 +1,7 @@
 import type { AlgorithmDef } from '../trace/index.js';
 import { demoSwapDef } from './fixtures/demo-swap.js';
 
-export type AnyAlgorithmDef = AlgorithmDef<never, unknown>;
+export type AnyAlgorithmDef = AlgorithmDef<Record<string, unknown>, unknown>;
 
 export type AlgorithmGroup = {
   readonly name: string;
