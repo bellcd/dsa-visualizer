@@ -8,9 +8,10 @@ test('linear search middle step at 1280px in light theme', async ({
   await page.emulateMedia({ colorScheme: 'light' });
   const player = new PlayerPage(page);
   await player.open('?alg=linear-search&step=4');
-  await expect(
-    page.locator('[role="group"][aria-label="Linear search, step 4 of 7"]'),
-  ).toBeVisible();
+  await expect(player.linearSearchStep).toHaveAttribute(
+    'aria-label',
+    'Linear search, step 4 of 7',
+  );
   await page.screenshot({
     path: testInfo.outputPath('linear-search-middle-desktop-light.png'),
     fullPage: true,

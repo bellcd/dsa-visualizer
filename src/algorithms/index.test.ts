@@ -4,9 +4,12 @@ import { demoSwapDef } from './fixtures/demo-swap.js';
 import { menuGroups, registry, showFixtures } from './index.js';
 
 describe('registry', () => {
-  test('holds demo-swap in a hidden fixtures group', () => {
+  test('registry holds demo-swap in a hidden fixtures group', () => {
     const fixtures = registry.find((g) => g.hidden);
     expect(fixtures?.defs.map((d) => d.id)).toEqual(['demo-swap']);
+  });
+
+  test('registry holds linear-search in the visible algorithms group', () => {
     expect(
       registry.filter((g) => !g.hidden).flatMap((g) => g.defs.map((d) => d.id)),
     ).toEqual(['linear-search']);

@@ -90,7 +90,15 @@ test('linear search shows its pseudocode line, pointer, checked range and target
       target: 5,
     },
   ]);
+});
+
+test('linear search is named Linear search', () => {
+  const recorded = trace(linearSearchDef, { values: [3, 5], target: 5 });
   expect(recorded.algorithm.name).toBe('Linear search');
+});
+
+test('linear search shows its four-line pseudocode', () => {
+  const recorded = trace(linearSearchDef, { values: [3, 5], target: 5 });
   expect(recorded.algorithm.pseudocode).toEqual([
     'for i from 0 to n-1',
     '  if a[i] == target',
