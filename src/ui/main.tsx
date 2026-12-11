@@ -14,6 +14,9 @@ createRoot(root).render(
     <App
       search={location.search}
       menuGroups={menuGroups}
+      onSearchChange={(search) => {
+        history.replaceState(undefined, '', `${location.pathname}${search}`);
+      }}
       newSeed={() => Math.floor(Math.random() * MAX_SEED)}
     />
   </StrictMode>,
