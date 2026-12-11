@@ -7,6 +7,7 @@ import {
   traceFromTexts,
 } from './input-form.js';
 import { renderStep } from './render-step.js';
+import { ThemeToggle } from './theme-toggle.js';
 
 const DEFAULT_SEED = 1;
 
@@ -112,6 +113,7 @@ export function App(props: AppProps) {
   return (
     <main>
       <h1>DSA visualizer</h1>
+      <ThemeToggle />
       <nav aria-label="Algorithm picker">
         {groups.map((group) => (
           <section key={group.name}>
