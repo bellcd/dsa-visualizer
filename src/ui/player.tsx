@@ -5,8 +5,8 @@ import { renderStep } from './render-step.js';
 function speedOptions() {
   return [0.5, 1, 2, 4];
 }
-const STEP_INTERVAL_MS = 800;
-const FLIP_DURATION_MS = 200;
+const STEP_INTERVAL_MS = 1600;
+const FLIP_DURATION_MS = 600;
 
 type PlayerProps = {
   trace: Trace;
@@ -14,7 +14,7 @@ type PlayerProps = {
   onStepIndexChange: (stepIndex: number) => void;
 };
 
-type BarPositions = { trace: Trace; xById: Map<string, number> };
+type Placed = { element: Element; x: number };
 
 function isTypingTarget(target: EventTarget | null): boolean {
   return (
@@ -24,49 +24,63 @@ function isTypingTarget(target: EventTarget | null): boolean {
   );
 }
 
-function readBarPositions(stage: HTMLElement): Map<string, number> {
-  const xById = new Map<string, number>();
+type Positions = { trace: Trace; xByKey: Map<string, number> };
+
+function readPositions(stage: HTMLElement): Map<string, Placed> {
+  const placed = new Map<string, Placed>();
   for (const bar of stage.querySelectorAll('.bar')) {
     const structure = bar.closest('.array')?.getAttribute('data-structure');
     const fill = bar.querySelector('.bar-fill')?.getAttribute('x');
     const id = bar.getAttribute('data-id');
     if (structure != null && fill != null && id != null) {
-      xById.set(`${structure}:${id}`, Number(fill));
+      placed.set(JSON.stringify([structure, 'bar', id]), {
+        element: bar,
+        x: Number(fill),
+      });
     }
   }
-  return xById;
+  for (const pointer of stage.querySelectorAll('.pointer')) {
+    const structure = pointer.closest('.array')?.getAttribute('data-structure');
+    const x = pointer.getAttribute('data-x');
+    const name = pointer.getAttribute('data-pointer');
+    if (structure != null && x != null && name != null) {
+      placed.set(JSON.stringify([structure, 'pointer', name]), {
+        element: pointer,
+        x: Number(x),
+      });
+    }
+  }
+  return placed;
 }
 
 function useFlip(params: { trace: Trace; stepIndex: number; speed: number }) {
   const { trace, stepIndex, speed } = params;
   const stageRef = useRef<HTMLDivElement>(null);
-  const previous = useRef<BarPositions | undefined>(undefined);
+  const previous = useRef<Positions | undefined>(undefined);
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per rendered step
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (stage === null) return;
-    const xById = readBarPositions(stage);
+    const placed = readPositions(stage);
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
     if (!reduced && previous.current?.trace === trace) {
-      for (const bar of stage.querySelectorAll('.bar')) {
-        const structure = bar.closest('.array')?.getAttribute('data-structure');
-        const key = `${structure}:${bar.getAttribute('data-id')}`;
-        const before = previous.current.xById.get(key);
-        const after = xById.get(key);
-        if (before !== undefined && after !== undefined && before !== after) {
-          bar.animate(
+      for (const [key, { element, x: after }] of placed) {
+        const before = previous.current.xByKey.get(key);
+        if (before !== undefined && before !== after) {
+          element.animate(
             [
               { transform: `translateX(${before - after}px)` },
               { transform: 'translateX(0px)' },
             ],
-            { duration: FLIP_DURATION_MS / speed, easing: 'ease-out' },
+            { duration: FLIP_DURATION_MS / speed, easing: 'ease-in-out' },
           );
         }
       }
     }
-    previous.current = { trace, xById };
+    const xByKey = new Map([...placed].map(([key, { x }]) => [key, x]));
+    previous.current = { trace, xByKey };
   }, [trace, stepIndex]);
   return stageRef;
 }

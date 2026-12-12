@@ -21,6 +21,8 @@ What an algorithm records as it runs, and what the renderer plays back. Decided 
 6. **Algorithms are deterministic.** A randomized algorithm takes `t.rng`, which is seeded from the trace's `seed`.
 7. **A trace is capped at 10,000 steps.** Past that, the tracer throws `TraceLimitExceeded`. The input declaration caps arrays at 64 items by default (see Algorithm input), and the UI caps graphs at 30 nodes.
 8. **A trace is plain JSON:** no `Map`, no `undefined`, no functions. A test round-trips every trace through `JSON.stringify` and `JSON.parse`.
+9. **One pseudocode line per step.** Every line the algorithm runs gets its own step, pointing at that line, so one press of Forward shows one thing happening. A loop check is a step even when it changes nothing, and a line that only moves marks is a step through `t.step()`. Never let a mark change fold into the next line's operation. Reverse in place is the model: check, swap, move the pointers, check again.
+10. **The last step keeps the final state.** Pointers, ranges and vars stay as they were when the algorithm stopped, and the last step points at the line that stopped it, such as the loop check that failed. Don't clear marks before returning.
 
 ## Shape
 
@@ -143,7 +145,13 @@ Marks: pointer i (scan), range 'checked' [0, i), var target.
 Guarantees: at every step, no item in 'checked' equals target; the array is never modified.
 Edge cases: empty, target at index 0, target at the last index, target absent, duplicates (returns the first).
 Bounds: compares = result + 1 if found, n if absent (exact).
+Complexity: time O(n) worst, O(1) best (target first); space O(1). Terms: n = number of items.
 ```
+
+Every algorithm definition declares, beyond the spec:
+
+- **`edgeCases`:** named inputs the input form offers as buttons, and the contract always runs. Cover what matters for the algorithm: empty, one item, odd and even length always; duplicates, already sorted, reversed, runs at the start, middle or end, valleys and peaks where they change the behavior.
+- **`complexity`:** time and space figures in big O, each with a label (such as "Best case" or "Worst case") and a one- or two-sentence reason tied to the pseudocode. Define every symbol a figure uses under `terms`; the contract fails on an undefined one.
 
 ## Build order
 

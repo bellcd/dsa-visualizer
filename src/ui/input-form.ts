@@ -16,7 +16,8 @@ type TraceOutcome =
   | { kind: 'trace'; trace: Trace }
   | { kind: 'error'; message: string };
 
-const RANDOM_ARRAY_LENGTH = 8;
+const RANDOM_MIN_ITEMS = 3;
+const RANDOM_MAX_ITEMS = 10;
 
 function parseInteger(label: string, text: string): number {
   const trimmed = text.trim();
@@ -73,9 +74,11 @@ function randomValue(
 ): unknown {
   switch (field.kind) {
     case 'numberArray': {
-      const length = Math.min(
-        field.maxItems,
-        Math.max(field.minItems, RANDOM_ARRAY_LENGTH),
+      const within = (count: number) =>
+        Math.min(field.maxItems, Math.max(field.minItems, count));
+      const length = integerBetween(
+        within(RANDOM_MIN_ITEMS),
+        within(RANDOM_MAX_ITEMS),
       );
       const values = Array.from({ length }, () =>
         integerBetween(field.min, field.max),

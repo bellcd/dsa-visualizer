@@ -6,7 +6,13 @@ export {
   validateInput,
 } from './input.js';
 export { slotsTouched, statsAfterStep } from './operations.js';
-export { type AlgorithmDef, trace } from './trace.js';
+export {
+  type AlgorithmDef,
+  type Complexity,
+  type ComplexityEntry,
+  type EdgeCase,
+  trace,
+} from './trace.js';
 export {
   type ArrayHandle,
   type ArrayTracer,

@@ -61,17 +61,40 @@ test('textsFromInput writes arrays as comma-separated numbers', () => {
   });
 });
 
+function valuesLength(input: Record<string, unknown>): number {
+  if (!Array.isArray(input.values)) throw new Error('expected values array');
+  return input.values.length;
+}
+
 describe('randomInput', () => {
   test('randomInput gives the same input for the same seed', () => {
     expect(randomInput([fiveValues], 1)).toEqual({
-      values: [25, -99, 5, 96, 93],
+      values: [-99, 5, 96, 93, -44],
     });
   });
 
   test('randomInput gives a different input for a different seed', () => {
     expect(randomInput([fiveValues], 2)).toEqual({
-      values: [47, -35, -43, 8, 75],
+      values: [-35, -43, 8, 75, 26],
     });
+  });
+
+  test('randomInput picks an array length from 3 to 10, varying with the seed', () => {
+    const open: InputField = { name: 'values', kind: 'numberArray' };
+    const lengths = Array.from({ length: 40 }, (_, seed) =>
+      valuesLength(randomInput([open], seed)),
+    );
+    expect(Math.min(...lengths)).toBe(3);
+    expect(Math.max(...lengths)).toBe(10);
+  });
+
+  test('randomInput keeps the length within the field declaration', () => {
+    const atLeastTwelve: InputField = {
+      name: 'values',
+      kind: 'numberArray',
+      minItems: 12,
+    };
+    expect(valuesLength(randomInput([atLeastTwelve], 1))).toBe(12);
   });
 
   test('randomInput fills number and choice fields within their declaration', () => {
