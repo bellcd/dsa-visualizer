@@ -5,12 +5,13 @@ type Input = { values: number[]; pivotChoice: string };
 function quicksortLomuto(t: ArrayTracer, input: Input): number[] {
   const a = t.array('a');
 
-  const markPartitioned = (
-    lo: number,
-    hi: number,
-    i: number,
-    pivotValue: number,
-  ) => {
+  const markPartitioned = (params: {
+    lo: number;
+    hi: number;
+    i: number;
+    pivotValue: number;
+  }) => {
+    const { lo, hi, i, pivotValue } = params;
     t.setVar('pivotValue', pivotValue);
     t.range('part', 'a', lo, hi + 1);
     t.range('le', 'a', lo, i);
@@ -68,13 +69,13 @@ function quicksortLomuto(t: ArrayTracer, input: Input): number[] {
 
     t.line(7);
     t.tag('a', i, 'placed');
-    markPartitioned(lo, hi, i, pivotValue);
+    markPartitioned({ lo, hi, i, pivotValue });
     a.swap(i, hi);
 
     t.line(8);
     t.step();
     sort(lo, i - 1);
-    markPartitioned(lo, hi, i, pivotValue);
+    markPartitioned({ lo, hi, i, pivotValue });
     t.line(9);
     t.step();
     sort(i + 1, hi);

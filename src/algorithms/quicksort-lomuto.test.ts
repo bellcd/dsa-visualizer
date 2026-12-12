@@ -93,9 +93,9 @@ test('quicksort-lomuto gives the same trace for the same seed and pivot choice r
 
 test('quicksort-lomuto random pivot choice picks different pivots for different seeds', () => {
   const input = { values: [9, 4, 7, 1, 8, 2, 6, 3, 5], pivotChoice: 'random' };
-  const swapsOf = (seed: number) =>
+  const operationsOf = (seed: number) =>
     trace(quicksortLomutoDef, input, seed).steps.map((step) => step.operation);
-  expect(swapsOf(1)).not.toEqual(swapsOf(2));
+  expect(operationsOf(1)).not.toEqual(operationsOf(2));
 });
 
 test('quicksort-lomuto walks [2, 1, 3] one pseudocode line per step and finishes on the done step with the last base-case line', () => {
