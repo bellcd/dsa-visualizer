@@ -485,3 +485,35 @@ svg.step {
     stroke-opacity: 1;
   }
 }
+
+/* ---------- Narrow screens ---------- */
+/* A stopgap that only stacks the page so it fits; the phone design is VS-85. */
+
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .content {
+    padding: 20px 12px 64px;
+  }
+  .stage {
+    padding: 12px;
+  }
+  .drawers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .controls {
+    flex-wrap: wrap;
+  }
+  .controls output {
+    position: static;
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
