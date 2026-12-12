@@ -9,6 +9,7 @@ test('picker lists the algorithms and the demo-swap fixture under ?fixtures', as
     'Reverse in place',
     'Binary search',
     'Demo: swap',
+    'Demo: off the end',
   ]);
   await page.screenshot({ path: testInfo.outputPath('picker.png') });
 });
