@@ -5,11 +5,14 @@ import {
   type Trace,
 } from '../trace/index.js';
 import {
+  ARROW_HALF_WIDTH,
   ARROW_HEIGHT,
   type ArrayLayout,
   barGeometry,
+  isOffEnd,
   layoutStep,
   PADDING,
+  pointerX,
   RANGE_LABEL_HEIGHT,
   ROW_HEIGHT,
   slotX,
@@ -167,18 +170,19 @@ function Pointers(props: { layout: ArrayLayout; marks: Marks }) {
   return (
     <g className="pointers">
       {placed.map(({ label, index, stack }) => {
-        const centerX = slotX(layout, index) + layout.slotWidth / 2;
+        const centerX = pointerX(layout, index);
+        const offEnd = isOffEnd(layout, index);
         return (
           <g
             key={label}
-            className="pointer"
+            className={offEnd ? 'pointer out-of-bounds' : 'pointer'}
             data-pointer={label}
             data-at={index}
             data-x={centerX}
           >
             <polygon
               className="arrow"
-              points={`${centerX},${arrowY} ${centerX - 6},${arrowY + 10} ${centerX + 6},${arrowY + 10}`}
+              points={`${centerX},${arrowY} ${centerX - ARROW_HALF_WIDTH},${arrowY + 10} ${centerX + ARROW_HALF_WIDTH},${arrowY + 10}`}
             />
             <text
               className="pointer-label"

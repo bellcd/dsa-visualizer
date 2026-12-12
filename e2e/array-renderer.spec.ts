@@ -37,6 +37,28 @@ async function screenshotStep(
   });
 }
 
+test('demo-off-end draws the pointer in a slot past the last bar without horizontal scroll', async ({
+  page,
+}, testInfo) => {
+  const player = new PlayerPage(page);
+  await player.open('?fixtures&alg=demo-off-end&step=4');
+  const step = page.getByRole('group', {
+    name: 'Demo: off the end, step 4 of 4',
+  });
+  const pointer = step.locator('.pointer.out-of-bounds');
+  await expect(pointer).toHaveAttribute('data-at', '3');
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  await page.screenshot({
+    path: testInfo.outputPath('off-end-pointer.png'),
+    fullPage: true,
+  });
+});
+
 test('demo-swap first, middle and last steps at 1280px in light theme fit without horizontal scroll', async ({
   page,
 }, testInfo) => {

@@ -1,4 +1,6 @@
 import type { AlgorithmDef } from '../trace/index.js';
+import { binarySearchDef } from './binary-search.js';
+import { demoOffEndDef } from './fixtures/demo-off-end.js';
 import { demoSwapDef } from './fixtures/demo-swap.js';
 import { pairSumTwoPointersDef } from './pair-sum-two-pointers.js';
 import { reverseInPlaceDef } from './reverse-in-place.js';
@@ -16,9 +18,9 @@ export const registry: readonly AlgorithmGroup[] = [
   {
     name: 'Algorithms',
     hidden: false,
-    defs: [reverseInPlaceDef, pairSumTwoPointersDef],
+    defs: [reverseInPlaceDef, binarySearchDef, pairSumTwoPointersDef],
   },
-  { name: 'Fixtures', hidden: true, defs: [demoSwapDef] },
+  { name: 'Fixtures', hidden: true, defs: [demoSwapDef, demoOffEndDef] },
 ];
 
 export function showFixtures(search: string): boolean {
