@@ -62,6 +62,8 @@ type Marks = {
 };
 ```
 
+A pointer may sit one slot outside its array: `t.pointer(name, target, at)` accepts `-1` and `n` for an array of length `n`, and throws for anything further out. An empty array allows `-1` and `0`. Use it when a loop stops because its index ran off the array, such as linear search reaching `i = n`. The page draws that pointer in a slot just outside the array, marked out of bounds. Operations, tags and ranges stay strict: a swap or compare at `-1` or `n` is still an error.
+
 ### Array operations (v1)
 
 | op | fields | meaning |

@@ -410,6 +410,14 @@ svg.step {
 .arrow {
   fill: var(--accent);
 }
+.pointer.out-of-bounds .arrow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.pointer.out-of-bounds .pointer-label {
+  font-style: italic;
+}
 .outline {
   fill: none;
   stroke: var(--accent);
