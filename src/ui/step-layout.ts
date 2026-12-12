@@ -10,6 +10,7 @@ export const WIDTH = 640;
 export const PADDING = 24;
 export const RANGE_LABEL_HEIGHT = 16;
 export const ARROW_HEIGHT = 20;
+export const ARROW_HALF_WIDTH = 6;
 export const ROW_HEIGHT = 20;
 const INDEX_ROW_HEIGHT = 34;
 const MAX_SLOT_WIDTH = 72;
@@ -51,7 +52,7 @@ export function slotX(layout: ArrayLayout, index: number): number {
   return PADDING + index * layout.slotWidth;
 }
 
-const MAX_OFF_END_OFFSET = PADDING - 6;
+const MAX_OFF_END_OFFSET = PADDING - ARROW_HALF_WIDTH;
 
 export function isOffEnd(layout: ArrayLayout, index: number): boolean {
   return index < 0 || index >= layout.items.length;

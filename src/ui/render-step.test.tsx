@@ -96,17 +96,19 @@ test('renderStep draws a pointer before the start in a slot outside the array, m
   );
 });
 
-const sixtyFourItems = Array.from({ length: 64 }, (_, index) => ({
-  id: index,
-  value: index + 1,
-}));
+function makeSixtyFourItems() {
+  return Array.from({ length: 64 }, (_, index) => ({
+    id: index,
+    value: index + 1,
+  }));
+}
 
 function withPointerAtOf64(at: number) {
   return {
     ...demoTrace,
     steps: demoTrace.steps.map((step) => ({
       ...step,
-      state: { a: { kind: 'array' as const, items: sixtyFourItems } },
+      state: { a: { kind: 'array' as const, items: makeSixtyFourItems() } },
       marks: { ...step.marks, pointers: { i: { target: 'a', at } } },
     })),
   };

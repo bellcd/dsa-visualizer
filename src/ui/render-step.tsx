@@ -5,6 +5,7 @@ import {
   type Trace,
 } from '../trace/index.js';
 import {
+  ARROW_HALF_WIDTH,
   ARROW_HEIGHT,
   type ArrayLayout,
   barGeometry,
@@ -181,7 +182,7 @@ function Pointers(props: { layout: ArrayLayout; marks: Marks }) {
           >
             <polygon
               className="arrow"
-              points={`${centerX},${arrowY} ${centerX - 6},${arrowY + 10} ${centerX + 6},${arrowY + 10}`}
+              points={`${centerX},${arrowY} ${centerX - ARROW_HALF_WIDTH},${arrowY + 10} ${centerX + ARROW_HALF_WIDTH},${arrowY + 10}`}
             />
             <text
               className="pointer-label"
