@@ -3,12 +3,18 @@ import type { Marks, VarValue } from './types.js';
 
 type LengthOf = (target: string) => number | undefined;
 
-function positionProblem(
-  length: number,
-  target: string,
-  at: number | string,
-): string | undefined {
-  if (typeof at === 'number' && slotProblem(length, at, target) === undefined) {
+function positionProblem(params: {
+  length: number;
+  target: string;
+  at: number | string;
+  allowOffEnds: boolean;
+}): string | undefined {
+  const { length, target, at, allowOffEnds } = params;
+  const offEnd = allowOffEnds && (at === -1 || at === length);
+  if (
+    typeof at === 'number' &&
+    (offEnd || slotProblem(length, at, target) === undefined)
+  ) {
     return undefined;
   }
   return `Mark position ${String(at)} is out of bounds for '${target}' (length ${length})`;
@@ -46,8 +52,18 @@ export class MarkSet {
     return length;
   }
 
-  #checkAt(target: string, at: number | string): void {
-    const problem = positionProblem(this.#lengthFor(target), target, at);
+  #checkAt(params: {
+    target: string;
+    at: number | string;
+    allowOffEnds: boolean;
+  }): void {
+    const { target, at, allowOffEnds } = params;
+    const problem = positionProblem({
+      length: this.#lengthFor(target),
+      target,
+      at,
+      allowOffEnds,
+    });
     if (problem !== undefined) throw new RangeError(problem);
   }
 
@@ -57,7 +73,7 @@ export class MarkSet {
       delete this.#marks.pointers[name];
       return;
     }
-    this.#checkAt(target, at);
+    this.#checkAt({ target, at, allowOffEnds: true });
     this.#marks.pointers[name] = { target, at };
   }
 
@@ -72,7 +88,7 @@ export class MarkSet {
   }
 
   tag(target: string, at: number | string, tag: string): void {
-    this.#checkAt(target, at);
+    this.#checkAt({ target, at, allowOffEnds: false });
     const list = this.#marks.tags[tag] ?? [];
     if (!list.some((entry) => entry.target === target && entry.at === at)) {
       list.push({ target, at, tag });
