@@ -133,10 +133,10 @@ test('pair-sum-two-pointers middle step at 1280px in light theme fits without ho
   await page.setViewportSize({ width: desktop.width, height: desktop.height });
   await page.emulateMedia({ colorScheme: 'light' });
   const player = new PlayerPage(page);
-  await player.open('?alg=pair-sum-two-pointers&step=5');
+  await player.open('?alg=pair-sum-two-pointers&step=17');
   await expect(
     page.locator(
-      '[role="group"][aria-label^="Pair sum, two pointers, step 5 of"]',
+      '[role="group"][aria-label^="Pair sum, two pointers, step 17 of"]',
     ),
   ).toBeVisible();
   const overflow = await page.evaluate(

@@ -12,28 +12,39 @@ function hasPair(values: number[], target: number, from: number, to: number) {
 }
 
 algorithmContract(pairSumTwoPointersDef, {
-  check({ values, target }, result) {
+  check(params, result) {
     if (result === null) {
-      expect(hasPair(values, target, values.length, values.length)).toBe(false);
+      expect(
+        hasPair(
+          params.values,
+          params.target,
+          params.values.length,
+          params.values.length,
+        ),
+      ).toBe(false);
       return;
     }
     const [lo, hi] = result;
     expect(lo).toBeLessThan(hi);
-    const picked = values.filter((_, index) => index === lo || index === hi);
-    expect(picked.reduce((sum, value) => sum + value, 0)).toBe(target);
+    const picked = params.values.filter(
+      (_, index) => index === lo || index === hi,
+    );
+    expect(picked.reduce((sum, value) => sum + value, 0)).toBe(params.target);
     expect(picked).toHaveLength(2);
   },
-  guarantee(step, { input }) {
+  guarantee(step, context) {
     const items = step.state.a;
     if (items?.kind !== 'array') throw new Error('expected array a');
-    expect(items.items.map((item) => item.value)).toEqual(input.values);
+    expect(items.items.map((item) => item.value)).toEqual(context.input.values);
     const lo = step.marks.pointers.lo?.at;
     const hi = step.marks.pointers.hi?.at;
     if (typeof lo !== 'number' || typeof hi !== 'number') return;
-    expect(hasPair(input.values, input.target, lo, hi)).toBe(false);
+    expect(hasPair(context.input.values, context.input.target, lo, hi)).toBe(
+      false,
+    );
   },
-  bounds(recordedTrace, { values }) {
-    const limit = Math.max(values.length - 1, 0);
+  bounds(recordedTrace, params) {
+    const limit = Math.max(params.values.length - 1, 0);
     expect(recordedTrace.stats.compares ?? 0).toBeLessThanOrEqual(limit);
   },
   pinned: [

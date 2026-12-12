@@ -4,7 +4,7 @@ type Input = { values: number[]; target: number };
 
 function pairSumTwoPointers(
   t: ArrayTracer,
-  { target }: Input,
+  params: Input,
 ): [number, number] | null {
   const a = t.array('a');
   let lo = 0;
@@ -16,7 +16,7 @@ function pairSumTwoPointers(
   };
 
   if (a.length > 0) markPointers();
-  t.setVar('target', target);
+  t.setVar('target', params.target);
   t.line(0);
   t.step();
   for (;;) {
@@ -27,7 +27,7 @@ function pairSumTwoPointers(
     t.setVar('sum', sum);
     t.line(2);
     t.note(`a[lo] + a[hi] = ${sum} vs target`);
-    const comparison = a.compareValue(lo, target - a.get(hi));
+    const comparison = a.compareValue(lo, params.target - a.get(hi));
     t.line(3);
     t.step();
     if (comparison === 0) return [lo, hi];
