@@ -1,0 +1,106 @@
+import type { AlgorithmDef, ArrayTracer } from '../trace/index.js';
+
+type Input = { values: number[]; target: number };
+
+function pairSumTwoPointers(
+  t: ArrayTracer,
+  { target }: Input,
+): [number, number] | null {
+  const a = t.array('a');
+  let lo = 0;
+  let hi = a.length - 1;
+
+  const markPointers = () => {
+    t.pointer('lo', 'a', lo);
+    t.pointer('hi', 'a', hi);
+  };
+
+  if (a.length > 0) markPointers();
+  t.setVar('target', target);
+  t.line(0);
+  t.step();
+  for (;;) {
+    t.line(1);
+    t.step();
+    if (lo >= hi) break;
+    const sum = a.get(lo) + a.get(hi);
+    t.setVar('sum', sum);
+    t.line(2);
+    t.note(`a[lo] + a[hi] = ${sum} vs target`);
+    const comparison = a.compareValue(lo, target - a.get(hi));
+    t.line(3);
+    t.step();
+    if (comparison === 0) return [lo, hi];
+    t.line(4);
+    if (comparison < 0) {
+      lo++;
+      markPointers();
+      t.step();
+      continue;
+    }
+    t.step();
+    t.line(5);
+    hi--;
+    markPointers();
+    t.step();
+  }
+  t.line(6);
+  t.step();
+  return null;
+}
+
+export const pairSumTwoPointersDef: AlgorithmDef<
+  Input,
+  [number, number] | null
+> = {
+  id: 'pair-sum-two-pointers',
+  name: 'Pair sum, two pointers',
+  pseudocode: [
+    'lo = 0, hi = n - 1',
+    'while lo < hi',
+    '  compare a[lo] with target - a[hi]',
+    '  if equal: return [lo, hi]',
+    '  else if less: lo = lo + 1',
+    '  else: hi = hi - 1',
+    'return null',
+  ],
+  input: [
+    { name: 'values', kind: 'numberArray', sorted: true },
+    { name: 'target', kind: 'number', min: -198, max: 198 },
+  ],
+  complexity: {
+    time: [
+      {
+        label: 'Worst case',
+        bigO: 'O(n)',
+        why: 'Each round moves lo up or hi down, so the pointers close the gap by one slot per round and the loop runs at most n - 1 times.',
+      },
+      {
+        label: 'Best case',
+        bigO: 'O(1)',
+        why: 'When the first and last items already sum to the target, the first comparison returns.',
+      },
+    ],
+    space: [
+      {
+        label: 'Extra memory',
+        bigO: 'O(1)',
+        why: 'It only reads the array. The extra memory is the two indices lo and hi, however long the array is.',
+      },
+    ],
+    terms: [{ symbol: 'n', meaning: 'the number of items in the array' }],
+  },
+  edgeCases: [
+    { name: 'Empty', input: { values: [], target: 0 } },
+    { name: 'One item', input: { values: [4], target: 8 } },
+    { name: 'No pair', input: { values: [1, 2, 4, 9], target: 100 } },
+    { name: 'Pair at both ends', input: { values: [1, 3, 5, 9], target: 10 } },
+    { name: 'Duplicates', input: { values: [3, 3], target: 6 } },
+    { name: 'Negatives', input: { values: [-7, -3, 0, 2, 8], target: -1 } },
+    {
+      name: 'Moves both pointers',
+      input: { values: [1, 2, 4, 7, 11], target: 9 },
+    },
+  ],
+  run: pairSumTwoPointers,
+};

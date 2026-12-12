@@ -1,5 +1,6 @@
 import type { AlgorithmDef } from '../trace/index.js';
 import { demoSwapDef } from './fixtures/demo-swap.js';
+import { pairSumTwoPointersDef } from './pair-sum-two-pointers.js';
 import { reverseInPlaceDef } from './reverse-in-place.js';
 
 export type AnyAlgorithmDef = AlgorithmDef<Record<string, unknown>, unknown>;
@@ -12,7 +13,11 @@ export type AlgorithmGroup = {
 };
 
 export const registry: readonly AlgorithmGroup[] = [
-  { name: 'Algorithms', hidden: false, defs: [reverseInPlaceDef] },
+  {
+    name: 'Algorithms',
+    hidden: false,
+    defs: [reverseInPlaceDef, pairSumTwoPointersDef],
+  },
   { name: 'Fixtures', hidden: true, defs: [demoSwapDef] },
 ];
 
