@@ -70,11 +70,35 @@ describe('checkConsistency', () => {
     ]);
   });
 
-  test('checkConsistency reports an out-of-bounds mark', () => {
+  test('checkConsistency reports a pointer two past the end', () => {
     const problems = broken((t) => {
-      stepAt(t, 1).marks.pointers.i = { target: 'a', at: 5 };
+      stepAt(t, 1).marks.pointers.i = { target: 'a', at: 6 };
     });
     expect(problems).toEqual(["step 1: pointer 'i' is out of bounds"]);
+  });
+
+  test('checkConsistency reports a pointer two before the start', () => {
+    const problems = broken((t) => {
+      stepAt(t, 1).marks.pointers.i = { target: 'a', at: -2 };
+    });
+    expect(problems).toEqual(["step 1: pointer 'i' is out of bounds"]);
+  });
+
+  test('checkConsistency accepts a pointer one slot past either end', () => {
+    const problems = broken((t) => {
+      stepAt(t, 1).marks.pointers.i = { target: 'a', at: 5 };
+      stepAt(t, 1).marks.pointers.j = { target: 'a', at: -1 };
+    });
+    expect(problems).toEqual([]);
+  });
+
+  test('checkConsistency reports a tag one past the end, since only pointers may sit off the ends', () => {
+    const problems = broken((t) => {
+      stepAt(t, 1).marks.tags.visited = [
+        { target: 'a', at: 5, tag: 'visited' },
+      ];
+    });
+    expect(problems).toEqual(["step 1: tag 'visited' is out of bounds"]);
   });
 
   test('checkConsistency reports an out-of-bounds range', () => {

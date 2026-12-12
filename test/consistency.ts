@@ -118,18 +118,19 @@ function applyOperation(
 
 function checkMarks(step: Step, at: string, problems: string[]) {
   const { marks, state } = step;
-  const inBounds = (target: string, pos: number | string) => {
+  // NOTE: A pointer may sit one slot past either end, where a loop that ran off the array leaves its index.
+  const inBounds = (target: string, pos: number | string, slack: number) => {
     const items = itemsOf(state, target);
     return (
       items !== undefined &&
       typeof pos === 'number' &&
       Number.isInteger(pos) &&
-      pos >= 0 &&
-      pos < items.length
+      pos >= -slack &&
+      pos < items.length + slack
     );
   };
   for (const [name, p] of Object.entries(marks.pointers)) {
-    if (!inBounds(p.target, p.at)) {
+    if (!inBounds(p.target, p.at, 1)) {
       problems.push(`${at}: pointer '${name}' is out of bounds`);
     }
   }
@@ -148,7 +149,7 @@ function checkMarks(step: Step, at: string, problems: string[]) {
   }
   for (const [name, list] of Object.entries(marks.tags)) {
     for (const tag of list) {
-      if (!inBounds(tag.target, tag.at)) {
+      if (!inBounds(tag.target, tag.at, 0)) {
         problems.push(`${at}: tag '${name}' is out of bounds`);
       }
     }
