@@ -107,16 +107,17 @@ describe('binary-search trace', () => {
     expect(actual).toEqual(expected);
   });
 
-  test('binary-search moves hi on its own step after the compare', () => {
+  test('binary-search steps onto the else line, then moves hi on its own step', () => {
     const expected = [
-      { target: 'a', from: 0, to: 3 },
-      { target: 'a', from: 0, to: 1 },
+      { line: 5, candidates: { target: 'a', from: 0, to: 3 } },
+      { line: 7, candidates: { target: 'a', from: 0, to: 3 } },
+      { line: 8, candidates: { target: 'a', from: 0, to: 1 } },
     ];
-    const actual = [5, 6].map(
-      (index) => below.steps[index]?.marks.ranges.candidates,
-    );
+    const actual = [5, 6, 7].map((index) => ({
+      line: below.steps[index]?.line,
+      candidates: below.steps[index]?.marks.ranges.candidates,
+    }));
     expect(actual).toEqual(expected);
-    expect(below.steps[6]?.line).toBe(7);
   });
 
   test('binary-search keeps mid, candidates and the target on the last step', () => {
@@ -137,18 +138,18 @@ describe('binary-search trace', () => {
   });
 
   test('binary-search ends on the return -1 line after the loop check fails when the target is above all items', () => {
-    const expected = [undefined, 0, 1, 2, 3, 5, 6, 1, 2, 3, 5, 6, 1, 8];
+    const expected = [undefined, 0, 1, 2, 3, 5, 6, 1, 2, 3, 5, 6, 1, 9];
     expect(absent.steps.map((step) => step.line)).toEqual(expected);
     expect(absent.stats.compares).toBe(2);
   });
 
-  test('binary-search steps through lines 0, 1 and 8 only when the array is empty', () => {
-    expect(empty.steps.map((step) => step.line)).toEqual([undefined, 0, 1, 8]);
+  test('binary-search steps through lines 0, 1 and 9 only when the array is empty', () => {
+    expect(empty.steps.map((step) => step.line)).toEqual([undefined, 0, 1, 9]);
   });
 });
 
 describe('binary-search menu entry', () => {
-  test('binary-search describes itself with nine pseudocode lines for the menu and panel', () => {
+  test('binary-search describes itself with ten pseudocode lines for the menu and panel', () => {
     expect(binarySearchDef.name).toBe('Binary search');
     expect(binarySearchDef.pseudocode).toEqual([
       'lo = 0, hi = n - 1',
@@ -158,7 +159,8 @@ describe('binary-search menu entry', () => {
       '    return mid',
       '  else if a[mid] < target',
       '    lo = mid + 1',
-      '  else hi = mid - 1',
+      '  else',
+      '    hi = mid - 1',
       'return -1',
     ]);
   });
