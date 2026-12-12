@@ -133,8 +133,8 @@ test('bubble-sort-early-exit middle step at 1280px in light theme fits without h
   await page.setViewportSize({ width: desktop.width, height: desktop.height });
   await page.emulateMedia({ colorScheme: 'light' });
   const player = new PlayerPage(page);
-  await player.open('?alg=bubble-sort-early-exit&step=10');
-  await expect(player.counter).toHaveText('10 / 112');
+  await player.open('?alg=bubble-sort-early-exit&step=56');
+  await expect(player.counter).toHaveText('56 / 112');
   const overflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
