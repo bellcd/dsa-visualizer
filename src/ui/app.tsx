@@ -8,6 +8,7 @@ import {
   traceFromTexts,
 } from './input-form.js';
 import { Player } from './player.js';
+import { PrototypeLayout } from './prototype-beautify/layouts.js';
 import { ThemeToggle } from './theme-toggle.js';
 import { buildSearch, parseUrlState } from './url-state.js';
 
@@ -18,6 +19,7 @@ type AppProps = {
   menuGroups: (search: string) => readonly AlgorithmGroup[];
   onSearchChange: (search: string) => void;
   newSeed: () => number;
+  variant?: string | undefined;
 };
 
 function defaultTexts(def: AnyAlgorithmDef, seed: number): FormTexts {
@@ -110,7 +112,7 @@ function InputForm(props: {
 }
 
 export function App(props: AppProps) {
-  const { search, menuGroups, onSearchChange, newSeed } = props;
+  const { search, menuGroups, onSearchChange, newSeed, variant } = props;
   const groups = menuGroups(search);
   const defs = groups.flatMap((group) => group.defs);
   const initial = parseUrlState(search);
@@ -160,61 +162,81 @@ export function App(props: AppProps) {
     setStepIndex(0);
   };
 
+  const picker = (
+    <nav aria-label="Algorithm picker">
+      {groups.map((group) => (
+        <section key={group.name}>
+          <h2>{group.name}</h2>
+          <ul>
+            {group.defs.map((entry) => (
+              <li key={entry.id}>
+                <button
+                  type="button"
+                  aria-current={entry.id === def?.id ? 'true' : undefined}
+                  onClick={() => pick(entry)}
+                >
+                  {entry.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </nav>
+  );
+  const form =
+    def === undefined ? null : (
+      <InputForm
+        def={def}
+        texts={texts}
+        seed={seed}
+        error={outcome?.kind === 'error' ? outcome.message : undefined}
+        onTextChange={(name, text) => {
+          setTexts({ ...texts, [name]: text });
+          setStepIndex(0);
+        }}
+        onSeedChange={(nextSeed) => {
+          setSeed(nextSeed);
+          setStepIndex(0);
+        }}
+        onRandom={random}
+        onEdgeCase={(input) => {
+          setTexts(textsFromInput(def.input, input));
+          setStepIndex(0);
+        }}
+      />
+    );
+  const player =
+    outcome?.kind === 'trace' ? (
+      <Player
+        trace={outcome.trace}
+        stepIndex={clampedStepIndex}
+        onStepIndexChange={setStepIndex}
+      />
+    ) : null;
+  const complexity =
+    def?.complexity === undefined ? null : (
+      <ComplexityPanel complexity={def.complexity} />
+    );
+
+  if (variant !== undefined) {
+    return (
+      <PrototypeLayout
+        variant={variant}
+        algorithmName={def?.name ?? ''}
+        blocks={{ picker, form, player, complexity, theme: <ThemeToggle /> }}
+      />
+    );
+  }
+
   return (
     <main>
       <h1>DSA visualizer</h1>
       <ThemeToggle />
-      <nav aria-label="Algorithm picker">
-        {groups.map((group) => (
-          <section key={group.name}>
-            <h2>{group.name}</h2>
-            <ul>
-              {group.defs.map((entry) => (
-                <li key={entry.id}>
-                  <button
-                    type="button"
-                    aria-current={entry.id === def?.id ? 'true' : undefined}
-                    onClick={() => pick(entry)}
-                  >
-                    {entry.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </nav>
-      {def === undefined ? null : (
-        <InputForm
-          def={def}
-          texts={texts}
-          seed={seed}
-          error={outcome?.kind === 'error' ? outcome.message : undefined}
-          onTextChange={(name, text) => {
-            setTexts({ ...texts, [name]: text });
-            setStepIndex(0);
-          }}
-          onSeedChange={(nextSeed) => {
-            setSeed(nextSeed);
-            setStepIndex(0);
-          }}
-          onRandom={random}
-          onEdgeCase={(input) => {
-            setTexts(textsFromInput(def.input, input));
-            setStepIndex(0);
-          }}
-        />
-      )}
-      {outcome?.kind === 'trace' ? (
-        <Player
-          trace={outcome.trace}
-          stepIndex={clampedStepIndex}
-          onStepIndexChange={setStepIndex}
-        />
-      ) : null}
-      {def?.complexity === undefined ? null : (
-        <ComplexityPanel complexity={def.complexity} />
-      )}
+      {picker}
+      {form}
+      {player}
+      {complexity}
     </main>
   );
 }

@@ -1,0 +1,1150 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: prototype styles, grouped by design rather than by specificity */
+/* PROTOTYPE, throw away: styles for the ?variant= page designs. */
+
+/* ---------- Switcher bar (not part of any design) ---------- */
+.proto-switcher {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font:
+    600 13px / 1 system-ui,
+    sans-serif;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  outline: 2px solid #ff3d7f;
+}
+.proto-switcher button {
+  all: unset;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 28px;
+  font-size: 18px;
+  background: #333;
+}
+.proto-switcher button:hover {
+  background: #ff3d7f;
+}
+.proto-switcher small {
+  margin-left: 8px;
+  opacity: 0.6;
+  font-weight: 400;
+}
+
+/* Shared: the svg reads these from its nearest ancestor */
+.proto svg.step {
+  overflow: visible;
+}
+.proto .bar-fill,
+.proto .range-band,
+.proto .outline {
+  transition: fill 300ms ease;
+}
+
+/* =================================================================
+   STUDIO: product app, left sidebar, cards, indigo accent
+   ================================================================= */
+:root[data-variant="studio"] body {
+  background: light-dark(#f4f5f9, #0d0f14);
+}
+.studio {
+  --fg: light-dark(#151826, #e7e9f2);
+  --muted: light-dark(#6a6f85, #8b90a6);
+  --surface: light-dark(#ffffff, #161923);
+  --line: light-dark(#e3e5ee, #252a38);
+  --brand: light-dark(#4f46e5, #8b85ff);
+  --brand-soft: light-dark(#eef0ff, #22244a);
+  --bar: light-dark(#a5acc4, #4a5170);
+  --accent: var(--brand);
+  --highlight: var(--brand-soft);
+  --band-0: light-dark(#e0f2fe, #0c2a3d);
+  --band-1: light-dark(#fde7d9, #3b2112);
+  --band-2: light-dark(#dcfce7, #0f2e1d);
+  --band-3: light-dark(#f3e8ff, #2a1a40);
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  min-height: 100vh;
+  color: var(--fg);
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+}
+.studio-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 20px 14px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.studio-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 8px 18px;
+}
+.studio-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0 20%,
+      #fff 20% 30%,
+      transparent 30% 45%,
+      #fff 45% 55%,
+      transparent 55% 70%,
+      #fff 70% 80%,
+      transparent 80%
+    )
+    bottom / 100% 60% no-repeat,
+    linear-gradient(135deg, #6366f1, #a855f7);
+}
+.studio nav h2 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 16px 8px 6px;
+}
+.studio nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.studio nav button {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--fg);
+}
+.studio nav button:hover {
+  background: light-dark(#f1f2f7, #1e2230);
+}
+.studio nav button[aria-current="true"] {
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+}
+.studio-theme {
+  margin-top: auto;
+  padding: 12px 8px 0;
+}
+.studio-main {
+  box-sizing: border-box;
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 32px 32px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.studio-eyebrow {
+  margin: 0;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.studio-header h1 {
+  margin: 4px 0 0;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+.studio-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 0.04),
+    0 8px 24px -12px rgb(16 24 40 / 0.12);
+}
+.studio-input form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+.studio .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.studio input[type="text"],
+.studio input[type="number"],
+.studio select {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--fg);
+  background: light-dark(#fff, #10131b);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.studio input[type="text"] {
+  min-width: 240px;
+}
+.studio input:focus-visible,
+.studio select:focus-visible,
+.studio button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.studio button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+}
+.studio button:hover {
+  border-color: var(--brand);
+}
+.studio .edge-cases {
+  flex-basis: 100%;
+  border: 0;
+  padding: 0;
+  margin: 4px 0 0;
+  gap: 6px;
+}
+.studio .edge-cases legend {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.studio .edge-cases button {
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 500;
+  background: light-dark(#f6f7fb, #1b1f2b);
+}
+.studio .bar-fill {
+  rx: 5px;
+  fill: var(--bar);
+}
+.studio .outline {
+  rx: 7px;
+}
+.studio .range-band {
+  rx: 10px;
+}
+.studio .code-highlight {
+  rx: 6px;
+}
+.studio .controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.studio .controls button:nth-child(3) {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  min-width: 72px;
+}
+.studio .controls output {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 13px;
+}
+.studio section[aria-label="Player"] > input[type="range"] {
+  width: 100%;
+  margin: 14px 0 8px;
+  accent-color: var(--brand);
+}
+.studio section[aria-label="Player"] > label {
+  font-size: 13px;
+  color: var(--muted);
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.studio .complexity h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+.studio .complexity code {
+  background: var(--brand-soft);
+  color: var(--brand);
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+.studio .complexity dd {
+  color: var(--muted);
+}
+
+/* =================================================================
+   EDITORIAL: printed essay, serif, paper and ink, terracotta
+   ================================================================= */
+:root[data-variant="editorial"] body {
+  background: light-dark(#f7f3ec, #191714);
+}
+.editorial {
+  --fg: light-dark(#221d17, #ede6da);
+  --muted: light-dark(#7a6f61, #a69a88);
+  --rule: light-dark(#d9cfbf, #3a342c);
+  --ink: light-dark(#2b2520, #e9e1d3);
+  --terracotta: light-dark(#c2552d, #f08a5d);
+  --bar: light-dark(#3a332c, #cfc5b4);
+  --accent: var(--terracotta);
+  --highlight: light-dark(#f6e3c7, #3b2d1c);
+  --band-0: light-dark(#ece4d4, #2a2520);
+  --band-1: light-dark(#f3dccd, #3a2519);
+  --band-2: light-dark(#dfe7d6, #222b1d);
+  --band-3: light-dark(#e6dcea, #2c2330);
+  color: var(--fg);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+.editorial main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 56px 24px 120px;
+}
+.ed-masthead {
+  text-align: center;
+  border-bottom: 3px double var(--rule);
+  padding-bottom: 24px;
+  position: relative;
+}
+.ed-kicker {
+  margin: 0;
+  font:
+    600 12px / 1 system-ui,
+    sans-serif;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+}
+.ed-masthead h1 {
+  margin: 12px 0 0;
+  font-size: clamp(36px, 6vw, 56px);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+.ed-theme {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.ed-tabs nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.ed-tabs section {
+  display: contents;
+}
+.ed-tabs h2 {
+  display: none;
+}
+.ed-tabs ul {
+  display: contents;
+  list-style: none;
+}
+.ed-tabs button {
+  all: unset;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+.ed-tabs button:hover {
+  color: var(--fg);
+}
+.ed-tabs button[aria-current="true"] {
+  color: var(--fg);
+  border-bottom-color: var(--terracotta);
+}
+.ed-figure {
+  margin: 36px 0;
+}
+.editorial svg.step {
+  font-family: inherit;
+}
+.editorial .panel-title {
+  font:
+    600 11px system-ui,
+    sans-serif;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  fill: var(--terracotta);
+}
+.editorial .range-label,
+.editorial .pointer-label {
+  font-style: italic;
+}
+.editorial .arrow {
+  fill: var(--terracotta);
+}
+.editorial button {
+  font:
+    15px "Iowan Old Style",
+    Georgia,
+    serif;
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.editorial button:hover {
+  background: var(--ink);
+  color: light-dark(#f7f3ec, #191714);
+}
+.editorial .controls {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin-top: 16px;
+}
+.editorial .controls button + button {
+  border-left: 0;
+}
+.editorial .controls output {
+  margin-left: 16px;
+  align-self: center;
+  font-style: italic;
+  color: var(--muted);
+}
+.editorial section[aria-label="Player"] > input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 18px 0 8px;
+  accent-color: var(--terracotta);
+}
+.editorial section[aria-label="Player"] > label {
+  display: block;
+  text-align: center;
+  font-style: italic;
+  color: var(--muted);
+}
+.ed-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  border-top: 1px solid var(--rule);
+  padding-top: 28px;
+}
+.ed-columns h2,
+.editorial .complexity h2 {
+  font-weight: 400;
+  font-style: italic;
+  font-size: 24px;
+  margin: 0 0 16px;
+}
+.editorial .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+  font:
+    600 11px system-ui,
+    sans-serif;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.editorial input,
+.editorial select {
+  font:
+    18px "Iowan Old Style",
+    Georgia,
+    serif;
+  color: var(--fg);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  padding: 4px 0;
+}
+.editorial .edge-cases {
+  border: 0;
+  padding: 0;
+  margin: 18px 0 0;
+}
+.editorial .edge-cases legend {
+  font-style: italic;
+  margin-bottom: 8px;
+}
+.editorial .edge-cases button {
+  border: 0;
+  border-bottom: 1px dotted var(--muted);
+  padding: 2px 0;
+  margin-right: 12px;
+}
+.editorial .edge-cases button:hover {
+  background: transparent;
+  color: var(--terracotta);
+}
+.editorial .complexity dt {
+  font-weight: 400;
+}
+.editorial .complexity code {
+  font-style: italic;
+  font-family: inherit;
+  color: var(--terracotta);
+}
+.editorial .complexity dd {
+  margin-left: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* =================================================================
+   CONSOLE: IDE, three panes, monospace, neon on deep navy
+   ================================================================= */
+:root[data-variant="console"] body {
+  background: light-dark(#eef1f5, #0a0e17);
+}
+.console {
+  --fg: light-dark(#1d2433, #c8d3e6);
+  --muted: light-dark(#6b7588, #5f6e88);
+  --pane: light-dark(#ffffff, #0f1522);
+  --edge: light-dark(#d5dbe5, #1c2638);
+  --neon: light-dark(#0a8f6a, #3cf2b0);
+  --cyan: light-dark(#0b72b9, #4cc9ff);
+  --bar: light-dark(#8fa1bf, #2c3d5e);
+  --accent: var(--neon);
+  --highlight: light-dark(#dff7ee, #12302a);
+  --band-0: light-dark(#e3f0ff, #0f2240);
+  --band-1: light-dark(#fff0dc, #33230d);
+  --band-2: light-dark(#ddf8ec, #0c2b22);
+  --band-3: light-dark(#f0e6ff, #22183a);
+  display: grid;
+  grid-template:
+    "bar bar bar" 40px
+    "left center right" 1fr / 220px minmax(0, 1fr) 320px;
+  height: 100vh;
+  color: var(--fg);
+  font-family:
+    ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+.console-bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  background: light-dark(#e4e8ef, #070a11);
+  border-bottom: 1px solid var(--edge);
+}
+.console-dots {
+  display: flex;
+  gap: 6px;
+}
+.console-dots i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.console-dots i:nth-child(2) {
+  background: #febc2e;
+}
+.console-dots i:nth-child(3) {
+  background: #28c840;
+}
+.console-path {
+  color: var(--muted);
+}
+.console-path b {
+  color: var(--neon);
+  font-weight: 500;
+}
+.console-theme {
+  margin-left: auto;
+}
+.console-left,
+.console-right {
+  background: var(--pane);
+  overflow: auto;
+  padding: 12px;
+}
+.console-left {
+  grid-area: left;
+  border-right: 1px solid var(--edge);
+}
+.console-right {
+  grid-area: right;
+  border-left: 1px solid var(--edge);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.console-center {
+  grid-area: center;
+  overflow: auto;
+  padding: 20px 28px 80px;
+}
+.console-heading {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.console nav h2 {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cyan);
+  margin: 12px 0 4px;
+}
+.console nav h2::before {
+  content: "▾ ";
+}
+.console nav ul {
+  list-style: none;
+  padding: 0 0 0 10px;
+  margin: 0;
+  border-left: 1px solid var(--edge);
+}
+.console nav button {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  padding: 3px 8px;
+  border-radius: 3px;
+  color: var(--fg);
+}
+.console nav button:hover {
+  background: light-dark(#eef1f5, #151d2e);
+}
+.console nav button[aria-current="true"] {
+  background: var(--highlight);
+  color: var(--neon);
+}
+.console nav button[aria-current="true"]::before {
+  content: "> ";
+}
+.console button {
+  font: inherit;
+  color: var(--fg);
+  background: light-dark(#f3f5f9, #141c2c);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.console button:hover {
+  border-color: var(--neon);
+  color: var(--neon);
+}
+.console input,
+.console select {
+  font: inherit;
+  color: var(--neon);
+  background: light-dark(#f7f9fc, #070a11);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 6px 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.console .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  color: var(--cyan);
+}
+.console .field label::before {
+  content: "$ ";
+  color: var(--muted);
+}
+.console .edge-cases {
+  border: 1px dashed var(--edge);
+  border-radius: 4px;
+  padding: 8px;
+  gap: 6px;
+}
+.console .edge-cases legend {
+  color: var(--muted);
+  padding: 0 4px;
+}
+.console .edge-cases button {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.console svg.step {
+  font-family: inherit;
+  font-size: 13px;
+}
+.console .bar-fill {
+  fill: var(--bar);
+  stroke: light-dark(#6f84a8, #4a6290);
+  stroke-width: 1;
+}
+.console .arrow,
+.console .outline {
+  fill: var(--neon);
+}
+.console .outline {
+  fill: none;
+  stroke: var(--neon);
+  filter: drop-shadow(0 0 4px var(--neon));
+}
+.console .panel-title {
+  fill: var(--cyan);
+  font-weight: 500;
+}
+.console .code-line.current .code-text {
+  fill: var(--neon);
+}
+.console .controls {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.console .controls output {
+  margin-left: auto;
+  color: var(--neon);
+}
+.console section[aria-label="Player"] > input[type="range"] {
+  width: 100%;
+  accent-color: var(--neon);
+}
+.console section[aria-label="Player"] > label {
+  color: var(--muted);
+}
+.console .complexity h2 {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--muted);
+}
+.console .complexity h3 {
+  font-size: 12px;
+  color: var(--cyan);
+}
+.console .complexity code {
+  color: var(--neon);
+}
+.console .complexity dd {
+  margin-left: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* =================================================================
+   FOCUS: the stage is the page, everything else tucked away
+   ================================================================= */
+:root[data-variant="focus"] body {
+  background:
+    radial-gradient(
+      1200px 600px at 50% -10%,
+      light-dark(#ffe9d6, #2a1d3d),
+      transparent 70%
+    ),
+    light-dark(#fffaf5, #110d19);
+  min-height: 100vh;
+}
+.focus {
+  --fg: light-dark(#23182e, #f1eaf9);
+  --muted: light-dark(#7d6f8a, #9d8fb0);
+  --glass: light-dark(rgb(255 255 255 / 0.7), rgb(30 22 44 / 0.7));
+  --edge: light-dark(rgb(35 24 46 / 0.1), rgb(255 255 255 / 0.1));
+  --pop: light-dark(#ff5a36, #ff8a5c);
+  --pop-2: light-dark(#7c3aed, #b794ff);
+  --bar: light-dark(#c9b8dc, #4b3c63);
+  --accent: var(--pop);
+  --highlight: light-dark(#ffe4d6, #3a2440);
+  --band-0: light-dark(#ffe8dc, #3a2026);
+  --band-1: light-dark(#ece3ff, #2a2148);
+  --band-2: light-dark(#dcf5ee, #16332e);
+  --band-3: light-dark(#fff3c4, #3a3215);
+  color: var(--fg);
+  font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 24px 120px;
+}
+.focus-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.focus-picker {
+  position: relative;
+}
+.focus-picker summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: flex;
+  flex-direction: column;
+}
+.focus-picker summary::-webkit-details-marker {
+  display: none;
+}
+.focus-picker summary::after {
+  content: " ▾";
+  font-size: 14px;
+  color: var(--pop);
+  position: absolute;
+  margin-left: 100%;
+}
+.focus-label {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pop);
+  font-weight: 700;
+}
+.focus-menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 560px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--edge);
+  box-shadow: 0 24px 60px -20px rgb(35 24 46 / 0.35);
+}
+.focus-menu nav {
+  columns: 2;
+}
+.focus-menu section {
+  break-inside: avoid;
+}
+.focus-menu h2 {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 6px 0;
+}
+.focus-menu ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+}
+.focus-menu button {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  padding: 4px 0;
+  font-size: 15px;
+}
+.focus-menu button:hover,
+.focus-menu button[aria-current="true"] {
+  color: var(--pop);
+}
+.focus-stage {
+  margin: 20px 0;
+  padding: 24px 28px;
+  border-radius: 28px;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--edge);
+  box-shadow: 0 30px 80px -40px rgb(35 24 46 / 0.45);
+}
+.focus .bar-fill {
+  rx: 10px;
+  fill: var(--bar);
+}
+.focus .outline {
+  rx: 12px;
+  stroke: var(--pop);
+}
+.focus .range-band {
+  rx: 14px;
+}
+.focus .code-highlight {
+  rx: 8px;
+}
+.focus .arrow {
+  fill: var(--pop);
+}
+.focus .pointer-label {
+  fill: var(--pop);
+  font-weight: 700;
+}
+.focus .panel-title {
+  fill: var(--pop-2);
+}
+.focus button {
+  font: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--fg);
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.focus button:hover {
+  border-color: var(--pop);
+}
+.focus .controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.focus .controls button:nth-child(3) {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  background: linear-gradient(135deg, var(--pop), var(--pop-2));
+  box-shadow: 0 10px 24px -8px var(--pop);
+}
+.focus .controls output {
+  position: absolute;
+  right: 48px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.focus section[aria-label="Player"] {
+  position: relative;
+}
+.focus section[aria-label="Player"] > input[type="range"] {
+  width: 100%;
+  margin-top: 16px;
+  accent-color: var(--pop);
+}
+.focus section[aria-label="Player"] > label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.focus-drawers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.focus-drawers > details {
+  border-radius: 20px;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  padding: 14px 20px;
+}
+.focus-drawers > details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 15px;
+}
+.focus-drawers > details[open] > summary {
+  margin-bottom: 12px;
+}
+.focus .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.focus input,
+.focus select {
+  font: inherit;
+  font-size: 15px;
+  color: var(--fg);
+  background: light-dark(#fff, #1c1528);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.focus .edge-cases {
+  border: 0;
+  padding: 0;
+  gap: 6px;
+}
+.focus .edge-cases legend {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.focus .edge-cases button {
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.focus .complexity h2 {
+  display: none;
+}
+.focus .complexity code {
+  color: var(--pop);
+  font-weight: 700;
+}
+.focus .complexity dd {
+  margin-left: 0;
+  color: var(--muted);
+}
+
+/* =================================================================
+   STUDIO + FOCUS: Studio's sidebar and palette, Focus's stage and drawers
+   ================================================================= */
+:root[data-variant="studio-focus"] body {
+  background:
+    radial-gradient(
+      1100px 520px at 65% -12%,
+      light-dark(#e6e4ff, #1f1c45),
+      transparent 70%
+    ),
+    light-dark(#f6f6fb, #0d0f14);
+  min-height: 100vh;
+}
+.blend {
+  --glass: light-dark(rgb(255 255 255 / 0.72), rgb(24 26 40 / 0.72));
+  --edge: light-dark(rgb(21 24 38 / 0.08), rgb(255 255 255 / 0.08));
+  --pop: var(--brand);
+  --pop-2: light-dark(#a855f7, #c79bff);
+}
+.blend .studio-sidebar {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+}
+.blend .studio-main {
+  max-width: 1120px;
+}
+.blend .focus-stage {
+  margin: 0;
+}
+.blend .bar-fill {
+  rx: 10px;
+}
+.blend .outline {
+  rx: 12px;
+}
+.blend .range-band {
+  rx: 14px;
+}
+.blend .code-highlight {
+  rx: 8px;
+}
+.blend .pointer-label {
+  fill: var(--brand);
+  font-weight: 700;
+}
+.blend .panel-title {
+  fill: var(--brand);
+}
+.blend section[aria-label="Player"] {
+  position: relative;
+}
+.blend .controls {
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.blend .controls button {
+  border-radius: 999px;
+  background: var(--glass);
+}
+.blend .controls button:nth-child(3) {
+  width: 64px;
+  min-width: 0;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  background: linear-gradient(135deg, var(--pop), var(--pop-2));
+  box-shadow: 0 10px 24px -8px var(--pop);
+}
+.blend .controls output {
+  position: absolute;
+  right: 0;
+  margin: 0;
+}
+.blend .focus-drawers > details {
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 16px 20px;
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 0.04),
+    0 8px 24px -12px rgb(16 24 40 / 0.12);
+}
+.blend .focus-drawers > details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 15px;
+}
+.blend .focus-drawers > details[open] > summary {
+  margin-bottom: 12px;
+}
+.blend .focus-drawers form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.blend .focus-drawers form > button {
+  align-self: flex-start;
+}
+.blend input[type="text"] {
+  min-width: 0;
+}
+.blend .complexity h2 {
+  display: none;
+}
+
+/* Studio + Focus: small corners everywhere, except the round Play button */
+/* Tripled class outranks every radius rule above, the most specific being (0,2,1) */
+.blend.blend.blend *,
+.blend.blend.blend *::before,
+.blend.blend.blend *::after {
+  border-radius: 4px;
+}
+.blend.blend.blend .controls button:nth-child(3) {
+  border-radius: 50%;
+}
+.blend .bar-fill,
+.blend .range-band,
+.blend .code-highlight {
+  rx: 4px;
+}
+.blend .outline {
+  rx: 5px;
+}

@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { menuGroups } from '../algorithms/index.js';
-import { App } from './app.js';
+import { PrototypeShell } from './prototype-beautify/shell.js';
 import './theme.css';
 
 const MAX_SEED = 2 ** 32;
@@ -11,7 +11,7 @@ if (root === null) throw new Error('Missing #root element');
 
 createRoot(root).render(
   <StrictMode>
-    <App
+    <PrototypeShell
       search={location.search}
       menuGroups={menuGroups}
       onSearchChange={(search) => {
