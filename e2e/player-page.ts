@@ -21,6 +21,12 @@ export class PlayerPage {
     return this.page.locator('[role="group"][aria-label^="Demo: swap, step"]');
   }
 
+  get linearSearchStep(): Locator {
+    return this.page.locator(
+      '[role="group"][aria-label^="Linear search, step"]',
+    );
+  }
+
   button(name: string): Locator {
     return this.page.getByRole('button', { name, exact: true });
   }
