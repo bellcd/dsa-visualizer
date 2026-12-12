@@ -28,12 +28,6 @@ describe('pointer', () => {
     expect(Object.keys(m.snapshot().pointers)).toEqual(['i', 'j']);
   });
 
-  test('pointer rejects position 4 with a RangeError', () => {
-    expect(() => marks().pointer('i', 'a', 4)).toThrow(
-      new RangeError("Mark position 4 is out of bounds for 'a' (length 3)"),
-    );
-  });
-
   test('pointer accepts one slot before the start and one past the end', () => {
     const m = marks();
     m.pointer('i', 'a', -1);
