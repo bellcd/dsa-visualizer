@@ -161,3 +161,8 @@ svg.step {
 .complexity dd {
   margin: 0.25rem 0 0.75rem;
 }
+
+.range-band {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}

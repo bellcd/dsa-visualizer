@@ -101,7 +101,7 @@ test('renderStep draws a labeled band behind the bars for a range', () => {
     '<rect class="range-band band-0" x="24" y="8" width="144" height="268"></rect>',
   );
   expect(html).toContain(
-    '<text class="range-label" x="28" y="20">sorted</text>',
+    '<text class="range-label" x="28" y="20" text-anchor="start">sorted</text>',
   );
   expect(html.indexOf('range-band')).toBeLessThan(html.indexOf('bar-fill'));
 });
@@ -125,19 +125,37 @@ test('renderStep tints each range by its name across the trace', () => {
   expect(html).toContain('<rect class="range-band band-1" x="240"');
 });
 
-test('renderStep omits an empty range', () => {
-  const empty = {
+function withRanges(
+  ranges: Record<string, { target: string; from: number; to: number }>,
+) {
+  const trace = {
     ...demoTrace,
     steps: demoTrace.steps.map((step) => ({
       ...step,
-      marks: {
-        ...step.marks,
-        ranges: { none: { target: 'a', from: 2, to: 2 } },
-      },
+      marks: { ...step.marks, ranges },
     })),
   };
-  expect(renderToStaticMarkup(renderStep(empty, 0))).not.toContain(
-    'range-band',
+  return renderToStaticMarkup(renderStep(trace, 0));
+}
+
+test('renderStep draws an empty range as a thin marker at its edge', () => {
+  const html = withRanges({ none: { target: 'a', from: 2, to: 2 } });
+  expect(html).toContain(
+    '<rect class="range-band band-0 empty" x="166" y="8" width="4" height="268"></rect>',
+  );
+  expect(html).toContain('>none</text>');
+});
+
+test('renderStep anchors a range label on the side of the array the range is on', () => {
+  const html = withRanges({
+    left: { target: 'a', from: 0, to: 0 },
+    right: { target: 'a', from: 5, to: 5 },
+  });
+  expect(html).toContain(
+    '<text class="range-label" x="28" y="20" text-anchor="start">left</text>',
+  );
+  expect(html).toContain(
+    '<text class="range-label" x="380" y="36" text-anchor="end">right</text>',
   );
 });
 

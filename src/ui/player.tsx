@@ -14,7 +14,8 @@ type PlayerProps = {
   onStepIndexChange: (stepIndex: number) => void;
 };
 
-type Placed = { element: Element; x: number };
+type Box = { x: number; width?: number };
+type Placed = Box & { element: Element };
 
 function isTypingTarget(target: EventTarget | null): boolean {
   return (
@@ -24,33 +25,83 @@ function isTypingTarget(target: EventTarget | null): boolean {
   );
 }
 
-type Positions = { trace: Trace; xByKey: Map<string, number> };
+type Positions = { trace: Trace; boxByKey: Map<string, Box> };
+
+function place(
+  placed: Map<string, Placed>,
+  key: [string, string | null],
+  element: Element,
+  box: { x: string | null | undefined; width?: string | null },
+) {
+  const structure = element.closest('.array')?.getAttribute('data-structure');
+  if (structure == null || key[1] == null || box.x == null) return;
+  placed.set(JSON.stringify([structure, ...key]), {
+    element,
+    x: Number(box.x),
+    width: box.width == null ? undefined : Number(box.width),
+  });
+}
 
 function readPositions(stage: HTMLElement): Map<string, Placed> {
   const placed = new Map<string, Placed>();
   for (const bar of stage.querySelectorAll('.bar')) {
-    const structure = bar.closest('.array')?.getAttribute('data-structure');
-    const fill = bar.querySelector('.bar-fill')?.getAttribute('x');
-    const id = bar.getAttribute('data-id');
-    if (structure != null && fill != null && id != null) {
-      placed.set(JSON.stringify([structure, 'bar', id]), {
-        element: bar,
-        x: Number(fill),
-      });
-    }
+    place(placed, ['bar', bar.getAttribute('data-id')], bar, {
+      x: bar.querySelector('.bar-fill')?.getAttribute('x'),
+    });
   }
   for (const pointer of stage.querySelectorAll('.pointer')) {
-    const structure = pointer.closest('.array')?.getAttribute('data-structure');
-    const x = pointer.getAttribute('data-x');
-    const name = pointer.getAttribute('data-pointer');
-    if (structure != null && x != null && name != null) {
-      placed.set(JSON.stringify([structure, 'pointer', name]), {
-        element: pointer,
-        x: Number(x),
+    place(placed, ['pointer', pointer.getAttribute('data-pointer')], pointer, {
+      x: pointer.getAttribute('data-x'),
+    });
+  }
+  for (const range of stage.querySelectorAll('.range')) {
+    const name = range.getAttribute('data-range');
+    const band = range.querySelector('.range-band');
+    const label = range.querySelector('.range-label');
+    if (band !== null) {
+      place(placed, ['range', name], band, {
+        x: band.getAttribute('x'),
+        width: band.getAttribute('width'),
+      });
+    }
+    if (label !== null) {
+      place(placed, ['range-label', name], label, {
+        x: label.getAttribute('x'),
       });
     }
   }
   return placed;
+}
+
+// Keyframe that puts a box drawn at `after` back where `before` was. SVG
+// transforms scale about the view box origin, so scaling by s moves x to s * x.
+function startFrom(before: Box, after: Box): string | undefined {
+  const scale =
+    before.width === undefined || after.width === undefined || after.width === 0
+      ? 1
+      : before.width / after.width;
+  if (before.x === after.x && scale === 1) return undefined;
+  const shift = before.x - scale * after.x;
+  return scale === 1
+    ? `translateX(${shift}px)`
+    : `translateX(${shift}px) scaleX(${scale})`;
+}
+
+function animateMoves(
+  before: Map<string, Box>,
+  placed: Map<string, Placed>,
+  duration: number,
+) {
+  for (const [key, { element, ...after }] of placed) {
+    const was = before.get(key);
+    const from = was === undefined ? undefined : startFrom(was, after);
+    if (from !== undefined) {
+      element.animate([{ transform: from }, { transform: 'none' }], {
+        duration,
+        easing: 'ease-in-out',
+      });
+    }
+  }
 }
 
 function useFlip(params: { trace: Trace; stepIndex: number; speed: number }) {
@@ -66,21 +117,12 @@ function useFlip(params: { trace: Trace; stepIndex: number; speed: number }) {
       '(prefers-reduced-motion: reduce)',
     ).matches;
     if (!reduced && previous.current?.trace === trace) {
-      for (const [key, { element, x: after }] of placed) {
-        const before = previous.current.xByKey.get(key);
-        if (before !== undefined && before !== after) {
-          element.animate(
-            [
-              { transform: `translateX(${before - after}px)` },
-              { transform: 'translateX(0px)' },
-            ],
-            { duration: FLIP_DURATION_MS / speed, easing: 'ease-in-out' },
-          );
-        }
-      }
+      animateMoves(previous.current.boxByKey, placed, FLIP_DURATION_MS / speed);
     }
-    const xByKey = new Map([...placed].map(([key, { x }]) => [key, x]));
-    previous.current = { trace, xByKey };
+    const boxByKey = new Map(
+      [...placed].map(([key, { x, width }]) => [key, { x, width }]),
+    );
+    previous.current = { trace, boxByKey };
   }, [trace, stepIndex]);
   return stageRef;
 }
