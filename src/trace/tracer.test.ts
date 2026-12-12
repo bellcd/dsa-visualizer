@@ -336,10 +336,10 @@ describe('marks and Steps', () => {
 
 describe('marks and State lengths', () => {
   test('marks are bounds-checked against the live length of the structure', () => {
-    expect(() => run([1, 2], (t) => t.pointer('i', 'a', 2))).toThrow(
+    expect(() => run([1, 2], (t) => t.pointer('i', 'a', 3))).toThrow(
       RangeError,
     );
-    expect(() => run([1, 2, 3], (t) => t.pointer('i', 'a', 2))).not.toThrow();
+    expect(() => run([1, 2, 3], (t) => t.pointer('i', 'a', 3))).not.toThrow();
     expect(() => run([1, 2], (t) => t.range('r', 'a', 0, 3))).toThrow(
       RangeError,
     );

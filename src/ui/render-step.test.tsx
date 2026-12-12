@@ -72,6 +72,67 @@ test('renderStep draws a labeled arrow under each pointer item', () => {
   );
 });
 
+function withPointerAt(at: number) {
+  return {
+    ...demoTrace,
+    steps: demoTrace.steps.map((step) => ({
+      ...step,
+      marks: { ...step.marks, pointers: { i: { target: 'a', at } } },
+    })),
+  };
+}
+
+test('renderStep draws a pointer one past the end in a slot outside the array, marked out of bounds', () => {
+  const html = renderToStaticMarkup(renderStep(withPointerAt(5), 0));
+  expect(html).toContain(
+    '<g class="pointer out-of-bounds" data-pointer="i" data-at="5" data-x="402">',
+  );
+});
+
+test('renderStep draws a pointer before the start in a slot outside the array, marked out of bounds', () => {
+  const html = renderToStaticMarkup(renderStep(withPointerAt(-1), 0));
+  expect(html).toContain(
+    '<g class="pointer out-of-bounds" data-pointer="i" data-at="-1" data-x="6">',
+  );
+});
+
+function makeSixtyFourItems() {
+  return Array.from({ length: 64 }, (_, index) => ({
+    id: index,
+    value: index + 1,
+  }));
+}
+
+function withPointerAtOf64(at: number) {
+  return {
+    ...demoTrace,
+    steps: demoTrace.steps.map((step) => ({
+      ...step,
+      state: { a: { kind: 'array' as const, items: makeSixtyFourItems() } },
+      marks: { ...step.marks, pointers: { i: { target: 'a', at } } },
+    })),
+  };
+}
+
+test('renderStep keeps a pointer one past the end of 64 items inside the viewBox', () => {
+  const html = renderToStaticMarkup(renderStep(withPointerAtOf64(64), 0));
+  expect(html).toContain(
+    '<g class="pointer out-of-bounds" data-pointer="i" data-at="64" data-x="620.625">',
+  );
+});
+
+test('renderStep keeps a pointer before the start of 64 items inside the viewBox', () => {
+  const html = renderToStaticMarkup(renderStep(withPointerAtOf64(-1), 0));
+  expect(html).toContain(
+    '<g class="pointer out-of-bounds" data-pointer="i" data-at="-1" data-x="19.375">',
+  );
+});
+
+test('renderStep does not mark an in-bounds pointer out of bounds', () => {
+  const html = renderToStaticMarkup(renderStep(withPointerAt(4), 0));
+  expect(html).not.toContain('out-of-bounds');
+});
+
 test('renderStep stacks the labels of pointers on one item', () => {
   const stacked = {
     ...demoTrace,
