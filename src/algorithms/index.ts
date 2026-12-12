@@ -1,4 +1,5 @@
 import type { AlgorithmDef } from '../trace/index.js';
+import { bubbleSortEarlyExitDef } from './bubble-sort-early-exit.js';
 import { demoSwapDef } from './fixtures/demo-swap.js';
 import { reverseInPlaceDef } from './reverse-in-place.js';
 
@@ -12,7 +13,11 @@ export type AlgorithmGroup = {
 };
 
 export const registry: readonly AlgorithmGroup[] = [
-  { name: 'Algorithms', hidden: false, defs: [reverseInPlaceDef] },
+  {
+    name: 'Algorithms',
+    hidden: false,
+    defs: [reverseInPlaceDef, bubbleSortEarlyExitDef],
+  },
   { name: 'Fixtures', hidden: true, defs: [demoSwapDef] },
 ];
 
