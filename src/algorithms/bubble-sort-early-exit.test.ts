@@ -58,17 +58,27 @@ test('bubble-sort-early-exit finishes the 64-item worst case under the step cap'
 test('bubble-sort-early-exit stops after one pass on sorted input and marks everything sorted', () => {
   const recordedTrace = trace(bubbleSortEarlyExitDef, { values: [1, 2, 3] });
   const last = recordedTrace.steps[recordedTrace.steps.length - 1];
-  expect(last?.line).toBe(8);
-  expect(last?.marks.ranges.sorted).toEqual({ target: 'a', from: 0, to: 3 });
-  expect(last?.marks.vars).toEqual({ swapped: false });
+  const expected = {
+    line: 8,
+    marks: {
+      ranges: { sorted: { target: 'a', from: 0, to: 3 } },
+      vars: { swapped: false },
+    },
+  };
+  expect(last).toMatchObject(expected);
 });
 
 test('bubble-sort-early-exit ends on the failed outer loop check when the last pass swapped', () => {
   const recordedTrace = trace(bubbleSortEarlyExitDef, { values: [2, 1] });
   const last = recordedTrace.steps[recordedTrace.steps.length - 1];
-  expect(last?.line).toBe(0);
-  expect(last?.marks.ranges.sorted).toEqual({ target: 'a', from: 1, to: 2 });
-  expect(last?.marks.vars).toEqual({ swapped: true });
+  const expected = {
+    line: 0,
+    marks: {
+      ranges: { sorted: { target: 'a', from: 1, to: 2 } },
+      vars: { swapped: true },
+    },
+  };
+  expect(last).toMatchObject(expected);
 });
 
 test('bubble-sort-early-exit runs one line per step through a swap', () => {
