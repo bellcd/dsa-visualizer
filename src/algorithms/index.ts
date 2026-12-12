@@ -1,4 +1,5 @@
 import type { AlgorithmDef } from '../trace/index.js';
+import { binarySearchDef } from './binary-search.js';
 import { demoOffEndDef } from './fixtures/demo-off-end.js';
 import { demoSwapDef } from './fixtures/demo-swap.js';
 import { reverseInPlaceDef } from './reverse-in-place.js';
@@ -13,7 +14,11 @@ export type AlgorithmGroup = {
 };
 
 export const registry: readonly AlgorithmGroup[] = [
-  { name: 'Algorithms', hidden: false, defs: [reverseInPlaceDef] },
+  {
+    name: 'Algorithms',
+    hidden: false,
+    defs: [reverseInPlaceDef, binarySearchDef],
+  },
   { name: 'Fixtures', hidden: true, defs: [demoSwapDef, demoOffEndDef] },
 ];
 
