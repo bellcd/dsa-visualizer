@@ -8,6 +8,7 @@ test('picker lists the algorithms and the demo-swap fixture under ?fixtures', as
   await expect(picker.getByRole('listitem')).toHaveText([
     'Reverse in place',
     'Demo: swap',
+    'Demo: off the end',
   ]);
   await page.screenshot({ path: testInfo.outputPath('picker.png') });
 });

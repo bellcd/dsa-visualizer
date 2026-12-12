@@ -8,8 +8,10 @@ import {
   ARROW_HEIGHT,
   type ArrayLayout,
   barGeometry,
+  isOffEnd,
   layoutStep,
   PADDING,
+  pointerX,
   RANGE_LABEL_HEIGHT,
   ROW_HEIGHT,
   slotX,
@@ -167,11 +169,12 @@ function Pointers(props: { layout: ArrayLayout; marks: Marks }) {
   return (
     <g className="pointers">
       {placed.map(({ label, index, stack }) => {
-        const centerX = slotX(layout, index) + layout.slotWidth / 2;
+        const centerX = pointerX(layout, index);
+        const offEnd = isOffEnd(layout, index);
         return (
           <g
             key={label}
-            className="pointer"
+            className={offEnd ? 'pointer out-of-bounds' : 'pointer'}
             data-pointer={label}
             data-at={index}
             data-x={centerX}

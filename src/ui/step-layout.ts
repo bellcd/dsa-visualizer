@@ -51,6 +51,21 @@ export function slotX(layout: ArrayLayout, index: number): number {
   return PADDING + index * layout.slotWidth;
 }
 
+const MAX_OFF_END_OFFSET = PADDING - 6;
+
+export function isOffEnd(layout: ArrayLayout, index: number): boolean {
+  return index < 0 || index >= layout.items.length;
+}
+
+export function pointerX(layout: ArrayLayout, index: number): number {
+  const offEndOffset = Math.min(layout.slotWidth / 2, MAX_OFF_END_OFFSET);
+  if (index < 0) return PADDING - offEndOffset;
+  if (index >= layout.items.length) {
+    return slotX(layout, layout.items.length) + offEndOffset;
+  }
+  return slotX(layout, index) + layout.slotWidth / 2;
+}
+
 export function barGeometry(
   layout: ArrayLayout,
   item: Item,
