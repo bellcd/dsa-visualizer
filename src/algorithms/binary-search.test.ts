@@ -77,14 +77,22 @@ describe('binary-search trace', () => {
     expect(found.steps.map((step) => step.line)).toEqual(expected);
   });
 
-  test('binary-search shows candidates, mid and the target on each compare of a found run', () => {
+  test('binary-search shows candidates, lo, hi, mid and the target on each compare of a found run', () => {
     const expected = [
       {
-        pointers: { mid: { target: 'a', at: 2 } },
+        pointers: {
+          lo: { target: 'a', at: 0 },
+          hi: { target: 'a', at: 4 },
+          mid: { target: 'a', at: 2 },
+        },
         ranges: { candidates: { target: 'a', from: 0, to: 5 } },
       },
       {
-        pointers: { mid: { target: 'a', at: 3 } },
+        pointers: {
+          lo: { target: 'a', at: 3 },
+          hi: { target: 'a', at: 4 },
+          mid: { target: 'a', at: 3 },
+        },
         ranges: { candidates: { target: 'a', from: 3, to: 5 } },
       },
     ];
@@ -126,11 +134,15 @@ describe('binary-search trace', () => {
     expect(actual).toEqual(expected);
   });
 
-  test('binary-search keeps mid, candidates and the target on the last step', () => {
+  test('binary-search keeps lo, hi, mid, candidates and the target on the last step', () => {
     const last = found.steps[found.steps.length - 1];
     const expected = {
       line: 4,
-      pointers: { mid: { target: 'a', at: 3 } },
+      pointers: {
+        lo: { target: 'a', at: 3 },
+        hi: { target: 'a', at: 4 },
+        mid: { target: 'a', at: 3 },
+      },
       ranges: { candidates: { target: 'a', from: 3, to: 5 } },
       vars: { n: 5, target: 7, lo: 3, hi: 4, mid: 3 },
     };

@@ -62,13 +62,19 @@ test('renderStep tracks items by id', () => {
 test('renderStep draws a labeled arrow under each pointer item', () => {
   const html = markupAt(1);
   expect(html).toContain(
-    '<g class="pointer" data-pointer="i" data-at="0" data-x="60">',
+    '<g class="pointer pointer-0" data-pointer="i" data-at="0" data-x="60">',
   );
   expect(html).toContain(
     '<text class="pointer-label" x="60" y="340" text-anchor="middle">i</text>',
   );
   expect(html).toContain(
     '<text class="pointer-label" x="132" y="340" text-anchor="middle">j</text>',
+  );
+});
+
+test('renderStep colours each pointer by the order its name first appears in the trace', () => {
+  expect(markupAt(1)).toContain(
+    '<g class="pointer pointer-1" data-pointer="j" data-at="1" data-x="132">',
   );
 });
 
@@ -85,14 +91,14 @@ function withPointerAt(at: number) {
 test('renderStep draws a pointer one past the end in a slot outside the array, marked out of bounds', () => {
   const html = renderToStaticMarkup(renderStep(withPointerAt(5), 0));
   expect(html).toContain(
-    '<g class="pointer out-of-bounds" data-pointer="i" data-at="5" data-x="402">',
+    '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="5" data-x="402">',
   );
 });
 
 test('renderStep draws a pointer before the start in a slot outside the array, marked out of bounds', () => {
   const html = renderToStaticMarkup(renderStep(withPointerAt(-1), 0));
   expect(html).toContain(
-    '<g class="pointer out-of-bounds" data-pointer="i" data-at="-1" data-x="6">',
+    '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="-1" data-x="6">',
   );
 });
 
@@ -117,14 +123,14 @@ function withPointerAtOf64(at: number) {
 test('renderStep keeps a pointer one past the end of 64 items inside the viewBox', () => {
   const html = renderToStaticMarkup(renderStep(withPointerAtOf64(64), 0));
   expect(html).toContain(
-    '<g class="pointer out-of-bounds" data-pointer="i" data-at="64" data-x="620.625">',
+    '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="64" data-x="620.625">',
   );
 });
 
 test('renderStep keeps a pointer before the start of 64 items inside the viewBox', () => {
   const html = renderToStaticMarkup(renderStep(withPointerAtOf64(-1), 0));
   expect(html).toContain(
-    '<g class="pointer out-of-bounds" data-pointer="i" data-at="-1" data-x="19.375">',
+    '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="-1" data-x="19.375">',
   );
 });
 

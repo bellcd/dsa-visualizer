@@ -11,8 +11,10 @@ import {
 } from '../src/trace/index.js';
 import { checkConsistency } from './consistency.js';
 import {
+  indexVariables,
   inlineBranches,
   missingVariables,
+  unpointedIndices,
   variablesAlwaysShown,
 } from './pseudocode.js';
 
@@ -131,6 +133,14 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
         expect(
           missingVariables(run(input).steps, def.pseudocode, alwaysShown),
         ).toEqual([]);
+      }),
+    );
+
+    const indices = indexVariables(def.pseudocode);
+    test(
+      'every index variable has a pointer of the same name at its value',
+      property((input) => {
+        expect(unpointedIndices(run(input).steps, indices)).toEqual([]);
       }),
     );
 

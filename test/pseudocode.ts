@@ -58,3 +58,63 @@ export function missingVariables(
       .map((name) => `step ${index}: ${name}`);
   });
 }
+
+const ELEMENT = /[A-Za-z_]\w*\[([^\]]*)\]/g;
+const NAME = /[A-Za-z_]\w*/g;
+const ASSIGNMENT =
+  /([A-Za-z_]\w*)\s*[-+*/]?=(?!=)\s*(.*?)(?=,\s*[A-Za-z_]\w*\s*[-+*/]?=(?!=)|$)/g;
+const LOOP = /\bfor\s+([A-Za-z_]\w*)\b(.*)$/;
+
+const namesIn = (text: string) => text.match(NAME) ?? [];
+
+/**
+ * The variables that hold an index into an array: each one used inside `a[…]`, and each one
+ * set from n or from another index, such as `lo = mid + 1` or `for i from 0 to n-1`.
+ * A value read out of the array isn't an index: `cur = a[i]` doesn't make cur one.
+ */
+export function indexVariables(pseudocode: readonly string[]): string[] {
+  const indices = new Set(
+    pseudocode.flatMap((line) =>
+      [...line.matchAll(ELEMENT)].flatMap((match) => namesIn(match[1] ?? '')),
+    ),
+  );
+  indices.delete('n');
+  const derived = pseudocode.flatMap((line) => {
+    const loop = line.match(LOOP);
+    const assignments = [...line.matchAll(ASSIGNMENT)].map(
+      (match): [string, string] => [match[1] ?? '', match[2] ?? ''],
+    );
+    return loop === null
+      ? assignments
+      : [...assignments, [loop[1] ?? '', loop[2] ?? '']];
+  });
+  const isIndex = (name: string) => name === 'n' || indices.has(name);
+  let grew = true;
+  while (grew) {
+    const found = derived.filter(
+      ([name, source]) =>
+        name !== 'n' &&
+        !indices.has(name) &&
+        namesIn(source.replace(ELEMENT, '')).some(isIndex),
+    );
+    for (const [name] of found) indices.add(name);
+    grew = found.length > 0;
+  }
+  return pseudocode
+    .flatMap(variablesSetOn)
+    .concat([...indices])
+    .filter((name, at, all) => indices.has(name) && all.indexOf(name) === at);
+}
+
+/** Each step that shows an index variable without a pointer of the same name at its value. */
+export function unpointedIndices(
+  steps: readonly Step[],
+  indices: readonly string[],
+): string[] {
+  return steps.flatMap((step, index) =>
+    indices
+      .filter((name) => name in step.marks.vars)
+      .filter((name) => step.marks.pointers[name]?.at !== step.marks.vars[name])
+      .map((name) => `step ${index}: ${name}`),
+  );
+}
