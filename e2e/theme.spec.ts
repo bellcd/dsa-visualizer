@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-const LIGHT_BACKGROUND = 'rgb(255, 255, 255)';
-const DARK_BACKGROUND = 'rgb(20, 23, 28)';
+const LIGHT_BACKGROUND = 'rgb(246, 246, 251)';
+const DARK_BACKGROUND = 'rgb(13, 15, 20)';
 
 test('theme follows a light system theme', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });

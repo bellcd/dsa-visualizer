@@ -23,7 +23,6 @@ export function ComplexityPanel(props: { complexity: Complexity }) {
   const { complexity } = props;
   return (
     <section className="complexity" aria-label="Complexity">
-      <h2>Complexity</h2>
       <Entries title="Time" entries={complexity.time} />
       <Entries title="Space" entries={complexity.space} />
       <h3>Terms</h3>

@@ -1,16 +1,27 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#ffffff, #14171c);
-  --fg: light-dark(#1b1f24, #e6e9ee);
-  --muted: light-dark(#5b6573, #9aa5b4);
-  --bar: light-dark(#6b7a90, #7d8ba1);
+  --bg: light-dark(#f6f6fb, #0d0f14);
+  --glow: light-dark(#e6e4ff, #1f1c45);
+  --surface: light-dark(#ffffff, #161923);
+  --glass: light-dark(rgb(255 255 255 / 0.72), rgb(24 26 40 / 0.72));
+  --line: light-dark(#e3e5ee, #252a38);
+  --hover: light-dark(#f1f2f7, #1e2230);
+  --fg: light-dark(#151826, #e7e9f2);
+  --muted: light-dark(#6a6f85, #8b90a6);
+  --brand: light-dark(#4f46e5, #8b85ff);
+  --brand-2: light-dark(#a855f7, #c79bff);
+  --brand-soft: light-dark(#eef0ff, #22244a);
+  --radius: 4px;
+  --shadow:
+    0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -12px rgb(16 24 40 / 0.12);
+  --bar: light-dark(#a5acc4, #4a5170);
   --band: light-dark(#e6ebf2, #232a35);
-  --band-0: light-dark(#dbe7fb, #1d2f4a);
-  --band-1: light-dark(#fbe6c8, #3d2e16);
-  --band-2: light-dark(#d8f0e3, #16372a);
-  --band-3: light-dark(#ebe2fa, #2e2445);
-  --accent: light-dark(#b54708, #ffb454);
-  --highlight: light-dark(#fff1c2, #3a3315);
+  --band-0: light-dark(#e0f2fe, #0c2a3d);
+  --band-1: light-dark(#fde7d9, #3b2112);
+  --band-2: light-dark(#dcfce7, #0f2e1d);
+  --band-3: light-dark(#f3e8ff, #2a1a40);
+  --accent: var(--brand);
+  --highlight: var(--brand-soft);
   --tag-0: light-dark(#1a7f64, #3ecf9f);
   --tag-1: light-dark(#7b4fc9, #b494f2);
   --tag-2: light-dark(#c2410c, #ff9e6b);
@@ -29,17 +40,333 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 520px at 65% -12%, var(--glow), transparent 70%)
+    no-repeat,
+    var(--bg);
   color: var(--fg);
-  font-family: system-ui, sans-serif;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
 }
 
-main {
-  box-sizing: border-box;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 0 12px;
+/* ---------- Controls ---------- */
+
+button {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
+
+button:hover {
+  border-color: var(--brand);
+}
+
+input[type="text"],
+input[type="number"],
+select {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+form[aria-label="Input"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.edge-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.edge-cases legend {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.edge-cases button {
+  padding: 4px 12px;
+  background: var(--hover);
+  font-weight: 500;
+}
+
+/* ---------- Player ---------- */
+
+section[aria-label="Player"] {
+  position: relative;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.controls button {
+  background: var(--glass);
+}
+
+.controls .play {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  box-shadow: 0 10px 24px -8px var(--brand);
+  color: #fff;
+}
+
+.controls output {
+  position: absolute;
+  right: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+section[aria-label="Player"] > input[type="range"] {
+  width: 100%;
+  margin: 14px 0 8px;
+  accent-color: var(--brand);
+}
+
+section[aria-label="Player"] > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+form[aria-label="Input"] > button {
+  align-self: flex-start;
+}
+
+/* ---------- Page frame ---------- */
+
+.app {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border-right: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 18px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Three white bars on the brand gradient */
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0 20%,
+      #fff 20% 30%,
+      transparent 30% 45%,
+      #fff 45% 55%,
+      transparent 55% 70%,
+      #fff 70% 80%,
+      transparent 80%
+    )
+    bottom / 100% 60% no-repeat,
+    linear-gradient(135deg, var(--brand), var(--brand-2));
+}
+
+.sidebar nav h2 {
+  margin: 16px 8px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sidebar nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar nav button {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  color: var(--fg);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sidebar nav button:hover {
+  background: var(--hover);
+}
+
+.sidebar nav button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+.sidebar nav button[aria-current="true"] {
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 12px 8px 0;
+}
+
+.content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 32px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-header h1 {
+  margin: 4px 0 0;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+
+.stage {
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 30px 80px -40px rgb(35 24 46 / 0.45);
+}
+
+.drawers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.drawer {
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.drawer > summary {
+  cursor: pointer;
+}
+
+.drawer > summary h2 {
+  display: inline;
+  margin: 0;
+  font-size: 15px;
+}
+
+.drawer[open] > summary {
+  margin-bottom: 12px;
+}
+
+/* ---------- Complexity ---------- */
+
+.complexity h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.complexity dl {
+  margin: 0 0 16px;
+}
+
+.complexity dt {
+  font-weight: 600;
+}
+
+.complexity dd {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--muted);
+}
+
+.complexity code {
+  padding: 1px 6px;
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+/* ---------- Step picture ---------- */
 
 svg.step {
   display: block;
@@ -51,9 +378,13 @@ svg.step {
 
 .bar-fill {
   fill: var(--bar);
+  rx: var(--radius);
 }
 .range-band {
   fill: var(--band);
+  rx: var(--radius);
+  transform-box: view-box;
+  transform-origin: 0 0;
 }
 .index-label {
   fill: var(--muted);
@@ -61,11 +392,15 @@ svg.step {
 }
 .range-label,
 .panel-empty,
-.legend-label,
-.pointer-label {
+.legend-label {
   fill: var(--muted);
 }
+.pointer-label {
+  fill: var(--brand);
+  font-weight: 700;
+}
 .panel-title {
+  fill: var(--brand);
   font-weight: 600;
 }
 .baseline {
@@ -79,12 +414,14 @@ svg.step {
   fill: none;
   stroke: var(--accent);
   stroke-width: 2;
+  rx: calc(var(--radius) + 1px);
 }
 .outline.swap {
   stroke-width: 4;
 }
 .code-highlight {
   fill: transparent;
+  rx: var(--radius);
 }
 .code-line.current .code-highlight {
   fill: var(--highlight);
@@ -94,6 +431,19 @@ svg.step {
 }
 .depth-badge {
   fill: var(--muted);
+}
+
+.range-band.band-0 {
+  fill: var(--band-0);
+}
+.range-band.band-1 {
+  fill: var(--band-1);
+}
+.range-band.band-2 {
+  fill: var(--band-2);
+}
+.range-band.band-3 {
+  fill: var(--band-3);
 }
 
 .tag-0 .bar-fill,
@@ -135,34 +485,35 @@ svg.step {
     stroke-opacity: 1;
   }
 }
-.edge-cases {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.5rem 0;
-}
 
-.range-band.band-0 {
-  fill: var(--band-0);
-}
-.range-band.band-1 {
-  fill: var(--band-1);
-}
-.range-band.band-2 {
-  fill: var(--band-2);
-}
-.range-band.band-3 {
-  fill: var(--band-3);
-}
+/* ---------- Narrow screens ---------- */
+/* A stopgap that only stacks the page so it fits; the phone design is VS-85. */
 
-.complexity dt {
-  font-weight: 600;
-}
-.complexity dd {
-  margin: 0.25rem 0 0.75rem;
-}
-
-.range-band {
-  transform-box: view-box;
-  transform-origin: 0 0;
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sidebar {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .content {
+    padding: 20px 12px 64px;
+  }
+  .stage {
+    padding: 12px;
+  }
+  .drawers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .controls {
+    flex-wrap: wrap;
+  }
+  .controls output {
+    position: static;
+    flex-basis: 100%;
+    text-align: center;
+  }
 }

@@ -186,7 +186,7 @@ export function Player(props: PlayerProps) {
         <button type="button" onClick={() => clampTo(stepIndex - 1)}>
           Back
         </button>
-        <button type="button" onClick={togglePlaying}>
+        <button type="button" className="play" onClick={togglePlaying}>
           {playing ? 'Pause' : 'Play'}
         </button>
         <button type="button" onClick={() => clampTo(stepIndex + 1)}>
