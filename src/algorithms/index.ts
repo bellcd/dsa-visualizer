@@ -1,5 +1,7 @@
 import type { AlgorithmDef } from '../trace/index.js';
+import { binarySearchDef } from './binary-search.js';
 import { bubbleSortEarlyExitDef } from './bubble-sort-early-exit.js';
+import { demoOffEndDef } from './fixtures/demo-off-end.js';
 import { demoSwapDef } from './fixtures/demo-swap.js';
 import { reverseInPlaceDef } from './reverse-in-place.js';
 
@@ -16,9 +18,9 @@ export const registry: readonly AlgorithmGroup[] = [
   {
     name: 'Algorithms',
     hidden: false,
-    defs: [reverseInPlaceDef, bubbleSortEarlyExitDef],
+    defs: [reverseInPlaceDef, binarySearchDef, bubbleSortEarlyExitDef],
   },
-  { name: 'Fixtures', hidden: true, defs: [demoSwapDef] },
+  { name: 'Fixtures', hidden: true, defs: [demoSwapDef, demoOffEndDef] },
 ];
 
 export function showFixtures(search: string): boolean {
