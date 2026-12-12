@@ -7,7 +7,7 @@ test('picker lists the algorithms and the demo-swap fixture under ?fixtures', as
   const picker = page.getByRole('navigation', { name: 'Algorithm picker' });
   await expect(picker.getByRole('listitem')).toHaveText([
     'Reverse in place',
-    'Binary search, leftmost',
+    'Binary search',
     'Demo: swap',
   ]);
   await page.screenshot({ path: testInfo.outputPath('picker.png') });

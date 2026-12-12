@@ -1,16 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { PlayerPage } from './player-page.js';
 
-test('binary search, leftmost middle step at 1280px in light theme', async ({
+test('binary search middle step at 1280px in light theme', async ({
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.emulateMedia({ colorScheme: 'light' });
   const player = new PlayerPage(page);
-  await player.open('?alg=binary-search-leftmost&step=3');
+  await player.open('?alg=binary-search&step=3');
   await expect(
     page.getByRole('group', {
-      name: 'Binary search, leftmost, step 3 of 6',
+      name: 'Binary search, step 3 of 6',
     }),
   ).toBeVisible();
   await page.screenshot({

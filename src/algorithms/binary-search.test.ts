@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { algorithmContract } from '../../test/contract.js';
 import { formFields, InputError, trace } from '../trace/index.js';
-import { binarySearchLeftmostDef } from './binary-search-leftmost.js';
+import { binarySearchDef } from './binary-search.js';
 
-algorithmContract(binarySearchLeftmostDef, {
+algorithmContract(binarySearchDef, {
   check({ values, target }, result) {
     if (values.includes(target)) expect(values[result]).toBe(target);
     else expect(result).toBe(-1);
@@ -57,27 +57,27 @@ algorithmContract(binarySearchLeftmostDef, {
   ],
 });
 
-describe('binary-search-leftmost trace', () => {
-  const found = trace(binarySearchLeftmostDef, {
+describe('binary-search trace', () => {
+  const found = trace(binarySearchDef, {
     values: [1, 3, 5, 7, 9],
     target: 7,
   });
-  const absent = trace(binarySearchLeftmostDef, {
+  const absent = trace(binarySearchDef, {
     values: [1, 3, 5],
     target: 9,
   });
-  const below = trace(binarySearchLeftmostDef, {
+  const below = trace(binarySearchDef, {
     values: [1, 3, 5],
     target: 0,
   });
-  const empty = trace(binarySearchLeftmostDef, { values: [], target: 1 });
+  const empty = trace(binarySearchDef, { values: [], target: 1 });
 
-  test('binary-search-leftmost gives every pseudocode line its own step, ending on the return when found', () => {
+  test('binary-search gives every pseudocode line its own step, ending on the return when found', () => {
     const expected = [undefined, 0, 1, 2, 3, 5, 6, 1, 2, 3, 4];
     expect(found.steps.map((step) => step.line)).toEqual(expected);
   });
 
-  test('binary-search-leftmost shows candidates, mid and the target on each compare of a found run', () => {
+  test('binary-search shows candidates, mid and the target on each compare of a found run', () => {
     const expected = [
       {
         pointers: { mid: { target: 'a', at: 2 } },
@@ -96,7 +96,7 @@ describe('binary-search-leftmost trace', () => {
     expect(found.steps[4]?.marks.vars).toEqual({ target: 7 });
   });
 
-  test('binary-search-leftmost moves lo on its own step after the compare', () => {
+  test('binary-search moves lo on its own step after the compare', () => {
     const expected = [
       { target: 'a', from: 0, to: 5 },
       { target: 'a', from: 3, to: 5 },
@@ -107,7 +107,7 @@ describe('binary-search-leftmost trace', () => {
     expect(actual).toEqual(expected);
   });
 
-  test('binary-search-leftmost moves hi on its own step after the compare', () => {
+  test('binary-search moves hi on its own step after the compare', () => {
     const expected = [
       { target: 'a', from: 0, to: 3 },
       { target: 'a', from: 0, to: 1 },
@@ -119,7 +119,7 @@ describe('binary-search-leftmost trace', () => {
     expect(below.steps[6]?.line).toBe(7);
   });
 
-  test('binary-search-leftmost keeps mid, candidates and the target on the last step', () => {
+  test('binary-search keeps mid, candidates and the target on the last step', () => {
     const last = found.steps[found.steps.length - 1];
     const expected = {
       line: 4,
@@ -136,21 +136,21 @@ describe('binary-search-leftmost trace', () => {
     expect(actual).toEqual(expected);
   });
 
-  test('binary-search-leftmost ends on the return -1 line after the loop check fails when the target is above all items', () => {
+  test('binary-search ends on the return -1 line after the loop check fails when the target is above all items', () => {
     const expected = [undefined, 0, 1, 2, 3, 5, 6, 1, 2, 3, 5, 6, 1, 8];
     expect(absent.steps.map((step) => step.line)).toEqual(expected);
     expect(absent.stats.compares).toBe(2);
   });
 
-  test('binary-search-leftmost steps through lines 0, 1 and 8 only when the array is empty', () => {
+  test('binary-search steps through lines 0, 1 and 8 only when the array is empty', () => {
     expect(empty.steps.map((step) => step.line)).toEqual([undefined, 0, 1, 8]);
   });
 });
 
-describe('binary-search-leftmost menu entry', () => {
-  test('binary-search-leftmost describes itself with nine pseudocode lines for the menu and panel', () => {
-    expect(binarySearchLeftmostDef.name).toBe('Binary search, leftmost');
-    expect(binarySearchLeftmostDef.pseudocode).toEqual([
+describe('binary-search menu entry', () => {
+  test('binary-search describes itself with nine pseudocode lines for the menu and panel', () => {
+    expect(binarySearchDef.name).toBe('Binary search');
+    expect(binarySearchDef.pseudocode).toEqual([
       'lo = 0, hi = n - 1',
       'while lo <= hi',
       '  mid = lo + floor((hi - lo) / 2)',
@@ -163,8 +163,8 @@ describe('binary-search-leftmost menu entry', () => {
     ]);
   });
 
-  test('binary-search-leftmost asks for sorted values and a target in the form', () => {
-    expect(formFields(binarySearchLeftmostDef.input)).toEqual([
+  test('binary-search asks for sorted values and a target in the form', () => {
+    expect(formFields(binarySearchDef.input)).toEqual([
       {
         name: 'values',
         kind: 'numberArray',
@@ -178,9 +178,9 @@ describe('binary-search-leftmost menu entry', () => {
     ]);
   });
 
-  test('binary-search-leftmost rejects unsorted values', () => {
-    expect(() =>
-      trace(binarySearchLeftmostDef, { values: [2, 1], target: 1 }),
-    ).toThrow(InputError);
+  test('binary-search rejects unsorted values', () => {
+    expect(() => trace(binarySearchDef, { values: [2, 1], target: 1 })).toThrow(
+      InputError,
+    );
   });
 });

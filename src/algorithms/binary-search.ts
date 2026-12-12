@@ -2,9 +2,9 @@ import type { AlgorithmDef } from '../trace/index.js';
 
 type Input = { values: number[]; target: number };
 
-export const binarySearchLeftmostDef: AlgorithmDef<Input, number> = {
-  id: 'binary-search-leftmost',
-  name: 'Binary search, leftmost',
+export const binarySearchDef: AlgorithmDef<Input, number> = {
+  id: 'binary-search',
+  name: 'Binary search',
   pseudocode: [
     'lo = 0, hi = n - 1',
     'while lo <= hi',
