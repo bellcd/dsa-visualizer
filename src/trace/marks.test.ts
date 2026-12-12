@@ -28,16 +28,38 @@ describe('pointer', () => {
     expect(Object.keys(m.snapshot().pointers)).toEqual(['i', 'j']);
   });
 
-  test('pointer rejects position 3 with a RangeError', () => {
-    expect(() => marks().pointer('i', 'a', 3)).toThrow(
-      new RangeError("Mark position 3 is out of bounds for 'a' (length 3)"),
+  test('pointer accepts one slot before the start and one past the end', () => {
+    const m = marks();
+    m.pointer('i', 'a', -1);
+    m.pointer('j', 'a', 3);
+    expect(m.snapshot().pointers).toEqual({
+      i: { target: 'a', at: -1 },
+      j: { target: 'a', at: 3 },
+    });
+  });
+
+  test('pointer rejects position -2 with a RangeError', () => {
+    expect(() => marks().pointer('i', 'a', -2)).toThrow(
+      new RangeError("Mark position -2 is out of bounds for 'a' (length 3)"),
     );
   });
 
-  test('pointer rejects position -1 with a RangeError', () => {
-    expect(() => marks().pointer('i', 'a', -1)).toThrow(
-      new RangeError("Mark position -1 is out of bounds for 'a' (length 3)"),
+  test('pointer rejects position n + 1 with a RangeError', () => {
+    expect(() => marks().pointer('i', 'a', 4)).toThrow(
+      new RangeError("Mark position 4 is out of bounds for 'a' (length 3)"),
     );
+  });
+
+  test('pointer on an empty array accepts -1 and 0 but not 1', () => {
+    const empty = new MarkSet(() => 0);
+    empty.pointer('i', 'a', -1);
+    empty.pointer('j', 'a', 0);
+    expect(() => empty.pointer('k', 'a', 1)).toThrow(RangeError);
+  });
+
+  test('tag still rejects -1 and n', () => {
+    expect(() => marks().tag('a', -1, 'seen')).toThrow(RangeError);
+    expect(() => marks().tag('a', 3, 'seen')).toThrow(RangeError);
   });
 
   test('pointer rejects position 0.5 with a RangeError', () => {
