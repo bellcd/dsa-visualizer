@@ -4,6 +4,8 @@ export type TraceFacts = {
   extents: Map<string, [number, number]>;
   tagNames: string[];
   rangeNames: string[];
+  /** Pointer names in the order they first appear, so each keeps one colour for the whole trace. */
+  pointerNames: string[];
 };
 
 const factsByTrace = new WeakMap<Trace, TraceFacts>();
@@ -30,15 +32,18 @@ function computeFacts(trace: Trace): TraceFacts {
   const extents = new Map<string, [number, number]>();
   const tags = new Set<string>();
   const ranges = new Set<string>();
+  const pointers = new Set<string>();
   for (const step of trace.steps) {
     widenExtents(extents, step);
     collectTags(tags, step);
     for (const name of Object.keys(step.marks.ranges)) ranges.add(name);
+    for (const name of Object.keys(step.marks.pointers)) pointers.add(name);
   }
   return {
     extents,
     tagNames: [...tags].sort(),
     rangeNames: [...ranges].sort(),
+    pointerNames: [...pointers],
   };
 }
 

@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import type { Step, VarValue } from '../src/trace/index.js';
 import {
+  indexVariables,
   inlineBranches,
   missingVariables,
+  unpointedIndices,
   variablesAlwaysShown,
   variablesSetOn,
 } from './pseudocode.js';
@@ -127,6 +129,85 @@ describe('missingVariables', () => {
     const steps = [step(undefined, {}), step(1, { lo: 0 })];
     expect(missingVariables(steps, ['x', 'while lo <= hi'], ['n'])).toEqual([
       'step 1: n',
+    ]);
+  });
+});
+
+describe('indexVariables', () => {
+  test("indexVariables finds binary search's lo, hi and mid, in the order the pseudocode sets them", () => {
+    const pseudocode = [
+      'lo = 0, hi = n - 1',
+      'while lo <= hi',
+      '  mid = lo + floor((hi - lo) / 2)',
+      '  if a[mid] == target',
+      '    return mid',
+      '  else if a[mid] < target',
+      '    lo = mid + 1',
+      '  else',
+      '    hi = mid - 1',
+      'return -1',
+    ];
+    expect(indexVariables(pseudocode)).toEqual(['lo', 'hi', 'mid']);
+  });
+
+  test('indexVariables finds loop variables and variables copied from an index', () => {
+    const pseudocode = [
+      'for i from 0 to n-2',
+      '  min = i',
+      '  for j from i+1 to n-1',
+      '    if a[j] < a[min]',
+      '      min = j',
+    ];
+    expect(indexVariables(pseudocode)).toEqual(['i', 'min', 'j']);
+  });
+
+  test('indexVariables leaves out values read from the array and n', () => {
+    const pseudocode = [
+      'cur = a[0], best = cur, start = 0',
+      'for i from 1 to n-1',
+      '  if cur < 0',
+      '    cur = a[i]',
+      '    start = i',
+      '  else',
+      '    cur += a[i]',
+    ];
+    expect(indexVariables(pseudocode)).toEqual(['start', 'i']);
+  });
+
+  test('indexVariables finds none in pseudocode without variables', () => {
+    expect(indexVariables(['compare a[0] with a[1]'])).toEqual([]);
+  });
+});
+
+describe('unpointedIndices', () => {
+  const step = (
+    vars: Record<string, VarValue>,
+    pointers: Record<string, number>,
+  ): Step => ({
+    operation: { op: 'mark' },
+    state: {},
+    marks: {
+      pointers: Object.fromEntries(
+        Object.entries(pointers).map(([name, at]) => [
+          name,
+          { target: 'a', at },
+        ]),
+      ),
+      ranges: {},
+      tags: {},
+      vars,
+    },
+  });
+
+  test('unpointedIndices reports an index variable with no pointer, or a pointer elsewhere', () => {
+    const steps = [
+      step({ lo: 0, hi: 2, n: 3 }, { lo: 0, hi: 2 }),
+      step({ lo: 0, hi: 2 }, { lo: 0 }),
+      step({ lo: 1, hi: 2 }, { lo: 0, hi: 2 }),
+    ];
+    expect(unpointedIndices(steps, ['lo', 'hi', 'mid'])).toEqual([
+      'step 1: hi',
+      'step 2: lo',
     ]);
   });
 });
