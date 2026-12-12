@@ -65,8 +65,8 @@ export const linearSearchDef: AlgorithmDef<Input, number> = {
         return i;
       }
     }
-    // NOTE: The failing loop check keeps its pointer at n - 1: a pointer at n needs VS-86.
     t.range('checked', 'a', 0, a.length);
+    t.pointer('i', 'a', a.length);
     t.line(0);
     t.step();
     t.line(3);
