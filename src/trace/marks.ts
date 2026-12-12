@@ -52,7 +52,12 @@ export class MarkSet {
     return length;
   }
 
-  #checkAt(target: string, at: number | string, allowOffEnds: boolean): void {
+  #checkAt(params: {
+    target: string;
+    at: number | string;
+    allowOffEnds: boolean;
+  }): void {
+    const { target, at, allowOffEnds } = params;
     const problem = positionProblem({
       length: this.#lengthFor(target),
       target,
@@ -68,7 +73,7 @@ export class MarkSet {
       delete this.#marks.pointers[name];
       return;
     }
-    this.#checkAt(target, at, true);
+    this.#checkAt({ target, at, allowOffEnds: true });
     this.#marks.pointers[name] = { target, at };
   }
 
@@ -83,7 +88,7 @@ export class MarkSet {
   }
 
   tag(target: string, at: number | string, tag: string): void {
-    this.#checkAt(target, at, false);
+    this.#checkAt({ target, at, allowOffEnds: false });
     const list = this.#marks.tags[tag] ?? [];
     if (!list.some((entry) => entry.target === target && entry.at === at)) {
       list.push({ target, at, tag });
