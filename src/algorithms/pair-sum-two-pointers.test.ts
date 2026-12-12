@@ -84,7 +84,6 @@ test('pair-sum-two-pointers walks a found pair step by step, ending on the equal
     sum: step.marks.vars.sum,
     note: step.note,
   }));
-  const compare = 'a[lo] + a[hi] = ';
   const expected = [
     { op: 'init' },
     { op: 'mark', line: 0, lo: 0, hi: 4 },
@@ -95,7 +94,7 @@ test('pair-sum-two-pointers walks a found pair step by step, ending on the equal
       lo: 0,
       hi: 4,
       sum: 12,
-      note: `${compare}12 vs target`,
+      note: 'a[lo] + a[hi] = 12 vs target',
     },
     { op: 'mark', line: 3, lo: 0, hi: 4, sum: 12 },
     { op: 'mark', line: 4, lo: 0, hi: 4, sum: 12 },
@@ -107,7 +106,7 @@ test('pair-sum-two-pointers walks a found pair step by step, ending on the equal
       lo: 0,
       hi: 3,
       sum: 8,
-      note: `${compare}8 vs target`,
+      note: 'a[lo] + a[hi] = 8 vs target',
     },
     { op: 'mark', line: 3, lo: 0, hi: 3, sum: 8 },
     { op: 'mark', line: 4, lo: 1, hi: 3, sum: 8 },
@@ -118,7 +117,7 @@ test('pair-sum-two-pointers walks a found pair step by step, ending on the equal
       lo: 1,
       hi: 3,
       sum: 9,
-      note: `${compare}9 vs target`,
+      note: 'a[lo] + a[hi] = 9 vs target',
     },
     { op: 'mark', line: 3, lo: 1, hi: 3, sum: 9 },
     { op: 'done', line: 3, lo: 1, hi: 3, sum: 9 },
