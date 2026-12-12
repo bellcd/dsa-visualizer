@@ -10,6 +10,7 @@ import {
   validateInput,
 } from '../src/trace/index.js';
 import { checkConsistency } from './consistency.js';
+import { inlineBranches } from './pseudocode.js';
 
 const RUNS = 200;
 
@@ -112,6 +113,10 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
       expect(def.name.trim()).not.toBe('');
       expect(def.pseudocode.length).toBeGreaterThan(0);
       expect(def.pseudocode.filter((line) => line.trim() === '')).toEqual([]);
+    });
+
+    test("no pseudocode line puts a branch's code on its condition's line", () => {
+      expect(inlineBranches(def.pseudocode)).toEqual([]);
     });
 
     if (def.complexity !== undefined) {
