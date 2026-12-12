@@ -8,6 +8,7 @@ test('picker lists the algorithms and the demo-swap fixture under ?fixtures', as
   await expect(picker.getByRole('listitem')).toHaveText([
     'Reverse in place',
     'Binary search',
+    'Quicksort, Lomuto partition',
     'Demo: swap',
     'Demo: off the end',
   ]);
