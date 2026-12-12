@@ -59,6 +59,9 @@ _Avoid_: Invariant
 The most operations an algorithm may count for an input, usually the textbook figure, such as at most n(n-1)/2 compares for bubble sort.
 _Avoid_: Limit, budget
 
+**Edge case**:
+A named input an algorithm declares, such as "Empty" or "Palindrome". The input form offers each one as a button, and the test contract always runs it.
+
 **Test contract**:
 The five checks every algorithm passes: correct result, consistent trace, guarantees, bounds, and a mutation score of at least 80%.
 

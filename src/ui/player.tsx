@@ -5,8 +5,8 @@ import { renderStep } from './render-step.js';
 function speedOptions() {
   return [0.5, 1, 2, 4];
 }
-const STEP_INTERVAL_MS = 800;
-const FLIP_DURATION_MS = 200;
+const STEP_INTERVAL_MS = 1600;
+const FLIP_DURATION_MS = 600;
 
 type PlayerProps = {
   trace: Trace;
@@ -14,7 +14,8 @@ type PlayerProps = {
   onStepIndexChange: (stepIndex: number) => void;
 };
 
-type BarPositions = { trace: Trace; xById: Map<string, number> };
+type Box = { x: number; width?: number };
+type Placed = Box & { element: Element };
 
 function isTypingTarget(target: EventTarget | null): boolean {
   return (
@@ -24,49 +25,104 @@ function isTypingTarget(target: EventTarget | null): boolean {
   );
 }
 
-function readBarPositions(stage: HTMLElement): Map<string, number> {
-  const xById = new Map<string, number>();
+type Positions = { trace: Trace; boxByKey: Map<string, Box> };
+
+function place(
+  placed: Map<string, Placed>,
+  key: [string, string | null],
+  element: Element,
+  box: { x: string | null | undefined; width?: string | null },
+) {
+  const structure = element.closest('.array')?.getAttribute('data-structure');
+  if (structure == null || key[1] == null || box.x == null) return;
+  placed.set(JSON.stringify([structure, ...key]), {
+    element,
+    x: Number(box.x),
+    width: box.width == null ? undefined : Number(box.width),
+  });
+}
+
+function readPositions(stage: HTMLElement): Map<string, Placed> {
+  const placed = new Map<string, Placed>();
   for (const bar of stage.querySelectorAll('.bar')) {
-    const structure = bar.closest('.array')?.getAttribute('data-structure');
-    const fill = bar.querySelector('.bar-fill')?.getAttribute('x');
-    const id = bar.getAttribute('data-id');
-    if (structure != null && fill != null && id != null) {
-      xById.set(`${structure}:${id}`, Number(fill));
+    place(placed, ['bar', bar.getAttribute('data-id')], bar, {
+      x: bar.querySelector('.bar-fill')?.getAttribute('x'),
+    });
+  }
+  for (const pointer of stage.querySelectorAll('.pointer')) {
+    place(placed, ['pointer', pointer.getAttribute('data-pointer')], pointer, {
+      x: pointer.getAttribute('data-x'),
+    });
+  }
+  for (const range of stage.querySelectorAll('.range')) {
+    const name = range.getAttribute('data-range');
+    const band = range.querySelector('.range-band');
+    const label = range.querySelector('.range-label');
+    if (band !== null) {
+      place(placed, ['range', name], band, {
+        x: band.getAttribute('x'),
+        width: band.getAttribute('width'),
+      });
+    }
+    if (label !== null) {
+      place(placed, ['range-label', name], label, {
+        x: label.getAttribute('x'),
+      });
     }
   }
-  return xById;
+  return placed;
+}
+
+// Keyframe that puts a box drawn at `after` back where `before` was. SVG
+// transforms scale about the view box origin, so scaling by s moves x to s * x.
+function startFrom(before: Box, after: Box): string | undefined {
+  const scale =
+    before.width === undefined || after.width === undefined || after.width === 0
+      ? 1
+      : before.width / after.width;
+  if (before.x === after.x && scale === 1) return undefined;
+  const shift = before.x - scale * after.x;
+  return scale === 1
+    ? `translateX(${shift}px)`
+    : `translateX(${shift}px) scaleX(${scale})`;
+}
+
+function animateMoves(
+  before: Map<string, Box>,
+  placed: Map<string, Placed>,
+  duration: number,
+) {
+  for (const [key, { element, ...after }] of placed) {
+    const was = before.get(key);
+    const from = was === undefined ? undefined : startFrom(was, after);
+    if (from !== undefined) {
+      element.animate([{ transform: from }, { transform: 'none' }], {
+        duration,
+        easing: 'ease-in-out',
+      });
+    }
+  }
 }
 
 function useFlip(params: { trace: Trace; stepIndex: number; speed: number }) {
   const { trace, stepIndex, speed } = params;
   const stageRef = useRef<HTMLDivElement>(null);
-  const previous = useRef<BarPositions | undefined>(undefined);
+  const previous = useRef<Positions | undefined>(undefined);
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per rendered step
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (stage === null) return;
-    const xById = readBarPositions(stage);
+    const placed = readPositions(stage);
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
     if (!reduced && previous.current?.trace === trace) {
-      for (const bar of stage.querySelectorAll('.bar')) {
-        const structure = bar.closest('.array')?.getAttribute('data-structure');
-        const key = `${structure}:${bar.getAttribute('data-id')}`;
-        const before = previous.current.xById.get(key);
-        const after = xById.get(key);
-        if (before !== undefined && after !== undefined && before !== after) {
-          bar.animate(
-            [
-              { transform: `translateX(${before - after}px)` },
-              { transform: 'translateX(0px)' },
-            ],
-            { duration: FLIP_DURATION_MS / speed, easing: 'ease-out' },
-          );
-        }
-      }
+      animateMoves(previous.current.boxByKey, placed, FLIP_DURATION_MS / speed);
     }
-    previous.current = { trace, xById };
+    const boxByKey = new Map(
+      [...placed].map(([key, { x, width }]) => [key, { x, width }]),
+    );
+    previous.current = { trace, boxByKey };
   }, [trace, stepIndex]);
   return stageRef;
 }
@@ -130,7 +186,7 @@ export function Player(props: PlayerProps) {
         <button type="button" onClick={() => clampTo(stepIndex - 1)}>
           Back
         </button>
-        <button type="button" onClick={togglePlaying}>
+        <button type="button" className="play" onClick={togglePlaying}>
           {playing ? 'Pause' : 'Play'}
         </button>
         <button type="button" onClick={() => clampTo(stepIndex + 1)}>

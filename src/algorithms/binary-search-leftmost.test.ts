@@ -66,71 +66,121 @@ describe('binary-search-leftmost trace', () => {
     values: [1, 3, 5],
     target: 9,
   });
+  const empty = trace(binarySearchLeftmostDef, { values: [], target: 1 });
+
+  test('binary-search-leftmost gives every pseudocode line its own step, including the loop check that fails', () => {
+    const expected = [
+      undefined,
+      0,
+      1,
+      2,
+      3,
+      5,
+      1,
+      2,
+      3,
+      5,
+      1,
+      2,
+      3,
+      4,
+      1,
+      6,
+      7,
+    ];
+    expect(found.steps.map((step) => step.line)).toEqual(expected);
+  });
 
   test('binary-search-leftmost shows candidates, mid and the target on each compare of a found run', () => {
     const expected = [
       {
-        line: 3,
         pointers: { mid: { target: 'a', at: 2 } },
         ranges: { candidates: { target: 'a', from: 0, to: 5 } },
       },
       {
-        line: 3,
         pointers: { mid: { target: 'a', at: 1 } },
         ranges: { candidates: { target: 'a', from: 0, to: 2 } },
       },
       {
-        line: 3,
         pointers: { mid: { target: 'a', at: 0 } },
         ranges: { candidates: { target: 'a', from: 0, to: 1 } },
       },
     ];
-    const actual = found.steps.slice(1, 4).map((step) => ({
-      line: step.line,
-      pointers: step.marks.pointers,
-      ranges: step.marks.ranges,
+    const actual = [4, 8, 12].map((index) => ({
+      pointers: found.steps[index]?.marks.pointers,
+      ranges: found.steps[index]?.marks.ranges,
     }));
     expect(actual).toEqual(expected);
-    expect(found.steps[1]?.marks.vars).toEqual({ target: 3 });
+    expect(found.steps[4]?.marks.vars).toEqual({ target: 3 });
   });
 
-  test('binary-search-leftmost compares a[lo] against the target last, with the mid pointer cleared and the candidates empty', () => {
-    const expected = {
-      line: 7,
-      pointers: {},
-      ranges: { candidates: { target: 'a', from: 1, to: 1 } },
-    };
-    const step = found.steps[4];
-    const actual = {
-      line: step?.line,
-      pointers: step?.marks.pointers,
-      ranges: step?.marks.ranges,
-    };
-    expect(actual).toEqual(expected);
+  test('binary-search-leftmost moves lo or hi on its own step after the compare', () => {
+    expect(found.steps[5]?.marks.ranges.candidates).toEqual({
+      target: 'a',
+      from: 0,
+      to: 2,
+    });
+    expect(found.steps[13]?.marks.ranges.candidates).toEqual({
+      target: 'a',
+      from: 1,
+      to: 1,
+    });
+  });
+
+  test('binary-search-leftmost compares a[lo] against the target after the loop check fails', () => {
+    const step = found.steps[15];
+    expect(step?.line).toBe(6);
     expect(step?.operation).toMatchObject({ op: 'compareValue', i: 1 });
   });
 
-  test('binary-search-leftmost ends on the return line for a found target', () => {
-    expect(found.steps[found.steps.length - 1]?.line).toBe(8);
+  test('binary-search-leftmost keeps mid and candidates on the last step', () => {
+    const last = found.steps[found.steps.length - 1];
+    const expected = {
+      line: 7,
+      pointers: { mid: { target: 'a', at: 0 } },
+      ranges: { candidates: { target: 'a', from: 1, to: 1 } },
+    };
+    const actual = {
+      line: last?.line,
+      pointers: last?.marks.pointers,
+      ranges: last?.marks.ranges,
+    };
+    expect(actual).toEqual(expected);
   });
 
   test('binary-search-leftmost ends on the return -1 line when the target is above all items, with no final compare', () => {
-    expect(absent.steps[absent.steps.length - 1]?.line).toBe(9);
-    expect(absent.steps.map((step) => step.operation.op)).toEqual([
-      'init',
-      'compareValue',
-      'compareValue',
-      'done',
+    expect(absent.steps[absent.steps.length - 1]?.line).toBe(8);
+    expect(absent.steps.map((step) => step.line)).toEqual([
+      undefined,
+      0,
+      1,
+      2,
+      3,
+      4,
+      1,
+      2,
+      3,
+      4,
+      1,
+      6,
+      8,
     ]);
+    expect(absent.stats.compares).toBe(2);
   });
 
-  test('binary-search-leftmost points init at no line, each compare at line 3 and done at line 9 when the target is absent', () => {
-    expect(absent.steps.map((step) => step.line)).toEqual([undefined, 3, 3, 9]);
+  test('binary-search-leftmost steps through lines 0, 1, 6 and 8 only when the array is empty', () => {
+    expect(empty.steps.map((step) => step.line)).toEqual([
+      undefined,
+      0,
+      1,
+      6,
+      8,
+    ]);
   });
 });
 
 describe('binary-search-leftmost menu entry', () => {
-  test('binary-search-leftmost describes itself with ten pseudocode lines for the menu and panel', () => {
+  test('binary-search-leftmost describes itself with nine pseudocode lines for the menu and panel', () => {
     expect(binarySearchLeftmostDef.name).toBe('Binary search, leftmost');
     expect(binarySearchLeftmostDef.pseudocode).toEqual([
       'lo = 0, hi = n',
@@ -138,8 +188,7 @@ describe('binary-search-leftmost menu entry', () => {
       '  mid = floor((lo + hi) / 2)',
       '  if a[mid] < target',
       '    lo = mid + 1',
-      '  else',
-      '    hi = mid',
+      '  else hi = mid',
       'if lo < n and a[lo] == target',
       '  return lo',
       'return -1',

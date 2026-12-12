@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
+import { reverseInPlaceDef } from '../algorithms/reverse-in-place.js';
 import { type Trace, trace } from '../trace/index.js';
 import { renderStep } from './render-step.js';
 import { traceFacts } from './trace-facts.js';
@@ -47,4 +48,9 @@ test('renderStep scales a trace by its own extent after rendering a taller trace
     renderStep(trace(demoSwapDef, { values: [2, 1, 1, 1, 1] }), 0),
   );
   expect(fresh).toBe(alone);
+});
+
+test('traceFacts lists every range name in the trace, sorted', () => {
+  const reversal = trace(reverseInPlaceDef, { values: [1, 2, 3] });
+  expect(traceFacts(reversal).rangeNames).toEqual(['done-left', 'done-right']);
 });
