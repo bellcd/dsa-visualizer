@@ -148,3 +148,27 @@ test('reverse-in-place middle step at 1280px in light theme fits without horizon
     fullPage: true,
   });
 });
+
+test('insertion-sort-swaps middle step at 1280px in light theme fits without horizontal scroll', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: desktop.width, height: desktop.height });
+  await page.emulateMedia({ colorScheme: 'light' });
+  const player = new PlayerPage(page);
+  await player.open('?alg=insertion-sort-swaps&step=32');
+  await expect(
+    page.locator(
+      '[role="group"][aria-label^="Insertion sort, adjacent swaps, step 32 of"]',
+    ),
+  ).toBeVisible();
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  await page.screenshot({
+    path: testInfo.outputPath('insertion-sort-swaps-middle-desktop-light.png'),
+    fullPage: true,
+  });
+});
