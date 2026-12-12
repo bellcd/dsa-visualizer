@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
+import { reverseInPlaceDef } from '../algorithms/reverse-in-place.js';
 import { App } from './app.js';
 
 const newSeed = () => 7;
@@ -108,4 +109,34 @@ test('App shows the validation error and no trace for an invalid input in the UR
     '<p role="alert">values must hold exactly 5 items, got 2</p>',
   );
   expect(html).not.toContain('aria-label="Demo: swap, step');
+});
+
+test('App offers a button for each edge case the algorithm declares', () => {
+  const html = renderToStaticMarkup(
+    <App
+      newSeed={newSeed}
+      onSearchChange={() => {}}
+      search=""
+      menuGroups={() => [
+        { name: 'Algorithms', hidden: false, defs: [reverseInPlaceDef] },
+      ]}
+    />,
+  );
+  expect(html).toContain(
+    '<fieldset class="edge-cases"><legend>Edge cases</legend><button type="button">Empty</button><button type="button">One item</button>',
+  );
+});
+
+test('App shows no edge cases when the algorithm declares none', () => {
+  const html = renderToStaticMarkup(
+    <App
+      newSeed={newSeed}
+      onSearchChange={() => {}}
+      search=""
+      menuGroups={() => [
+        { name: 'Sorting', hidden: false, defs: [demoSwapDef] },
+      ]}
+    />,
+  );
+  expect(html).not.toContain('Edge cases');
 });

@@ -104,3 +104,25 @@ test('demo-swap first, middle and last steps at 390px in dark theme fit without 
     number: 7,
   });
 });
+
+test('reverse-in-place middle step at 1280px in light theme fits without horizontal scroll', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: desktop.width, height: desktop.height });
+  await page.emulateMedia({ colorScheme: 'light' });
+  const player = new PlayerPage(page);
+  await player.open('?alg=reverse-in-place&step=2');
+  await expect(
+    page.locator('[role="group"][aria-label^="Reverse in place, step 2 of"]'),
+  ).toBeVisible();
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  await page.screenshot({
+    path: testInfo.outputPath('reverse-in-place-middle-desktop-light.png'),
+    fullPage: true,
+  });
+});

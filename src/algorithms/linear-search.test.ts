@@ -72,9 +72,21 @@ test('linear search shows its pseudocode line, pointer, checked range and target
       target: undefined,
     },
     {
+      line: 0,
+      pointer: 0,
+      checked: { target: 'a', from: 0, to: 0 },
+      target: 5,
+    },
+    {
       line: 1,
       pointer: 0,
       checked: { target: 'a', from: 0, to: 0 },
+      target: 5,
+    },
+    {
+      line: 0,
+      pointer: 1,
+      checked: { target: 'a', from: 0, to: 1 },
       target: 5,
     },
     {
@@ -107,11 +119,14 @@ test('linear search shows its four-line pseudocode', () => {
   ]);
 });
 
-test('linear search ends an absent target with the whole array checked and no pointer', () => {
+test('linear search ends an absent target on the failing loop check with the whole array checked', () => {
   const recorded = trace(linearSearchDef, { values: [3], target: 5 });
-  const last = recorded.steps[recorded.steps.length - 1];
-  expect(last?.line).toBe(3);
-  expect(last?.marks.pointers).toEqual({});
+  const { steps } = recorded;
+  expect(steps.slice(steps.length - 2).map((step) => step.line)).toEqual([
+    0, 3,
+  ]);
+  const last = steps[steps.length - 1];
+  expect(last?.marks.pointers.i?.at).toBe(0);
   expect(last?.marks.ranges.checked).toEqual({ target: 'a', from: 0, to: 1 });
 });
 
@@ -121,6 +136,6 @@ test('linear search starts from a default input that finds its target at index 4
   const recorded = trace(linearSearchDef, defaultInput);
   expect({ result: recorded.result, steps: recorded.steps.length }).toEqual({
     result: 4,
-    steps: 7,
+    steps: 12,
   });
 });

@@ -16,20 +16,59 @@ export const linearSearchDef: AlgorithmDef<Input, number> = {
     { name: 'target', kind: 'number' },
   ],
   defaultInput: { values: [4, -7, 12, 0, 9, 3], target: 9 },
+  complexity: {
+    time: [
+      {
+        label: 'Best case',
+        bigO: 'O(1)',
+        why: 'The target is the first item, so the first comparison finds it and the loop stops.',
+      },
+      {
+        label: 'Worst case',
+        bigO: 'O(n)',
+        why: 'The target is last or absent, so the loop compares every item once.',
+      },
+    ],
+    space: [
+      {
+        label: 'Extra memory',
+        bigO: 'O(1)',
+        why: 'It only reads the array. The only extra memory is the index i, however long the array is.',
+      },
+    ],
+    terms: [{ symbol: 'n', meaning: 'the number of items in the array' }],
+  },
+  edgeCases: [
+    { name: 'Empty', input: { values: [], target: 4 } },
+    { name: 'One item', input: { values: [7], target: 7 } },
+    { name: 'Odd length', input: { values: [2, 8, 5, 1, 6], target: 5 } },
+    { name: 'Even length', input: { values: [2, 8, 5, 1], target: 5 } },
+    { name: 'Found first', input: { values: [5, 2, 8, 1], target: 5 } },
+    { name: 'Found last', input: { values: [2, 8, 1, 5], target: 5 } },
+    { name: 'Not found', input: { values: [2, 8, 1, 6], target: 5 } },
+    {
+      name: 'Duplicates of the target',
+      input: { values: [5, 2, 5, 5], target: 5 },
+    },
+  ],
   run(t, { target }) {
     const a = t.array('a');
     t.setVar('target', target);
     for (let i = 0; i < a.length; i++) {
       t.range('checked', 'a', 0, i);
       t.pointer('i', 'a', i);
+      t.line(0);
+      t.step();
       t.line(1);
       if (a.compareValue(i, target) === 0) {
         t.line(2);
         return i;
       }
     }
+    // NOTE: The failing loop check keeps its pointer at n - 1: a pointer at n needs VS-86.
     t.range('checked', 'a', 0, a.length);
-    t.pointer('i', 'a', null);
+    t.line(0);
+    t.step();
     t.line(3);
     return -1;
   },

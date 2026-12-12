@@ -9,10 +9,10 @@ describe('registry', () => {
     expect(fixtures?.defs.map((d) => d.id)).toEqual(['demo-swap']);
   });
 
-  test('registry holds linear-search in the visible algorithms group', () => {
+  test('registry holds linear-search and reverse-in-place in the visible algorithms group', () => {
     expect(
       registry.filter((g) => !g.hidden).flatMap((g) => g.defs.map((d) => d.id)),
-    ).toEqual(['linear-search']);
+    ).toEqual(['linear-search', 'reverse-in-place']);
   });
 
   test('menuGroups hides the fixtures group when the URL has no ?fixtures', () => {

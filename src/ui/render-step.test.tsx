@@ -45,22 +45,34 @@ test('renderStep draws the baseline across the chart', () => {
   );
 });
 
+test('renderStep numbers each slot under the array', () => {
+  const html = markupAt(0);
+  expect(html).toContain(
+    '<text class="index-label" x="60" y="306" text-anchor="middle">0</text>',
+  );
+  expect(html).toContain(
+    '<text class="index-label" x="132" y="306" text-anchor="middle">1</text>',
+  );
+});
+
 test('renderStep tracks items by id', () => {
   expect(markupAt(2)).toContain('<g class="bar swap" data-id="1">');
 });
 
 test('renderStep draws a labeled arrow under each pointer item', () => {
   const html = markupAt(1);
-  expect(html).toContain('<g class="pointer" data-at="0">');
   expect(html).toContain(
-    '<text class="pointer-label" x="60" y="306" text-anchor="middle">i</text>',
+    '<g class="pointer" data-pointer="i" data-at="0" data-x="60">',
   );
   expect(html).toContain(
-    '<text class="pointer-label" x="132" y="306" text-anchor="middle">j</text>',
+    '<text class="pointer-label" x="60" y="340" text-anchor="middle">i</text>',
+  );
+  expect(html).toContain(
+    '<text class="pointer-label" x="132" y="340" text-anchor="middle">j</text>',
   );
 });
 
-test('renderStep joins the labels of pointers on one item', () => {
+test('renderStep stacks the labels of pointers on one item', () => {
   const stacked = {
     ...demoTrace,
     steps: demoTrace.steps.map((step) => ({
@@ -75,33 +87,75 @@ test('renderStep joins the labels of pointers on one item', () => {
     })),
   };
   const html = renderToStaticMarkup(renderStep(stacked, 0));
-  expect(html).toContain('>i, j</text>');
+  expect(html).toContain(
+    '<text class="pointer-label" x="276" y="340" text-anchor="middle">i</text>',
+  );
+  expect(html).toContain(
+    '<text class="pointer-label" x="276" y="354" text-anchor="middle">j</text>',
+  );
 });
 
 test('renderStep draws a labeled band behind the bars for a range', () => {
   const html = markupAt(3);
   expect(html).toContain(
-    '<rect class="range-band" x="24" y="8" width="144" height="268"></rect>',
+    '<rect class="range-band band-0" x="24" y="8" width="144" height="268"></rect>',
   );
   expect(html).toContain(
-    '<text class="range-label" x="28" y="20">sorted</text>',
+    '<text class="range-label" x="28" y="20" text-anchor="start">sorted</text>',
   );
   expect(html.indexOf('range-band')).toBeLessThan(html.indexOf('bar-fill'));
 });
 
-test('renderStep omits an empty range', () => {
-  const empty = {
+test('renderStep tints each range by its name across the trace', () => {
+  const twoRanges = {
     ...demoTrace,
     steps: demoTrace.steps.map((step) => ({
       ...step,
       marks: {
         ...step.marks,
-        ranges: { none: { target: 'a', from: 2, to: 2 } },
+        ranges: {
+          right: { target: 'a', from: 3, to: 5 },
+          left: { target: 'a', from: 0, to: 2 },
+        },
       },
     })),
   };
-  expect(renderToStaticMarkup(renderStep(empty, 0))).not.toContain(
-    'range-band',
+  const html = renderToStaticMarkup(renderStep(twoRanges, 0));
+  expect(html).toContain('<rect class="range-band band-0" x="24"');
+  expect(html).toContain('<rect class="range-band band-1" x="240"');
+});
+
+function withRanges(
+  ranges: Record<string, { target: string; from: number; to: number }>,
+) {
+  const trace = {
+    ...demoTrace,
+    steps: demoTrace.steps.map((step) => ({
+      ...step,
+      marks: { ...step.marks, ranges },
+    })),
+  };
+  return renderToStaticMarkup(renderStep(trace, 0));
+}
+
+test('renderStep draws an empty range as a thin marker at its edge', () => {
+  const html = withRanges({ none: { target: 'a', from: 2, to: 2 } });
+  expect(html).toContain(
+    '<rect class="range-band band-0 empty" x="166" y="8" width="4" height="268"></rect>',
+  );
+  expect(html).toContain('>none</text>');
+});
+
+test('renderStep anchors a range label on the side of the array the range is on', () => {
+  const html = withRanges({
+    left: { target: 'a', from: 0, to: 0 },
+    right: { target: 'a', from: 5, to: 5 },
+  });
+  expect(html).toContain(
+    '<text class="range-label" x="28" y="20" text-anchor="start">left</text>',
+  );
+  expect(html).toContain(
+    '<text class="range-label" x="380" y="36" text-anchor="end">right</text>',
   );
 });
 
@@ -146,25 +200,25 @@ test('renderStep flashes the item of a set', () => {
 
 test('renderStep lists vars as key and value', () => {
   expect(markupAt(1)).toContain(
-    '<g class="panel" data-panel="Variables"><text class="panel-title" x="24" y="360">Variables</text><text class="panel-row" x="24" y="380">held: -8</text></g>',
+    '<g class="panel" data-panel="Variables"><text class="panel-title" x="24" y="394">Variables</text><text class="panel-row" x="24" y="414">held: -8</text></g>',
   );
 });
 
 test('renderStep says none when there are no vars', () => {
   expect(markupAt(0)).toContain(
-    '<text class="panel-empty" x="24" y="380">none</text>',
+    '<text class="panel-empty" x="24" y="414">none</text>',
   );
 });
 
 test('renderStep puts the note in an aria-live region', () => {
   expect(markupAt(1)).toContain(
-    '<g aria-live="polite" class="note"><text class="panel-row" x="24" y="428">compare the first two</text></g>',
+    '<g aria-live="polite" class="note"><text class="panel-row" x="24" y="462">compare the first two</text></g>',
   );
 });
 
 test('renderStep leaves the note region empty when a step has no note', () => {
   expect(markupAt(2)).toContain(
-    '<g aria-live="polite" class="note"><text class="panel-row" x="24" y="428"></text></g>',
+    '<g aria-live="polite" class="note"><text class="panel-row" x="24" y="462"></text></g>',
   );
 });
 

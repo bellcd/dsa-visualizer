@@ -55,8 +55,8 @@ type ContractSpec<I, R> = {
   guarantee(step: Step, ctx: Ctx<I>): void;
   /** Throws when the trace's stats exceed the bound for the input. */
   bounds(trace: Trace, input: I): void;
-  /** Edge-case inputs that always run, besides the generated ones. */
-  examples: I[];
+  /** Inputs that always run, besides the generated ones and the def's edge cases. */
+  examples?: I[];
   /** Exact snapshots for known inputs. */
   pinned: Array<{ input: I; stats: Record<string, number>; result?: R }>;
 };
@@ -68,7 +68,10 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
   const property = (body: (input: I) => void) => () => {
     fc.assert(fc.property(spec.arbitrary ?? inputArbitrary(def), body), {
       numRuns: RUNS,
-      examples: spec.examples.map((input) => [input]),
+      examples: [
+        ...(def.edgeCases ?? []).map((edgeCase) => edgeCase.input),
+        ...(spec.examples ?? []),
+      ].map((input) => [input]),
     });
   };
   const run = (input: I): Trace<R> => trace(def, input);
@@ -104,6 +107,66 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
         spec.bounds(run(input), input);
       }),
     );
+
+    test('the name and every pseudocode line have text', () => {
+      expect(def.name.trim()).not.toBe('');
+      expect(def.pseudocode.length).toBeGreaterThan(0);
+      expect(def.pseudocode.filter((line) => line.trim() === '')).toEqual([]);
+    });
+
+    if (def.complexity !== undefined) {
+      const { time, space, terms } = def.complexity;
+      test('every complexity figure has a label, a big O and a reason', () => {
+        expect(time.length).toBeGreaterThan(0);
+        expect(space.length).toBeGreaterThan(0);
+        const blank = [...time, ...space].filter(
+          (entry) =>
+            entry.label.trim() === '' ||
+            entry.bigO.trim() === '' ||
+            entry.why.trim() === '',
+        );
+        expect(blank).toEqual([]);
+      });
+
+      test('every symbol in the complexity is defined', () => {
+        const defined = terms
+          .filter((term) => term.meaning.trim() !== '')
+          .map((term) => term.symbol);
+        const used = [...time, ...space].flatMap(
+          (entry) => entry.bigO.match(/[A-Za-z]+/g) ?? [],
+        );
+        const undefinedSymbols = used.filter(
+          (symbol) =>
+            !['O', 'log'].includes(symbol) && !defined.includes(symbol),
+        );
+        expect(undefinedSymbols).toEqual([]);
+      });
+    }
+
+    if (def.edgeCases !== undefined) {
+      const edgeCases = def.edgeCases;
+      test('the edge cases have distinct names and distinct inputs', () => {
+        const names = edgeCases.map((edgeCase) => edgeCase.name.trim());
+        const inputs = edgeCases.map((edgeCase) =>
+          JSON.stringify(edgeCase.input),
+        );
+        expect(names.filter((name) => name === '')).toEqual([]);
+        expect(new Set(names).size).toBe(names.length);
+        expect(new Set(inputs).size).toBe(inputs.length);
+      });
+
+      test('the edge cases between them reach every pseudocode line', () => {
+        const reached = new Set(
+          edgeCases.flatMap((edgeCase) =>
+            run(edgeCase.input).steps.map((step) => step.line),
+          ),
+        );
+        const missed = def.pseudocode
+          .map((_, line) => line)
+          .filter((line) => !reached.has(line));
+        expect(missed).toEqual([]);
+      });
+    }
 
     for (const pinned of spec.pinned) {
       test(`4. pinned counts: ${JSON.stringify(pinned.input)}`, () => {

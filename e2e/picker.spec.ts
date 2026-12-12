@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-test('picker lists the demo-swap fixture under ?fixtures', async ({
+test('picker lists the algorithms and the demo-swap fixture under ?fixtures', async ({
   page,
 }, testInfo) => {
   await page.goto('/?fixtures');
   const picker = page.getByRole('navigation', { name: 'Algorithm picker' });
   await expect(picker.getByRole('listitem')).toHaveText([
     'Linear search',
+    'Reverse in place',
     'Demo: swap',
   ]);
   await page.screenshot({ path: testInfo.outputPath('picker.png') });
