@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { inlineBranches } from './pseudocode.js';
+import type { Step, VarValue } from '../src/trace/index.js';
+import {
+  inlineBranches,
+  missingVariables,
+  variablesAlwaysShown,
+  variablesSetOn,
+} from './pseudocode.js';
 
 describe('inlineBranches', () => {
   test('inlineBranches accepts conditions and bare else lines with their code below', () => {
@@ -51,6 +57,76 @@ describe('inlineBranches', () => {
   test('inlineBranches reports a trailing if after a statement', () => {
     expect(inlineBranches(['  mark a[lo] placed if lo == hi'])).toEqual([
       '  mark a[lo] placed if lo == hi',
+    ]);
+  });
+});
+
+describe('variablesSetOn', () => {
+  test('variablesSetOn reads each assignment on a line, in order', () => {
+    expect(variablesSetOn('lo = 0, hi = n - 1')).toEqual(['lo', 'hi']);
+  });
+
+  test('variablesSetOn reads compound assignments', () => {
+    expect(variablesSetOn('    cur += a[i]')).toEqual(['cur']);
+  });
+
+  test('variablesSetOn reads a for loop variable', () => {
+    expect(variablesSetOn('for i from 0 to n-1')).toEqual(['i']);
+  });
+
+  test('variablesSetOn skips comparisons and array element writes', () => {
+    expect(
+      [
+        'while lo <= hi',
+        'if a[mid] == target',
+        'if x != y and p >= q',
+        'a[i] = x',
+      ].flatMap(variablesSetOn),
+    ).toEqual([]);
+  });
+});
+
+describe('variablesAlwaysShown', () => {
+  test('variablesAlwaysShown keeps n and the inputs the pseudocode names', () => {
+    expect(
+      variablesAlwaysShown(
+        ['hi = n - 1', 'if a[mid] == target'],
+        ['target', 'pivot'],
+      ),
+    ).toEqual(['n', 'target']);
+  });
+
+  test('variablesAlwaysShown leaves out n when the pseudocode never names it', () => {
+    expect(variablesAlwaysShown(['compare a[0] with a[1]'], [])).toEqual([]);
+  });
+});
+
+describe('missingVariables', () => {
+  const step = (
+    line: number | undefined,
+    vars: Record<string, VarValue>,
+  ): Step => ({
+    operation: { op: 'mark' },
+    state: {},
+    marks: { pointers: {}, ranges: {}, tags: {}, vars },
+    ...(line === undefined ? {} : { line }),
+  });
+
+  test("missingVariables reports a variable a step's line sets but its vars lack, and skips the first step", () => {
+    const steps = [
+      step(undefined, {}),
+      step(0, { n: 3, lo: 0 }),
+      step(1, { n: 3, lo: 0, hi: 2 }),
+    ];
+    expect(
+      missingVariables(steps, ['lo = 0, hi = n - 1', 'while lo <= hi'], ['n']),
+    ).toEqual(['step 1: hi']);
+  });
+
+  test('missingVariables reports an always-shown variable missing on a later step', () => {
+    const steps = [step(undefined, {}), step(1, { lo: 0 })];
+    expect(missingVariables(steps, ['x', 'while lo <= hi'], ['n'])).toEqual([
+      'step 1: n',
     ]);
   });
 });

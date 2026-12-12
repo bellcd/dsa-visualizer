@@ -93,7 +93,13 @@ describe('binary-search trace', () => {
       ranges: found.steps[index]?.marks.ranges,
     }));
     expect(actual).toEqual(expected);
-    expect(found.steps[4]?.marks.vars).toEqual({ target: 7 });
+    expect(found.steps[4]?.marks.vars).toEqual({
+      n: 5,
+      target: 7,
+      lo: 0,
+      hi: 4,
+      mid: 2,
+    });
   });
 
   test('binary-search moves lo on its own step after the compare', () => {
@@ -126,7 +132,7 @@ describe('binary-search trace', () => {
       line: 4,
       pointers: { mid: { target: 'a', at: 3 } },
       ranges: { candidates: { target: 'a', from: 3, to: 5 } },
-      vars: { target: 7 },
+      vars: { n: 5, target: 7, lo: 3, hi: 4, mid: 3 },
     };
     const actual = {
       line: last?.line,
@@ -185,4 +191,25 @@ describe('binary-search menu entry', () => {
       InputError,
     );
   });
+});
+
+test('binary-search shows n, target, lo, hi and mid live as the search narrows', () => {
+  const recorded = trace(binarySearchDef, { values: [1, 3, 5], target: 0 });
+  expect(recorded.steps.slice(1).map((step) => step.marks.vars)).toEqual([
+    { n: 3, target: 0, lo: 0, hi: 2 },
+    { n: 3, target: 0, lo: 0, hi: 2 },
+    { n: 3, target: 0, lo: 0, hi: 2, mid: 1 },
+    { n: 3, target: 0, lo: 0, hi: 2, mid: 1 },
+    { n: 3, target: 0, lo: 0, hi: 2, mid: 1 },
+    { n: 3, target: 0, lo: 0, hi: 2, mid: 1 },
+    { n: 3, target: 0, lo: 0, hi: 0, mid: 1 },
+    { n: 3, target: 0, lo: 0, hi: 0, mid: 1 },
+    { n: 3, target: 0, lo: 0, hi: 0, mid: 0 },
+    { n: 3, target: 0, lo: 0, hi: 0, mid: 0 },
+    { n: 3, target: 0, lo: 0, hi: 0, mid: 0 },
+    { n: 3, target: 0, lo: 0, hi: 0, mid: 0 },
+    { n: 3, target: 0, lo: 0, hi: -1, mid: 0 },
+    { n: 3, target: 0, lo: 0, hi: -1, mid: 0 },
+    { n: 3, target: 0, lo: 0, hi: -1, mid: 0 },
+  ]);
 });
