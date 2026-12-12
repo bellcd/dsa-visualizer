@@ -152,3 +152,15 @@ test('linear search starts from a default input that finds its target at index 4
     steps: 12,
   });
 });
+
+test('linear search shows n, target and i live, with i at n after the last check', () => {
+  const recorded = trace(linearSearchDef, { values: [3, 5], target: 9 });
+  expect(recorded.steps.slice(1).map((step) => step.marks.vars)).toEqual([
+    { n: 2, target: 9, i: 0 },
+    { n: 2, target: 9, i: 0 },
+    { n: 2, target: 9, i: 1 },
+    { n: 2, target: 9, i: 1 },
+    { n: 2, target: 9, i: 2 },
+    { n: 2, target: 9, i: 2 },
+  ]);
+});

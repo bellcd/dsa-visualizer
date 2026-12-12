@@ -23,6 +23,7 @@ What an algorithm records as it runs, and what the renderer plays back. Decided 
 8. **A trace is plain JSON:** no `Map`, no `undefined`, no functions. A test round-trips every trace through `JSON.stringify` and `JSON.parse`.
 9. **One pseudocode line per step.** Every line the algorithm runs gets its own step, pointing at that line, so one press of Forward shows one thing happening. A loop check is a step even when it changes nothing, and a line that only moves marks is a step through `t.step()`. Never let a mark change fold into the next line's operation. Reverse in place is the model: check, swap, move the pointers, check again.
 10. **The last step keeps the final state.** Pointers, ranges and vars stay as they were when the algorithm stopped, and the last step points at the line that stopped it, such as the loop check that failed. Don't clear marks before returning.
+11. **Every variable is live in `vars`.** The Variables panel is a trace of the algorithm's variables, so `vars` holds each one with its value at that step: `n`, each input the pseudocode names (such as `target`), and every variable the pseudocode assigns or loops over (`lo`, `hi`, `mid`, `i`). A variable appears from the step whose line sets it, and changes on the step whose line changes it, including one that also has a pointer. The contract checks that each step shows the variables its line sets, plus `n` and the inputs.
 
 ## Shape
 

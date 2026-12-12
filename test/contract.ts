@@ -10,7 +10,11 @@ import {
   validateInput,
 } from '../src/trace/index.js';
 import { checkConsistency } from './consistency.js';
-import { inlineBranches } from './pseudocode.js';
+import {
+  inlineBranches,
+  missingVariables,
+  variablesAlwaysShown,
+} from './pseudocode.js';
 
 const RUNS = 200;
 
@@ -114,6 +118,21 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
       expect(def.pseudocode.length).toBeGreaterThan(0);
       expect(def.pseudocode.filter((line) => line.trim() === '')).toEqual([]);
     });
+
+    const alwaysShown = variablesAlwaysShown(
+      def.pseudocode,
+      formFields(def.input)
+        .filter((field) => field.kind !== 'numberArray')
+        .map((field) => field.name),
+    );
+    test(
+      'every step shows n, the inputs, and the variables its line sets, as vars',
+      property((input) => {
+        expect(
+          missingVariables(run(input).steps, def.pseudocode, alwaysShown),
+        ).toEqual([]);
+      }),
+    );
 
     test("no pseudocode line puts a branch's code on its condition's line", () => {
       expect(inlineBranches(def.pseudocode)).toEqual([]);
