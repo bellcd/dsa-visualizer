@@ -7,10 +7,10 @@ test('binary search, leftmost middle step at 1280px in light theme', async ({
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.emulateMedia({ colorScheme: 'light' });
   const player = new PlayerPage(page);
-  await player.open('?alg=binary-search-leftmost&step=9');
+  await player.open('?alg=binary-search-leftmost&step=3');
   await expect(
     page.getByRole('group', {
-      name: 'Binary search, leftmost, step 9 of 17',
+      name: 'Binary search, leftmost, step 3 of 6',
     }),
   ).toBeVisible();
   await page.screenshot({

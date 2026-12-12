@@ -6,14 +6,14 @@ export const binarySearchLeftmostDef: AlgorithmDef<Input, number> = {
   id: 'binary-search-leftmost',
   name: 'Binary search, leftmost',
   pseudocode: [
-    'lo = 0, hi = n',
-    'while lo < hi',
-    '  mid = floor((lo + hi) / 2)',
-    '  if a[mid] < target',
+    'lo = 0, hi = n - 1',
+    'while lo <= hi',
+    '  mid = lo + floor((hi - lo) / 2)',
+    '  if a[mid] == target',
+    '    return mid',
+    '  else if a[mid] < target',
     '    lo = mid + 1',
-    '  else hi = mid',
-    'if lo < n and a[lo] == target',
-    '  return lo',
+    '  else hi = mid - 1',
     'return -1',
   ],
   input: [
@@ -25,7 +25,7 @@ export const binarySearchLeftmostDef: AlgorithmDef<Input, number> = {
       {
         label: 'Every input',
         bigO: 'O(log n)',
-        why: 'Each round of the loop halves the candidates between lo and hi, so it runs at most log2(n) + 1 times, plus one final compare.',
+        why: 'Each round of the loop halves the candidates between lo and hi, so it runs at most log2(n) + 1 times.',
       },
     ],
     space: [
@@ -64,38 +64,35 @@ export const binarySearchLeftmostDef: AlgorithmDef<Input, number> = {
   run(t, { target }) {
     const a = t.array('a');
     let lo = 0;
-    let hi = a.length;
+    let hi = a.length - 1;
     t.setVar('target', target);
-    t.range('candidates', 'a', lo, hi);
+    t.range('candidates', 'a', lo, hi + 1);
     t.line(0);
     t.step();
     for (;;) {
       t.line(1);
       t.step();
-      if (lo >= hi) break;
-      const mid = Math.floor((lo + hi) / 2);
+      if (lo > hi) break;
+      const mid = lo + Math.floor((hi - lo) / 2);
       t.pointer('mid', 'a', mid);
       t.line(2);
       t.step();
       t.line(3);
-      if (a.compareValue(mid, target) < 0) {
-        lo = mid + 1;
-        t.range('candidates', 'a', lo, hi);
+      const comparison = a.compareValue(mid, target);
+      if (comparison === 0) {
         t.line(4);
-      } else {
-        hi = mid;
-        t.range('candidates', 'a', lo, hi);
-        t.line(5);
+        return mid;
       }
+      t.line(5);
       t.step();
-    }
-    t.line(6);
-    if (lo < a.length) {
-      if (a.compareValue(lo, target) === 0) {
+      if (comparison < 0) {
+        lo = mid + 1;
+        t.line(6);
+      } else {
+        hi = mid - 1;
         t.line(7);
-        return lo;
       }
-    } else {
+      t.range('candidates', 'a', lo, hi + 1);
       t.step();
     }
     t.line(8);
