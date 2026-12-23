@@ -56,9 +56,8 @@ export const linearSearchDef: AlgorithmDef<Input, number> = {
     t.setVar('n', a.length);
     t.setVar('target', target);
     for (let i = 0; i < a.length; i++) {
-      t.setVar('i', i);
+      t.index('i', 'a', i);
       t.range('checked', 'a', 0, i);
-      t.pointer('i', 'a', i);
       t.line(0);
       t.step();
       t.line(1);
@@ -68,8 +67,7 @@ export const linearSearchDef: AlgorithmDef<Input, number> = {
       }
     }
     t.range('checked', 'a', 0, a.length);
-    t.setVar('i', a.length);
-    t.pointer('i', 'a', a.length);
+    t.index('i', 'a', a.length);
     t.line(0);
     t.step();
     t.line(3);
