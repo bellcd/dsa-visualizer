@@ -8,10 +8,8 @@ function reverseInPlace(t: ArrayTracer): number[] {
   let j = a.length - 1;
 
   const markProgress = () => {
-    t.setVar('i', i);
-    t.setVar('j', j);
-    t.pointer('i', 'a', i);
-    t.pointer('j', 'a', j);
+    t.index('i', 'a', i);
+    t.index('j', 'a', j);
     t.range('done-left', 'a', 0, i);
     t.range('done-right', 'a', j + 1, a.length);
   };
