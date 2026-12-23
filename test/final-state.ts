@@ -5,13 +5,9 @@ export function changedFinalMarks(steps: readonly Step[]): string[] {
   const last = steps[steps.length - 1];
   const previous = steps[steps.length - 2];
   if (last === undefined || previous === undefined) return [];
-  const kinds: Array<Record<string, Record<string, unknown>>> = [
-    previous.marks,
-    last.marks,
-  ];
-  const [before, after] = kinds;
-  return Object.entries(before ?? {}).flatMap(([kind, marksBefore]) => {
-    const marksAfter = after?.[kind] ?? {};
+  const marksAfterByKind = Object.fromEntries(Object.entries(last.marks));
+  return Object.entries(previous.marks).flatMap(([kind, marksBefore]) => {
+    const marksAfter = marksAfterByKind[kind];
     return [
       ...new Set([...Object.keys(marksBefore), ...Object.keys(marksAfter)]),
     ]

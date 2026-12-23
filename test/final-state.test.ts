@@ -12,8 +12,8 @@ function defThatEndsWith(
   finish: (t: ArrayTracer) => void,
 ): AlgorithmDef<Input, number> {
   return {
-    id: 'double',
-    name: 'Double',
+    id: 'final-marks-double',
+    name: 'Final marks double',
     pseudocode: ['scan', 'return'],
     input: [{ name: 'values', kind: 'numberArray', minItems: 1, maxItems: 3 }],
     run(t) {
