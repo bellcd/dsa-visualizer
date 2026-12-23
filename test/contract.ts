@@ -10,6 +10,7 @@ import {
   validateInput,
 } from '../src/trace/index.js';
 import { checkConsistency } from './consistency.js';
+import { changedFinalMarks } from './final-state.js';
 import {
   indexVariables,
   inlineBranches,
@@ -112,6 +113,14 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
       '4. the counts stay within bounds',
       property((input) => {
         spec.bounds(run(input), input);
+      }),
+    );
+
+    test(
+      'the last step keeps the marks of the step before it',
+      property((input) => {
+        const problems = changedFinalMarks(run(input).steps);
+        expect(problems.map((problem) => `${def.id}: ${problem}`)).toEqual([]);
       }),
     );
 
