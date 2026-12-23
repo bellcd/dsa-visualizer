@@ -138,7 +138,9 @@ describe('checkConsistency', () => {
 });
 
 describe('checkConsistency lines', () => {
-  const lineless: AlgorithmDef<{ values: number[] }, number[]> = {
+  type Def = AlgorithmDef<{ values: number[] }, number[]>;
+
+  const linelessDef = (): Def => ({
     id: 'lineless',
     name: 'Lineless',
     pseudocode: ['compare a[0] with a[1]', 'swap a[0], a[1]'],
@@ -150,10 +152,10 @@ describe('checkConsistency lines', () => {
       a.swap(0, 1);
       return a.values();
     },
-  };
+  });
 
-  const pastEnd: AlgorithmDef<{ values: number[] }, number[]> = {
-    ...lineless,
+  const pastEndDef = (): Def => ({
+    ...linelessDef(),
     id: 'past-end',
     run(t) {
       const a = t.array('a');
@@ -163,15 +165,15 @@ describe('checkConsistency lines', () => {
       a.swap(0, 1);
       return a.values();
     },
-  };
+  });
 
   test('checkConsistency reports a step of a real algorithm that has no line', () => {
-    const problems = checkConsistency(trace(lineless, { values: [2, 1] }));
+    const problems = checkConsistency(trace(linelessDef(), { values: [2, 1] }));
     expect(problems).toEqual(['step 1: has no line']);
   });
 
   test('checkConsistency reports a line index equal to the pseudocode length', () => {
-    const problems = checkConsistency(trace(pastEnd, { values: [2, 1] }));
+    const problems = checkConsistency(trace(pastEndDef(), { values: [2, 1] }));
     expect(problems).toEqual([
       'step 2: line 2 is not in the pseudocode (2 lines)',
       'step 3: line 2 is not in the pseudocode (2 lines)',
