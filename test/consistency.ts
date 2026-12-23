@@ -236,6 +236,18 @@ function checkShape(trace: Trace, problems: string[]) {
   }
 }
 
+function checkLine(trace: Trace, step: Step, at: string, problems: string[]) {
+  const { line } = step;
+  const length = trace.algorithm.pseudocode.length;
+  if (line === undefined) {
+    problems.push(`${at}: has no line`);
+  } else if (!Number.isInteger(line) || line < 0 || line >= length) {
+    problems.push(
+      `${at}: line ${line} is not in the pseudocode (${length} lines)`,
+    );
+  }
+}
+
 export function checkConsistency(trace: Trace): string[] {
   const problems: string[] = [];
   checkShape(trace, problems);
@@ -264,6 +276,7 @@ export function checkConsistency(trace: Trace): string[] {
     }
     trackIds(next, at, seen, problems);
     checkMarks(next, at, problems);
+    checkLine(trace, next, at, problems);
     if (!sawSet && JSON.stringify(sortedIds(next.state)) !== initialIds) {
       problems.push(`${at}: ids are not a permutation of the initial ids`);
     }
