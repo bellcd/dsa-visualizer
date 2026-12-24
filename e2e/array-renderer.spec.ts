@@ -170,3 +170,37 @@ test('bubble-sort-early-exit middle step at 1280px in light theme fits without h
     fullPage: true,
   });
 });
+
+const BUBBLE_SORT_END_INPUT =
+  '{"values":"85, 17, 56, 6, 83, -17, -39, 80, -85"}';
+
+function bubbleSortAt(input: string, step: number) {
+  return `?alg=bubble-sort-early-exit&input=${encodeURIComponent(input)}&seed=1&step=${step}`;
+}
+
+test('bubble sort keeps the end pointer label inside the drawing on step 5', async ({
+  page,
+}) => {
+  const player = new PlayerPage(page);
+  await player.open(bubbleSortAt(BUBBLE_SORT_END_INPUT, 5));
+  const label = page.locator('.pointer[data-pointer="end"] .pointer-label');
+  await expect(label).toHaveText('end');
+  const drawing = await page.locator('svg.step').boundingBox();
+  const box = await label.boundingBox();
+  if (drawing === null || box === null) throw new Error('nothing drawn');
+  expect(box.x + box.width).toBeLessThanOrEqual(drawing.x + drawing.width);
+});
+
+test('a single-item array keeps the end pointer label inside the drawing', async ({
+  page,
+}) => {
+  const player = new PlayerPage(page);
+  await player.open(bubbleSortAt('{"values":"7"}', 2));
+  const label = page.locator('.pointer[data-pointer="end"] .pointer-label');
+  await expect(label).toHaveText('end');
+  const drawing = await page.locator('svg.step').boundingBox();
+  const box = await label.boundingBox();
+  if (drawing === null || box === null) throw new Error('nothing drawn');
+  expect(box.x).toBeGreaterThanOrEqual(drawing.x);
+  expect(box.x + box.width).toBeLessThanOrEqual(drawing.x + drawing.width);
+});

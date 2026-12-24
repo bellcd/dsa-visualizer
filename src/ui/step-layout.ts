@@ -89,7 +89,9 @@ export function placeRangeLabels(
   });
 }
 
-const MAX_OFF_END_OFFSET = PADDING - ARROW_HALF_WIDTH;
+const ARROW_STROKE_ALLOWANCE = 2;
+const MAX_OFF_END_OFFSET = PADDING - ARROW_HALF_WIDTH - ARROW_STROKE_ALLOWANCE;
+const POINTER_LABEL_CHAR_WIDTH = 9;
 
 export function isOffEnd(layout: ArrayLayout, index: number): boolean {
   return index < 0 || index >= layout.items.length;
@@ -102,6 +104,18 @@ export function pointerX(layout: ArrayLayout, index: number): number {
     return slotX(layout, layout.items.length) + offEndOffset;
   }
   return slotX(layout, index) + layout.slotWidth / 2;
+}
+
+export function pointerLabelX(
+  layout: ArrayLayout,
+  index: number,
+  label: string,
+): number {
+  const halfWidth = (label.length * POINTER_LABEL_CHAR_WIDTH) / 2;
+  return Math.min(
+    Math.max(pointerX(layout, index), RANGE_LABEL_MARGIN + halfWidth),
+    WIDTH - RANGE_LABEL_MARGIN - halfWidth,
+  );
 }
 
 export function barGeometry(

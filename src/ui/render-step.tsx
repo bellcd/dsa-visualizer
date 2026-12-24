@@ -13,6 +13,7 @@ import {
   layoutStep,
   PADDING,
   placeRangeLabels,
+  pointerLabelX,
   pointerX,
   RANGE_LABEL_HEIGHT,
   RANGE_LABEL_ROWS,
@@ -215,7 +216,7 @@ function Pointers(props: {
             />
             <text
               className="pointer-label"
-              x={centerX}
+              x={pointerLabelX(layout, index, label)}
               y={arrowY + ARROW_HEIGHT + 6 + stack * POINTER_LABEL_LINE}
               textAnchor="middle"
             >
