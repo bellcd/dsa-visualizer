@@ -76,6 +76,30 @@ export class PlayerPage {
     });
   }
 
+  async recordAnimatedRanges() {
+    await this.page.addInitScript(() => {
+      const animated: Array<{ part: string; range: string | null }> = [];
+      Reflect.set(window, 'animatedRanges', animated);
+      const original = Element.prototype.animate;
+      Element.prototype.animate = function (keyframes, options) {
+        for (const part of ['range-band', 'range-label']) {
+          if (this.classList.contains(part)) {
+            animated.push({ part, range: this.getAttribute('data-range') });
+          }
+        }
+        return original.call(this, keyframes, options);
+      };
+    });
+  }
+
+  async animatedRanges(): Promise<
+    Array<{ part: string; range: string | null }>
+  > {
+    return this.page.evaluate<Array<{ part: string; range: string | null }>>(
+      () => Reflect.get(window, 'animatedRanges'),
+    );
+  }
+
   async flipDurations(): Promise<number[]> {
     return this.page.evaluate<number[]>(() =>
       Reflect.get(window, 'flipDurations'),

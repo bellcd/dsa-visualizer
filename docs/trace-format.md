@@ -25,6 +25,7 @@ What an algorithm records as it runs, and what the renderer plays back. Decided 
 10. **The last step keeps the final state.** Pointers, ranges and vars stay as they were when the algorithm stopped, and the last step points at the line that stopped it, such as the loop check that failed. Don't clear marks before returning. The contract checks this.
 11. **Every variable is live in `vars`.** The Variables panel is a trace of the algorithm's variables, so `vars` holds each one with its value at that step: `n`, each input the pseudocode names (such as `target`), and every variable the pseudocode assigns or loops over (`lo`, `hi`, `mid`, `i`). A variable appears from the step whose line sets it, and changes on the step whose line changes it, including one that also has a pointer. The contract checks that each step shows the variables its line sets, plus `n` and the inputs.
 12. **Every index variable is a pointer too.** A variable that holds an index into an array, such as binary search's `lo`, `hi` and `mid`, is drawn under the array as a pointer with the same name, at the same value, on every step it's in `vars`. An algorithm sets one through `t.index(name, target, at)`, which sets the variable and the pointer together. A variable and its pointer keep their value until a line changes them. Each pointer keeps one colour for the whole trace. The contract works out which variables are indices from the pseudocode: one used inside `a[…]`, or set from `n` or from another index (`lo = mid + 1`, `for i from 0 to n-1`). A value read out of the array, like `cur = a[i]`, isn't one.
+13. **A `sorted` range comes with an `unsorted` one.** An algorithm that shows a range named `sorted` also shows one named `unsorted` on the same structure, and the two change on the same step. They never overlap, and together they cover the whole array on every step. When the sorted part is the whole array, the unsorted range is empty (`from` equals `to`). The contract checks this.
 
 ## Shape
 
@@ -87,6 +88,7 @@ function bubbleSort(t: ArrayTracer) {
   const a = t.array('a');
   for (let end = a.length; end > 1; end--) {
     t.range('sorted', 'a', end, a.length);
+    t.range('unsorted', 'a', 0, end);
     for (let i = 0; i + 1 < end; i++) {
       t.pointer('i', 'a', i); t.line(2);
       if (a.compare(i, i + 1) > 0) { t.line(3); a.swap(i, i + 1); }

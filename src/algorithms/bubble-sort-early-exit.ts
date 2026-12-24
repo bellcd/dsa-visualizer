@@ -2,12 +2,18 @@ import type { AlgorithmDef, ArrayTracer } from '../trace/index.js';
 
 type Input = { values: number[] };
 
+function showParts(t: ArrayTracer, n: number, end: number) {
+  const sortedFrom = end <= 1 ? 0 : end;
+  t.range('sorted', 'a', sortedFrom, n);
+  t.range('unsorted', 'a', 0, sortedFrom);
+}
+
 function bubbleSortEarlyExit(t: ArrayTracer): number[] {
   const a = t.array('a');
   const n = a.length;
   t.setVar('n', n);
-  t.range('sorted', 'a', n, n);
   let end = n;
+  showParts(t, n, end);
   t.index('end', 'a', end);
   t.line(0);
   t.step();
@@ -41,7 +47,7 @@ function bubbleSortEarlyExit(t: ArrayTracer): number[] {
     t.line(7);
     t.step();
     if (!swapped) {
-      t.range('sorted', 'a', 0, n);
+      showParts(t, n, 0);
       t.line(8);
       t.step();
       break;
@@ -49,7 +55,7 @@ function bubbleSortEarlyExit(t: ArrayTracer): number[] {
 
     end--;
     t.index('end', 'a', end);
-    t.range('sorted', 'a', end, n);
+    showParts(t, n, end);
     t.line(9);
     t.step();
   }
