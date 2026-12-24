@@ -5,6 +5,9 @@ type Input = { values: number[]; target: number };
 export const linearSearchDef: AlgorithmDef<Input, number> = {
   id: 'linear-search',
   name: 'Linear search',
+  explanation: [
+    'Linear search looks for a value by checking the items one at a time, usually from the first to the last.',
+  ],
   pseudocode: [
     'for i from 0 to n-1',
     '  if a[i] == target',

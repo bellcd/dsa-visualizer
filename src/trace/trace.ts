@@ -25,6 +25,7 @@ export type AlgorithmDef<
   defaultInput?: I;
   edgeCases?: EdgeCase<I>[];
   complexity?: Complexity;
+  explanation?: string[];
   validate?(input: I): void;
   setup?(input: I): Record<string, number[]>;
   run(t: ArrayTracer, input: I): R;

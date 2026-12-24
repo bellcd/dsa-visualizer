@@ -59,6 +59,11 @@ function bubbleSortEarlyExit(t: ArrayTracer): number[] {
 export const bubbleSortEarlyExitDef: AlgorithmDef<Input, number[]> = {
   id: 'bubble-sort-early-exit',
   name: 'Bubble sort, early exit',
+  explanation: [
+    'Bubble sort splits the array into two parts: an unsorted part on the left and a sorted part on the right. The sorted part starts empty.',
+    "Each pass goes through the unsorted part, compares neighbors, and swaps any pair that's out of order. That guarantees the largest unsorted element ends up at the right end of the unsorted part. It then belongs to the sorted part, so after every pass the sorted part grows by one and the unsorted part shrinks by one. Other elements may also move, or bubble, to the right along the way, which is where the name comes from.",
+    'This version can also stop early. If a pass makes no swaps, the unsorted part was already in order, so the whole array is sorted.',
+  ],
   pseudocode: [
     'end = n',
     'while end > 1',

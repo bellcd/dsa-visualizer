@@ -5,6 +5,11 @@ type Input = { values: number[]; target: number };
 export const binarySearchDef: AlgorithmDef<Input, number> = {
   id: 'binary-search',
   name: 'Binary search',
+  explanation: [
+    'Binary search finds a value in a sorted array by repeatedly cutting the search area in half. It keeps track of the part of the array where the value could be.',
+    "Each time, it looks at the middle item of that part. If the middle item is the value, the search is done. If the middle item is too small, everything before it is too small as well, so that whole half is dropped. If it's too large, everything after it is dropped instead.",
+    "When no items are left to look at, the value isn't in the array. Each look cuts what remains in half, so the most looks it can need is about the base 2 logarithm of the array's length: the number of times you can halve it before only one item is left. This only works because the array is sorted.",
+  ],
   pseudocode: [
     'lo = 0, hi = n - 1',
     'while lo <= hi',
