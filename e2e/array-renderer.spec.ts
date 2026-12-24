@@ -212,8 +212,11 @@ async function expectPointerInsideDrawing(page: Page, pointer: string) {
   const right = drawing.x + drawing.width;
   expect(label.x).toBeGreaterThanOrEqual(drawing.x);
   expect(label.x + label.width).toBeLessThanOrEqual(right);
-  expect(arrow.x).toBeGreaterThanOrEqual(drawing.x);
-  expect(arrow.x + arrow.width).toBeLessThanOrEqual(right);
+  const arrowHalfStrokeWidth = 1;
+  expect(arrow.x - arrowHalfStrokeWidth).toBeGreaterThanOrEqual(drawing.x);
+  expect(arrow.x + arrow.width + arrowHalfStrokeWidth).toBeLessThanOrEqual(
+    right,
+  );
 }
 
 test('a 1-item array keeps the end pointer at n inside the drawing', async ({

@@ -93,7 +93,7 @@ export function placeRangeLabels(
   });
 }
 
-const ARROW_STROKE_ALLOWANCE = 4;
+const ARROW_STROKE_ALLOWANCE = 6;
 const MAX_OFF_END_OFFSET = PADDING - ARROW_HALF_WIDTH - ARROW_STROKE_ALLOWANCE;
 // NOTE: matches the font size of `svg.step` in theme.css; bold text averages about 0.65em a character.
 const LABEL_FONT_SIZE = 14;

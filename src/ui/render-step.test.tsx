@@ -92,14 +92,14 @@ function withPointerAt(at: number) {
 test('renderStep draws a pointer one past the end in a slot outside the array, marked out of bounds', () => {
   const html = renderToStaticMarkup(renderStep(withPointerAt(5), 0));
   expect(html).toContain(
-    '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="5" data-x="398">',
+    '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="5" data-x="396">',
   );
 });
 
 test('renderStep draws a pointer before the start in a slot outside the array, marked out of bounds', () => {
   const html = renderToStaticMarkup(renderStep(withPointerAt(-1), 0));
   expect(html).toContain(
-    '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="-1" data-x="10">',
+    '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="-1" data-x="12">',
   );
 });
 
