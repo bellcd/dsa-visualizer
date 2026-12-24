@@ -9,6 +9,10 @@ import type { TraceFacts } from './trace-facts.js';
 export const WIDTH = 640;
 export const PADDING = 24;
 export const RANGE_LABEL_HEIGHT = 16;
+export const RANGE_LABEL_ROWS = 3;
+const RANGE_LABEL_CHAR_WIDTH = 8;
+const RANGE_LABEL_GAP = 8;
+const RANGE_LABEL_MARGIN = 4;
 export const ARROW_HEIGHT = 20;
 export const ARROW_HALF_WIDTH = 6;
 export const ROW_HEIGHT = 20;
@@ -52,6 +56,39 @@ export function slotX(layout: ArrayLayout, index: number): number {
   return PADDING + index * layout.slotWidth;
 }
 
+type RangeLabelPlacement = { label: string; x: number; row: number };
+
+export function placeRangeLabels(
+  layout: ArrayLayout,
+  ranges: Array<{ label: string; from: number; to: number }>,
+): RangeLabelPlacement[] {
+  const taken: Array<Array<[number, number]>> = Array.from(
+    { length: RANGE_LABEL_ROWS },
+    () => [],
+  );
+  return ranges.map(({ label, from, to }) => {
+    const halfWidth = (label.length * RANGE_LABEL_CHAR_WIDTH) / 2;
+    const center =
+      to <= from
+        ? slotX(layout, from)
+        : (slotX(layout, from) + slotX(layout, to)) / 2;
+    const x = Math.min(
+      Math.max(center, RANGE_LABEL_MARGIN + halfWidth),
+      WIDTH - RANGE_LABEL_MARGIN - halfWidth,
+    );
+    const start = x - halfWidth - RANGE_LABEL_GAP / 2;
+    const end = x + halfWidth + RANGE_LABEL_GAP / 2;
+    const free = taken.findIndex((row) =>
+      row.every(
+        ([otherStart, otherEnd]) => end <= otherStart || otherEnd <= start,
+      ),
+    );
+    const row = free === -1 ? RANGE_LABEL_ROWS - 1 : free;
+    taken[row]?.push([start, end]);
+    return { label, x, row };
+  });
+}
+
 const MAX_OFF_END_OFFSET = PADDING - ARROW_HALF_WIDTH;
 
 export function isOffEnd(layout: ArrayLayout, index: number): boolean {
@@ -93,9 +130,10 @@ function layoutArray(params: {
     MAX_SLOT_WIDTH,
     (WIDTH - 2 * PADDING) / Math.max(items.length, 1),
   );
-  const chartTop = top + RANGE_LABEL_HEIGHT * 3 + ROW_HEIGHT;
+  const chartTop = top + RANGE_LABEL_HEIGHT * RANGE_LABEL_ROWS + ROW_HEIGHT;
   const baselineY = chartTop + high * scale;
-  const height = RANGE_LABEL_HEIGHT * 3 + ROW_HEIGHT + (high - low) * scale;
+  const height =
+    RANGE_LABEL_HEIGHT * RANGE_LABEL_ROWS + ROW_HEIGHT + (high - low) * scale;
   return {
     name,
     items,
