@@ -9,6 +9,7 @@ test('picker lists the algorithms and the demo-swap fixture under ?fixtures', as
     'Reverse in place',
     'Binary search',
     'Linear search',
+    'Bubble sort, early exit',
     'Demo: swap',
     'Demo: off the end',
   ]);

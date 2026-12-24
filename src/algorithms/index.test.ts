@@ -12,7 +12,12 @@ describe('registry', () => {
     ]);
     expect(
       registry.filter((g) => !g.hidden).flatMap((g) => g.defs.map((d) => d.id)),
-    ).toEqual(['reverse-in-place', 'binary-search', 'linear-search']);
+    ).toEqual([
+      'reverse-in-place',
+      'binary-search',
+      'linear-search',
+      'bubble-sort-early-exit',
+    ]);
   });
 
   test('menuGroups hides the fixtures group when the URL has no ?fixtures', () => {
