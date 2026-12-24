@@ -5,6 +5,10 @@ type Input = { values: number[]; target: number };
 export const linearSearchDef: AlgorithmDef<Input, number> = {
   id: 'linear-search',
   name: 'Linear search',
+  explanation: [
+    "Linear search looks for a value by checking the items one at a time, from the first to the last. It's the simplest way to search, and it works on any array, sorted or not.",
+    "If an item matches, the search stops and reports where it found it. If it reaches the end without a match, the value isn't there. Since it may have to look at every item, a longer array can take proportionally longer.",
+  ],
   pseudocode: [
     'for i from 0 to n-1',
     '  if a[i] == target',

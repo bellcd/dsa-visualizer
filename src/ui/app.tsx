@@ -233,6 +233,11 @@ export function App(props: AppProps) {
         <header className="page-header">
           <p className="eyebrow">Algorithm</p>
           <h1>{def?.name ?? 'DSA visualizer'}</h1>
+          {def?.explanation?.map((paragraph) => (
+            <p key={paragraph} className="explanation">
+              {paragraph}
+            </p>
+          ))}
         </header>
         {player === null ? null : <div className="stage">{player}</div>}
         <div className="drawers">

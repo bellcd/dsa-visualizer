@@ -36,6 +36,10 @@ function reverseInPlace(t: ArrayTracer): number[] {
 export const reverseInPlaceDef: AlgorithmDef<Input, number[]> = {
   id: 'reverse-in-place',
   name: 'Reverse in place',
+  explanation: [
+    'Reversing in place turns an array around without making a second array. It works from both ends toward the middle.',
+    "It swaps the first item with the last, then the second with the second to last, and so on. Each swap puts two items where they belong in the reversed array. When the two ends meet in the middle, every item has been placed. A middle item in an odd-length array stays where it is, since it's already in its final spot.",
+  ],
   pseudocode: [
     'i = 0, j = n - 1',
     'while i < j',

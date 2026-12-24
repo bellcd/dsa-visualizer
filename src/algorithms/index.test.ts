@@ -54,6 +54,13 @@ describe('registry listing', () => {
     ).toBeGreaterThan(0);
   });
 
+  test.for(visibleCases)('%s declares an explanation', ([id, def]) => {
+    expect(
+      def.explanation?.length ?? 0,
+      `${id} is missing explanation`,
+    ).toBeGreaterThan(0);
+  });
+
   test.for(visibleCases)(
     '%s declares complexity with a time and a space entry',
     ([id, def]) => {
