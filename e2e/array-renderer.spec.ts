@@ -170,3 +170,94 @@ test('bubble-sort-early-exit middle step at 1280px in light theme fits without h
     fullPage: true,
   });
 });
+
+const BUBBLE_SORT_END_INPUT =
+  '{"values":"85, 17, 56, 6, 83, -17, -39, 80, -85"}';
+
+function bubbleSortAt(input: string, step: number) {
+  return `?alg=bubble-sort-early-exit&input=${encodeURIComponent(input)}&seed=1&step=${step}`;
+}
+
+test('bubble sort keeps the end pointer label inside the drawing on step 5', async ({
+  page,
+}) => {
+  const player = new PlayerPage(page);
+  await player.open(bubbleSortAt(BUBBLE_SORT_END_INPUT, 5));
+  const label = page.locator('.pointer[data-pointer="end"] .pointer-label');
+  await expect(label).toHaveText('end');
+  const drawing = await page.locator('svg.step').boundingBox();
+  const box = await label.boundingBox();
+  if (drawing === null || box === null) throw new Error('nothing drawn');
+  expect(box.x + box.width).toBeLessThanOrEqual(drawing.x + drawing.width);
+});
+
+function countingValues(count: number) {
+  return Array.from({ length: count }, (_, index) => index + 1).join(', ');
+}
+
+function binarySearchBelowAll(count: number) {
+  const input = JSON.stringify({ values: countingValues(count), target: '0' });
+  return `?alg=binary-search&input=${encodeURIComponent(input)}&seed=1&step=9999`;
+}
+
+async function expectPointerInsideDrawing(page: Page, pointer: string) {
+  const drawing = await page.locator('svg.step').boundingBox();
+  const group = page.locator(`.pointer[data-pointer="${pointer}"]`);
+  await expect(group).toHaveCount(1);
+  const label = await group.locator('.pointer-label').boundingBox();
+  const arrow = await group.locator('.arrow').boundingBox();
+  if (drawing === null || label === null || arrow === null) {
+    throw new Error('nothing drawn');
+  }
+  const right = drawing.x + drawing.width;
+  expect(label.x).toBeGreaterThanOrEqual(drawing.x);
+  expect(label.x + label.width).toBeLessThanOrEqual(right);
+  const arrowHalfStrokeWidth = 1;
+  expect(arrow.x - arrowHalfStrokeWidth).toBeGreaterThanOrEqual(drawing.x);
+  expect(arrow.x + arrow.width + arrowHalfStrokeWidth).toBeLessThanOrEqual(
+    right,
+  );
+}
+
+test('a 1-item array keeps the end pointer at n inside the drawing', async ({
+  page,
+}) => {
+  await new PlayerPage(page).open(bubbleSortAt('{"values":"7"}', 2));
+  await expectPointerInsideDrawing(page, 'end');
+});
+
+test('a 9-item array keeps the end pointer at n inside the drawing', async ({
+  page,
+}) => {
+  await new PlayerPage(page).open(bubbleSortAt(BUBBLE_SORT_END_INPUT, 5));
+  await expectPointerInsideDrawing(page, 'end');
+});
+
+test('a 64-item array keeps the end pointer at n inside the drawing', async ({
+  page,
+}) => {
+  const input = JSON.stringify({ values: countingValues(64) });
+  await new PlayerPage(page).open(bubbleSortAt(input, 2));
+  await expectPointerInsideDrawing(page, 'end');
+});
+
+test('a 1-item array keeps the hi pointer at -1 inside the drawing', async ({
+  page,
+}) => {
+  await new PlayerPage(page).open(binarySearchBelowAll(1));
+  await expectPointerInsideDrawing(page, 'hi');
+});
+
+test('a 9-item array keeps the hi pointer at -1 inside the drawing', async ({
+  page,
+}) => {
+  await new PlayerPage(page).open(binarySearchBelowAll(9));
+  await expectPointerInsideDrawing(page, 'hi');
+});
+
+test('a 64-item array keeps the hi pointer at -1 inside the drawing', async ({
+  page,
+}) => {
+  await new PlayerPage(page).open(binarySearchBelowAll(64));
+  await expectPointerInsideDrawing(page, 'hi');
+});

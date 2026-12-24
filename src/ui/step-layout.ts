@@ -12,7 +12,7 @@ export const RANGE_LABEL_HEIGHT = 16;
 export const RANGE_LABEL_ROWS = 3;
 const RANGE_LABEL_CHAR_WIDTH = 8;
 const RANGE_LABEL_GAP = 8;
-const RANGE_LABEL_MARGIN = 4;
+const LABEL_MARGIN = 4;
 export const ARROW_HEIGHT = 20;
 export const ARROW_HALF_WIDTH = 6;
 export const ROW_HEIGHT = 20;
@@ -56,6 +56,13 @@ export function slotX(layout: ArrayLayout, index: number): number {
   return PADDING + index * layout.slotWidth;
 }
 
+function clampLabelCenter(center: number, halfWidth: number): number {
+  return Math.min(
+    Math.max(center, LABEL_MARGIN + halfWidth),
+    WIDTH - LABEL_MARGIN - halfWidth,
+  );
+}
+
 type RangeLabelPlacement = { label: string; x: number; row: number };
 
 export function placeRangeLabels(
@@ -72,10 +79,7 @@ export function placeRangeLabels(
       to <= from
         ? slotX(layout, from)
         : (slotX(layout, from) + slotX(layout, to)) / 2;
-    const x = Math.min(
-      Math.max(center, RANGE_LABEL_MARGIN + halfWidth),
-      WIDTH - RANGE_LABEL_MARGIN - halfWidth,
-    );
+    const x = clampLabelCenter(center, halfWidth);
     const start = x - halfWidth - RANGE_LABEL_GAP / 2;
     const end = x + halfWidth + RANGE_LABEL_GAP / 2;
     const free = taken.findIndex((row) =>
@@ -89,7 +93,11 @@ export function placeRangeLabels(
   });
 }
 
-const MAX_OFF_END_OFFSET = PADDING - ARROW_HALF_WIDTH;
+const ARROW_STROKE_ALLOWANCE = 6;
+const MAX_OFF_END_OFFSET = PADDING - ARROW_HALF_WIDTH - ARROW_STROKE_ALLOWANCE;
+// NOTE: matches the font size of `svg.step` in theme.css; bold text averages about 0.65em a character.
+const LABEL_FONT_SIZE = 14;
+const POINTER_LABEL_CHAR_WIDTH = LABEL_FONT_SIZE * 0.65;
 
 export function isOffEnd(layout: ArrayLayout, index: number): boolean {
   return index < 0 || index >= layout.items.length;
@@ -102,6 +110,15 @@ export function pointerX(layout: ArrayLayout, index: number): number {
     return slotX(layout, layout.items.length) + offEndOffset;
   }
   return slotX(layout, index) + layout.slotWidth / 2;
+}
+
+export function pointerLabelX(
+  layout: ArrayLayout,
+  index: number,
+  label: string,
+): number {
+  const halfWidth = (label.length * POINTER_LABEL_CHAR_WIDTH) / 2;
+  return clampLabelCenter(pointerX(layout, index), halfWidth);
 }
 
 export function barGeometry(
