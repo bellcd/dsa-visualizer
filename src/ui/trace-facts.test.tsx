@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import { binarySearchDef } from '../algorithms/binary-search.js';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
 import { reverseInPlaceDef } from '../algorithms/reverse-in-place.js';
 import { type Trace, trace } from '../trace/index.js';
@@ -53,4 +54,9 @@ test('renderStep scales a trace by its own extent after rendering a taller trace
 test('traceFacts lists every range name in the trace, sorted', () => {
   const reversal = trace(reverseInPlaceDef, { values: [1, 2, 3] });
   expect(traceFacts(reversal).rangeNames).toEqual(['done-left', 'done-right']);
+});
+
+test('traceFacts lists every pointer name in the order it first appears', () => {
+  const search = trace(binarySearchDef, { values: [1, 3, 5], target: 5 });
+  expect(traceFacts(search).pointerNames).toEqual(['lo', 'hi', 'mid']);
 });

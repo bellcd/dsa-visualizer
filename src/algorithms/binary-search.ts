@@ -13,7 +13,8 @@ export const binarySearchDef: AlgorithmDef<Input, number> = {
     '    return mid',
     '  else if a[mid] < target',
     '    lo = mid + 1',
-    '  else hi = mid - 1',
+    '  else',
+    '    hi = mid - 1',
     'return -1',
   ],
   input: [
@@ -65,7 +66,10 @@ export const binarySearchDef: AlgorithmDef<Input, number> = {
     const a = t.array('a');
     let lo = 0;
     let hi = a.length - 1;
+    t.setVar('n', a.length);
     t.setVar('target', target);
+    t.index('lo', 'a', lo);
+    t.index('hi', 'a', hi);
     t.range('candidates', 'a', lo, hi + 1);
     t.line(0);
     t.step();
@@ -74,7 +78,7 @@ export const binarySearchDef: AlgorithmDef<Input, number> = {
       t.step();
       if (lo > hi) break;
       const mid = lo + Math.floor((hi - lo) / 2);
-      t.pointer('mid', 'a', mid);
+      t.index('mid', 'a', mid);
       t.line(2);
       t.step();
       t.line(3);
@@ -87,15 +91,19 @@ export const binarySearchDef: AlgorithmDef<Input, number> = {
       t.step();
       if (comparison < 0) {
         lo = mid + 1;
+        t.index('lo', 'a', lo);
         t.line(6);
       } else {
-        hi = mid - 1;
         t.line(7);
+        t.step();
+        hi = mid - 1;
+        t.index('hi', 'a', hi);
+        t.line(8);
       }
       t.range('candidates', 'a', lo, hi + 1);
       t.step();
     }
-    t.line(8);
+    t.line(9);
     return -1;
   },
 };

@@ -21,6 +21,11 @@
   --band-2: light-dark(#dcfce7, #0f2e1d);
   --band-3: light-dark(#f3e8ff, #2a1a40);
   --accent: var(--brand);
+  --pointer-0: var(--brand);
+  --pointer-1: light-dark(#c2410c, #fb923c);
+  --pointer-2: light-dark(#047857, #34d399);
+  --pointer-3: light-dark(#be185d, #f472b6);
+  --pointer-4: light-dark(#0369a1, #38bdf8);
   --highlight: var(--brand-soft);
   --tag-0: light-dark(#1a7f64, #3ecf9f);
   --tag-1: light-dark(#7b4fc9, #b494f2);
@@ -396,7 +401,7 @@ svg.step {
   fill: var(--muted);
 }
 .pointer-label {
-  fill: var(--brand);
+  fill: var(--pointer-color, var(--accent));
   font-weight: 700;
 }
 .panel-title {
@@ -408,12 +413,27 @@ svg.step {
   stroke-width: 1;
 }
 .arrow {
-  fill: var(--accent);
+  fill: var(--pointer-color, var(--accent));
 }
 .pointer.out-of-bounds .arrow {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--pointer-color, var(--accent));
   stroke-width: 2;
+}
+.pointer-0 {
+  --pointer-color: var(--pointer-0);
+}
+.pointer-1 {
+  --pointer-color: var(--pointer-1);
+}
+.pointer-2 {
+  --pointer-color: var(--pointer-2);
+}
+.pointer-3 {
+  --pointer-color: var(--pointer-3);
+}
+.pointer-4 {
+  --pointer-color: var(--pointer-4);
 }
 .pointer.out-of-bounds .pointer-label {
   font-style: italic;

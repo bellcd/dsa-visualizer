@@ -59,7 +59,7 @@ test('bubble-sort-early-exit stops after one pass on sorted input and marks ever
   const recordedTrace = trace(bubbleSortEarlyExitDef, { values: [1, 2, 3] });
   const last = recordedTrace.steps[recordedTrace.steps.length - 1];
   const expected = {
-    line: 8,
+    line: 10,
     marks: {
       ranges: { sorted: { target: 'a', from: 0, to: 3 } },
       vars: { swapped: false },
@@ -72,7 +72,7 @@ test('bubble-sort-early-exit ends on the failed outer loop check when the last p
   const recordedTrace = trace(bubbleSortEarlyExitDef, { values: [2, 1] });
   const last = recordedTrace.steps[recordedTrace.steps.length - 1];
   const expected = {
-    line: 0,
+    line: 1,
     marks: {
       ranges: { sorted: { target: 'a', from: 1, to: 2 } },
       vars: { swapped: true },
@@ -91,16 +91,18 @@ test('bubble-sort-early-exit runs one line per step through a swap', () => {
     3,
     4,
     5,
-    2,
     6,
+    3,
     7,
-    0,
+    8,
+    11,
+    1,
   ]);
 });
 
 test('bubble-sort-early-exit sets the pointer on the failed inner check to the last index it reached', () => {
   const recordedTrace = trace(bubbleSortEarlyExitDef, { values: [1, 2] });
-  const checks = recordedTrace.steps.filter((step) => step.line === 2);
+  const checks = recordedTrace.steps.filter((step) => step.line === 3);
   const failed = checks[checks.length - 1];
   expect(failed?.marks.pointers.i).toEqual({ target: 'a', at: 1 });
 });

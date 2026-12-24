@@ -5,48 +5,56 @@ type Input = { values: number[] };
 function bubbleSortEarlyExit(t: ArrayTracer): number[] {
   const a = t.array('a');
   const n = a.length;
+  t.setVar('n', n);
   t.range('sorted', 'a', n, n);
+  let end = n;
+  t.index('end', 'a', end);
+  t.line(0);
+  t.step();
 
-  for (let end = n; ; end--) {
-    t.line(0);
+  for (;;) {
+    t.line(1);
     if (end <= 1) break;
     t.step();
 
     t.setVar('swapped', false);
-    t.line(1);
+    t.line(2);
     t.step();
     let swapped = false;
 
     for (let i = 0; ; i++) {
-      t.pointer('i', 'a', i);
-      t.line(2);
-      if (i + 1 >= end) {
-        t.step();
-        break;
-      }
-      t.step();
+      t.index('i', 'a', i);
       t.line(3);
+      t.step();
+      if (i + 1 >= end) break;
+      t.line(4);
       if (a.compare(i, i + 1) > 0) {
-        t.line(4);
+        t.line(5);
         a.swap(i, i + 1);
         swapped = true;
         t.setVar('swapped', true);
-        t.line(5);
+        t.line(6);
         t.step();
       }
     }
 
     t.range('sorted', 'a', end - 1, n);
-    t.line(6);
+    t.line(7);
     t.step();
 
-    t.line(7);
+    t.line(8);
+    t.step();
     if (!swapped) {
-      t.step();
       t.range('sorted', 'a', 0, n);
-      t.line(8);
+      t.line(9);
+      t.step();
+      t.line(10);
       break;
     }
+
+    end--;
+    t.index('end', 'a', end);
+    t.line(11);
     t.step();
   }
   return a.values();
@@ -56,15 +64,18 @@ export const bubbleSortEarlyExitDef: AlgorithmDef<Input, number[]> = {
   id: 'bubble-sort-early-exit',
   name: 'Bubble sort, early exit',
   pseudocode: [
-    'for end from n down to 2',
+    'end = n',
+    'while end > 1',
     '  swapped = false',
     '  for i from 0 to end - 2',
     '    if a[i] > a[i+1]',
     '      swap a[i], a[i+1]',
     '      swapped = true',
-    '  sorted = [end - 1, n)',
+    '  mark [end - 1, n) as sorted',
     '  if not swapped',
-    '    sorted = [0, n), stop',
+    '    mark [0, n) as sorted',
+    '    stop',
+    '  end = end - 1',
   ],
   input: [{ name: 'values', kind: 'numberArray' }],
   complexity: {

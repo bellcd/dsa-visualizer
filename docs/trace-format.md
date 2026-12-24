@@ -17,12 +17,14 @@ What an algorithm records as it runs, and what the renderer plays back. Decided 
 2. **Items have stable ids.** An array item is `{ id, value }`, not a bare value. That lets the renderer animate a swap even when values repeat (FLIP between snapshots).
 3. **Marks attach to the next operation.** Setting a pointer, range, tag, variable, note or pseudocode line doesn't create a step of its own. These changes wait and are folded into the next recorded operation. `t.step()` flushes them explicitly, for a "look at this" step that changes nothing else.
 4. **Reads aren't recorded.** `t.get(i)` is silent, because reads are noise in playback. Comparisons are operations, because they are what the lesson is about.
-5. **Every algorithm has numbered pseudocode lines,** and each step can point at one (`line`). The renderer highlights that line. Quiz mode can later ask "what's the next line?"
+5. **Every algorithm has numbered pseudocode lines,** and each step can point at one (`line`). The renderer highlights that line. Quiz mode can later ask "what's the next line?" A branch's code goes on its own line under its condition, never on the same line: write `else` and then `hi = mid - 1` indented below it, not `else hi = mid - 1`, `if x: y` or `if x then y`. Many readers find the one-line forms hard to follow. The contract checks this.
 6. **Algorithms are deterministic.** A randomized algorithm takes `t.rng`, which is seeded from the trace's `seed`.
 7. **A trace is capped at 10,000 steps.** Past that, the tracer throws `TraceLimitExceeded`. The input declaration caps arrays at 64 items by default (see Algorithm input), and the UI caps graphs at 30 nodes.
 8. **A trace is plain JSON:** no `Map`, no `undefined`, no functions. A test round-trips every trace through `JSON.stringify` and `JSON.parse`.
 9. **One pseudocode line per step.** Every line the algorithm runs gets its own step, pointing at that line, so one press of Forward shows one thing happening. A loop check is a step even when it changes nothing, and a line that only moves marks is a step through `t.step()`. Never let a mark change fold into the next line's operation. Reverse in place is the model: check, swap, move the pointers, check again.
-10. **The last step keeps the final state.** Pointers, ranges and vars stay as they were when the algorithm stopped, and the last step points at the line that stopped it, such as the loop check that failed. Don't clear marks before returning.
+10. **The last step keeps the final state.** Pointers, ranges and vars stay as they were when the algorithm stopped, and the last step points at the line that stopped it, such as the loop check that failed. Don't clear marks before returning. The contract checks this.
+11. **Every variable is live in `vars`.** The Variables panel is a trace of the algorithm's variables, so `vars` holds each one with its value at that step: `n`, each input the pseudocode names (such as `target`), and every variable the pseudocode assigns or loops over (`lo`, `hi`, `mid`, `i`). A variable appears from the step whose line sets it, and changes on the step whose line changes it, including one that also has a pointer. The contract checks that each step shows the variables its line sets, plus `n` and the inputs.
+12. **Every index variable is a pointer too.** A variable that holds an index into an array, such as binary search's `lo`, `hi` and `mid`, is drawn under the array as a pointer with the same name, at the same value, on every step it's in `vars`. An algorithm sets one through `t.index(name, target, at)`, which sets the variable and the pointer together. A variable and its pointer keep their value until a line changes them. Each pointer keeps one colour for the whole trace. The contract works out which variables are indices from the pseudocode: one used inside `a[…]`, or set from `n` or from another index (`lo = mid + 1`, `for i from 0 to n-1`). A value read out of the array, like `cur = a[i]`, isn't one.
 
 ## Shape
 
@@ -102,7 +104,7 @@ export const bubbleSortDef: AlgorithmDef<{ values: number[] }> = {
 };
 ```
 
-`ArrayTracer` gives you `array(name)`. That returns `length`, `get(i)`, `compare(i, j)`, `compareValue(i, v)`, `swap(i, j)`, `set(i, v)` and `values()`. The tracer itself has `pointer`, `range`, `tag`, `untag`, `setVar`, `line`, `note`, `step`, `rng` and `depth` (with `enter()` and `exit()`). Passing `null` to `pointer` or `range` clears the mark.
+`ArrayTracer` gives you `array(name)`. That returns `length`, `get(i)`, `compare(i, j)`, `compareValue(i, v)`, `swap(i, j)`, `set(i, v)` and `values()`. The tracer itself has `pointer`, `index`, `range`, `tag`, `untag`, `setVar`, `line`, `note`, `step`, `rng` and `depth` (with `enter()` and `exit()`). Passing `null` to `pointer` or `range` clears the mark. `index(name, target, at)` sets the variable `name` and a pointer `name` to `at` (off-end positions allowed, as for `pointer`), and has no way to clear either. Use it for every index variable. `pointer` doesn't set a variable, for a pointer that follows an item rather than holding an index variable. A variable and its pointer keep their value until a line changes them.
 
 Pass an `AlgorithmDef` to `trace(def, input, seed?)` to get a `Trace`. A registry lists all the defs. The UI builds its algorithm menu from the registry.
 
@@ -150,7 +152,7 @@ Bounds: compares = result + 1 if found, n if absent (exact).
 Complexity: time O(n) worst, O(1) best (target first); space O(1). Terms: n = number of items.
 ```
 
-Every algorithm definition declares, beyond the spec:
+Every algorithm definition declares, beyond the spec, both of the following. The registry test fails a def in a visible group that lacks either, naming the def and the field. Defs in a hidden group are exempt:
 
 - **`edgeCases`:** named inputs the input form offers as buttons, and the contract always runs. Cover what matters for the algorithm: empty, one item, odd and even length always; duplicates, already sorted, reversed, runs at the start, middle or end, valleys and peaks where they change the behavior.
 - **`complexity`:** time and space figures in big O, each with a label (such as "Best case" or "Worst case") and a one- or two-sentence reason tied to the pseudocode. Define every symbol a figure uses under `terms`; the contract fails on an undefined one.

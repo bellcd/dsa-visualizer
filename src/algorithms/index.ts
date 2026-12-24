@@ -3,6 +3,7 @@ import { binarySearchDef } from './binary-search.js';
 import { bubbleSortEarlyExitDef } from './bubble-sort-early-exit.js';
 import { demoOffEndDef } from './fixtures/demo-off-end.js';
 import { demoSwapDef } from './fixtures/demo-swap.js';
+import { linearSearchDef } from './linear-search.js';
 import { reverseInPlaceDef } from './reverse-in-place.js';
 
 export type AnyAlgorithmDef = AlgorithmDef<Record<string, unknown>, unknown>;
@@ -18,7 +19,12 @@ export const registry: readonly AlgorithmGroup[] = [
   {
     name: 'Algorithms',
     hidden: false,
-    defs: [reverseInPlaceDef, binarySearchDef, bubbleSortEarlyExitDef],
+    defs: [
+      reverseInPlaceDef,
+      binarySearchDef,
+      linearSearchDef,
+      bubbleSortEarlyExitDef,
+    ],
   },
   { name: 'Fixtures', hidden: true, defs: [demoSwapDef, demoOffEndDef] },
 ];
