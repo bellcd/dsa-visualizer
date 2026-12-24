@@ -38,23 +38,19 @@ function bubbleSortEarlyExit(t: ArrayTracer): number[] {
       }
     }
 
-    t.range('sorted', 'a', end - 1, n);
     t.line(7);
-    t.step();
-
-    t.line(8);
     t.step();
     if (!swapped) {
       t.range('sorted', 'a', 0, n);
-      t.line(9);
+      t.line(8);
       t.step();
-      t.line(10);
       break;
     }
 
     end--;
     t.index('end', 'a', end);
-    t.line(11);
+    t.range('sorted', 'a', end, n);
+    t.line(9);
     t.step();
   }
   return a.values();
@@ -71,9 +67,7 @@ export const bubbleSortEarlyExitDef: AlgorithmDef<Input, number[]> = {
     '    if a[i] > a[i+1]',
     '      swap a[i], a[i+1]',
     '      swapped = true',
-    '  mark [end - 1, n) as sorted',
     '  if not swapped',
-    '    mark [0, n) as sorted',
     '    stop',
     '  end = end - 1',
   ],

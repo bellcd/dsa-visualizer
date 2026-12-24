@@ -59,7 +59,7 @@ test('bubble-sort-early-exit stops after one pass on sorted input and marks ever
   const recordedTrace = trace(bubbleSortEarlyExitDef, { values: [1, 2, 3] });
   const last = recordedTrace.steps[recordedTrace.steps.length - 1];
   const expected = {
-    line: 10,
+    line: 8,
     marks: {
       ranges: { sorted: { target: 'a', from: 0, to: 3 } },
       vars: { swapped: false },
@@ -94,8 +94,7 @@ test('bubble-sort-early-exit runs one line per step through a swap', () => {
     6,
     3,
     7,
-    8,
-    11,
+    9,
     1,
   ]);
 });
