@@ -1,7 +1,12 @@
 import { expect, test } from 'vitest';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
 import { trace } from '../trace/index.js';
-import { barGeometry, layoutStep, slotX } from './step-layout.js';
+import {
+  barGeometry,
+  layoutStep,
+  pointerLabelX,
+  slotX,
+} from './step-layout.js';
 import { traceFacts } from './trace-facts.js';
 
 const demoTrace = trace(demoSwapDef, { values: [5, 2, -8, 1, 12] });
@@ -53,4 +58,31 @@ test('barGeometry hangs a negative bar from the baseline', () => {
     height: 80,
     negative: true,
   });
+});
+
+function layoutOfItems(count: number) {
+  const items = Array.from({ length: count }, (_, id) => ({ id, value: id }));
+  const step = demoTrace.steps[0];
+  if (step === undefined) throw new Error('demo trace has no steps');
+  const { arrays } = layoutStep({
+    trace: demoTrace,
+    step: { ...step, state: { a: { kind: 'array', items } } },
+    stepIndex: 0,
+    facts: traceFacts(demoTrace),
+  });
+  const [layout] = arrays;
+  if (layout === undefined) throw new Error('no array');
+  return layout;
+}
+
+test('pointerLabelX keeps a three-letter label past the end of 9 items inside the drawing', () => {
+  expect(pointerLabelX(layoutOfItems(9), 9, 'end')).toBe(622.35);
+});
+
+test('pointerLabelX keeps a three-letter label before the start of 64 items inside the drawing', () => {
+  expect(pointerLabelX(layoutOfItems(64), -1, 'end')).toBe(19.375);
+});
+
+test('pointerLabelX leaves a label that already fits on its pointer', () => {
+  expect(pointerLabelX(layoutOfItems(5), 2, 'end')).toBe(204);
 });

@@ -8,6 +8,8 @@ test('picker lists the algorithms and the demo-swap fixture under ?fixtures', as
   await expect(picker.getByRole('listitem')).toHaveText([
     'Reverse in place',
     'Binary search',
+    'Linear search',
+    'Bubble sort, early exit',
     'Pair sum, two pointers',
     'Demo: swap',
     'Demo: off the end',

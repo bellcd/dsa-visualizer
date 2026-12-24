@@ -12,7 +12,13 @@ describe('registry', () => {
     ]);
     expect(
       registry.filter((g) => !g.hidden).flatMap((g) => g.defs.map((d) => d.id)),
-    ).toEqual(['reverse-in-place', 'binary-search', 'pair-sum-two-pointers']);
+    ).toEqual([
+      'reverse-in-place',
+      'binary-search',
+      'linear-search',
+      'bubble-sort-early-exit',
+      'pair-sum-two-pointers',
+    ]);
   });
 
   test('menuGroups hides the fixtures group when the URL has no ?fixtures', () => {
@@ -34,6 +40,41 @@ describe('registry', () => {
   test('showFixtures is false for a similar but different parameter', () => {
     expect(showFixtures('?fixture')).toBe(false);
   });
+});
+
+describe('registry listing', () => {
+  const visibleDefs = registry
+    .filter((group) => !group.hidden)
+    .flatMap((group) => group.defs);
+  const visibleCases = visibleDefs.map((def) => [def.id, def] as const);
+
+  test.for(visibleCases)('%s declares edgeCases', ([id, def]) => {
+    expect(
+      def.edgeCases?.length ?? 0,
+      `${id} is missing edgeCases`,
+    ).toBeGreaterThan(0);
+  });
+
+  test.for(visibleCases)('%s declares an explanation', ([id, def]) => {
+    expect(
+      def.explanation?.length ?? 0,
+      `${id} is missing explanation`,
+    ).toBeGreaterThan(0);
+  });
+
+  test.for(visibleCases)(
+    '%s declares complexity with a time and a space entry',
+    ([id, def]) => {
+      expect(
+        def.complexity?.time.length ?? 0,
+        `${id} is missing complexity time`,
+      ).toBeGreaterThan(0);
+      expect(
+        def.complexity?.space.length ?? 0,
+        `${id} is missing complexity space`,
+      ).toBeGreaterThan(0);
+    },
+  );
 });
 
 describe('demo-swap', () => {
@@ -75,9 +116,10 @@ describe('demo-swap', () => {
     expect(recordedTrace.steps[1]?.marks.vars).toEqual({ held: 4 });
   });
 
-  test('demo-swap marks a sorted range', () => {
+  test('demo-swap marks a sorted range and the unsorted rest', () => {
     expect(recordedTrace.steps[3]?.marks.ranges).toEqual({
       sorted: { target: 'a', from: 0, to: 2 },
+      unsorted: { target: 'a', from: 2, to: 5 },
     });
   });
 

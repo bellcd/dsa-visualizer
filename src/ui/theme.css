@@ -20,7 +20,16 @@
   --band-1: light-dark(#fde7d9, #3b2112);
   --band-2: light-dark(#dcfce7, #0f2e1d);
   --band-3: light-dark(#f3e8ff, #2a1a40);
+  --band-0-strong: light-dark(#0369a1, #7dd3fc);
+  --band-1-strong: light-dark(#b45309, #fdba74);
+  --band-2-strong: light-dark(#15803d, #86efac);
+  --band-3-strong: light-dark(#7e22ce, #d8b4fe);
   --accent: var(--brand);
+  --pointer-0: var(--brand);
+  --pointer-1: light-dark(#c2410c, #fb923c);
+  --pointer-2: light-dark(#047857, #34d399);
+  --pointer-3: light-dark(#be185d, #f472b6);
+  --pointer-4: light-dark(#0369a1, #38bdf8);
   --highlight: var(--brand-soft);
   --tag-0: light-dark(#1a7f64, #3ecf9f);
   --tag-1: light-dark(#7b4fc9, #b494f2);
@@ -301,6 +310,13 @@ form[aria-label="Input"] > button {
   letter-spacing: -0.02em;
 }
 
+.explanation {
+  max-width: 70ch;
+  margin: 12px 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
 .stage {
   padding: 24px 28px;
   border: 1px solid var(--line);
@@ -390,13 +406,12 @@ svg.step {
   fill: var(--muted);
   font-size: 11px;
 }
-.range-label,
 .panel-empty,
 .legend-label {
   fill: var(--muted);
 }
 .pointer-label {
-  fill: var(--brand);
+  fill: var(--pointer-color, var(--accent));
   font-weight: 700;
 }
 .panel-title {
@@ -408,12 +423,27 @@ svg.step {
   stroke-width: 1;
 }
 .arrow {
-  fill: var(--accent);
+  fill: var(--pointer-color, var(--accent));
 }
 .pointer.out-of-bounds .arrow {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--pointer-color, var(--accent));
   stroke-width: 2;
+}
+.pointer-0 {
+  --pointer-color: var(--pointer-0);
+}
+.pointer-1 {
+  --pointer-color: var(--pointer-1);
+}
+.pointer-2 {
+  --pointer-color: var(--pointer-2);
+}
+.pointer-3 {
+  --pointer-color: var(--pointer-3);
+}
+.pointer-4 {
+  --pointer-color: var(--pointer-4);
 }
 .pointer.out-of-bounds .pointer-label {
   font-style: italic;
@@ -452,6 +482,22 @@ svg.step {
 }
 .range-band.band-3 {
   fill: var(--band-3);
+}
+.range-band.empty.band-0,
+.range-label.band-0 {
+  fill: var(--band-0-strong);
+}
+.range-band.empty.band-1,
+.range-label.band-1 {
+  fill: var(--band-1-strong);
+}
+.range-band.empty.band-2,
+.range-label.band-2 {
+  fill: var(--band-2-strong);
+}
+.range-band.empty.band-3,
+.range-label.band-3 {
+  fill: var(--band-3-strong);
 }
 
 .tag-0 .bar-fill,

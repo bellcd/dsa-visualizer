@@ -10,13 +10,10 @@ function pairSumTwoPointers(
   let lo = 0;
   let hi = a.length - 1;
 
-  const markPointers = () => {
-    t.pointer('lo', 'a', lo);
-    t.pointer('hi', 'a', hi);
-  };
-
-  if (a.length > 0) markPointers();
+  t.setVar('n', a.length);
   t.setVar('target', params.target);
+  t.index('lo', 'a', lo);
+  t.index('hi', 'a', hi);
   t.line(0);
   t.step();
   for (;;) {
@@ -26,26 +23,30 @@ function pairSumTwoPointers(
     const sum = a.get(lo) + a.get(hi);
     t.setVar('sum', sum);
     t.line(2);
+    t.step();
+    t.line(3);
     t.note(`a[lo] + a[hi] = ${sum} vs target`);
     const comparison = a.compareValue(lo, params.target - a.get(hi));
-    t.line(3);
+    if (comparison === 0) {
+      t.line(4);
+      return [lo, hi];
+    }
+    t.line(5);
     t.step();
-    if (comparison === 0) return [lo, hi];
-    t.line(4);
     if (comparison < 0) {
       lo++;
-      markPointers();
+      t.index('lo', 'a', lo);
+      t.line(6);
+    } else {
+      t.line(7);
       t.step();
-      continue;
+      hi--;
+      t.index('hi', 'a', hi);
+      t.line(8);
     }
     t.step();
-    t.line(5);
-    hi--;
-    markPointers();
-    t.step();
   }
-  t.line(6);
-  t.step();
+  t.line(9);
   return null;
 }
 
@@ -55,13 +56,21 @@ export const pairSumTwoPointersDef: AlgorithmDef<
 > = {
   id: 'pair-sum-two-pointers',
   name: 'Pair sum, two pointers',
+  explanation: [
+    'This approach finds two elements in a sorted array that add up to a target. It starts with the smallest and largest elements, one at each end.',
+    "Each time, it adds the two together. If they equal the target, the pair is found. If the sum is too small, the smaller element can't be part of any remaining pair, because it was just paired with the largest element left. So the left position moves in by one. If the sum is too large, the larger element is ruled out for the same reason, and the right position moves in by one.",
+    'Every sum either finds the pair or rules out one element, so one pass through the array is enough. If the two positions meet, no pair adds up to the target. This only works because the array is sorted.',
+  ],
   pseudocode: [
     'lo = 0, hi = n - 1',
     'while lo < hi',
-    '  compare a[lo] with target - a[hi]',
-    '  if equal: return [lo, hi]',
-    '  else if less: lo = lo + 1',
-    '  else: hi = hi - 1',
+    '  sum = a[lo] + a[hi]',
+    '  if sum == target',
+    '    return [lo, hi]',
+    '  else if sum < target',
+    '    lo = lo + 1',
+    '  else',
+    '    hi = hi - 1',
     'return null',
   ],
   input: [

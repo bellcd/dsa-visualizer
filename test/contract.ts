@@ -10,6 +10,15 @@ import {
   validateInput,
 } from '../src/trace/index.js';
 import { checkConsistency } from './consistency.js';
+import { changedFinalMarks } from './final-state.js';
+import {
+  indexVariables,
+  inlineBranches,
+  missingVariables,
+  unpointedIndices,
+  variablesAlwaysShown,
+} from './pseudocode.js';
+import { sortedWithoutUnsorted } from './unsorted-part.js';
 
 const RUNS = 200;
 
@@ -108,10 +117,56 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
       }),
     );
 
+    test(
+      'the last step keeps the marks of the step before it',
+      property((input) => {
+        const problems = changedFinalMarks(run(input).steps);
+        expect(problems.map((problem) => `${def.id}: ${problem}`)).toEqual([]);
+      }),
+    );
+
+    test(
+      'a sorted range always comes with an unsorted one covering the rest',
+      property((input) => {
+        expect(
+          sortedWithoutUnsorted(run(input).steps).map(
+            (problem) => `${def.id}: ${problem}`,
+          ),
+        ).toEqual([]);
+      }),
+    );
+
     test('the name and every pseudocode line have text', () => {
       expect(def.name.trim()).not.toBe('');
       expect(def.pseudocode.length).toBeGreaterThan(0);
       expect(def.pseudocode.filter((line) => line.trim() === '')).toEqual([]);
+    });
+
+    const alwaysShown = variablesAlwaysShown(
+      def.pseudocode,
+      formFields(def.input)
+        .filter((field) => field.kind !== 'numberArray')
+        .map((field) => field.name),
+    );
+    test(
+      'every step shows n, the inputs, and the variables its line sets, as vars',
+      property((input) => {
+        expect(
+          missingVariables(run(input).steps, def.pseudocode, alwaysShown),
+        ).toEqual([]);
+      }),
+    );
+
+    const indices = indexVariables(def.pseudocode);
+    test(
+      'every index variable has a pointer of the same name at its value',
+      property((input) => {
+        expect(unpointedIndices(run(input).steps, indices)).toEqual([]);
+      }),
+    );
+
+    test("no pseudocode line puts a branch's code on its condition's line", () => {
+      expect(inlineBranches(def.pseudocode)).toEqual([]);
     });
 
     if (def.complexity !== undefined) {

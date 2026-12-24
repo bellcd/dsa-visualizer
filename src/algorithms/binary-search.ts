@@ -5,6 +5,11 @@ type Input = { values: number[]; target: number };
 export const binarySearchDef: AlgorithmDef<Input, number> = {
   id: 'binary-search',
   name: 'Binary search',
+  explanation: [
+    'Binary search finds a value in a sorted array by repeatedly cutting the search area in half. It keeps track of the part of the array where the value could be.',
+    "Each time, it looks at the middle item of that part. If the middle item is the value, the search is done. If the middle item is too small, everything before it is too small as well, so that whole half is dropped. If it's too large, everything after it is dropped instead.",
+    "When no items are left to look at, the value isn't in the array. Each look cuts what remains in half, so the most looks it can need is about the base 2 logarithm of the array's length: the number of times you can halve it before only one item is left. This only works because the array is sorted.",
+  ],
   pseudocode: [
     'lo = 0, hi = n - 1',
     'while lo <= hi',
@@ -13,7 +18,8 @@ export const binarySearchDef: AlgorithmDef<Input, number> = {
     '    return mid',
     '  else if a[mid] < target',
     '    lo = mid + 1',
-    '  else hi = mid - 1',
+    '  else',
+    '    hi = mid - 1',
     'return -1',
   ],
   input: [
@@ -65,7 +71,10 @@ export const binarySearchDef: AlgorithmDef<Input, number> = {
     const a = t.array('a');
     let lo = 0;
     let hi = a.length - 1;
+    t.setVar('n', a.length);
     t.setVar('target', target);
+    t.index('lo', 'a', lo);
+    t.index('hi', 'a', hi);
     t.range('candidates', 'a', lo, hi + 1);
     t.line(0);
     t.step();
@@ -74,7 +83,7 @@ export const binarySearchDef: AlgorithmDef<Input, number> = {
       t.step();
       if (lo > hi) break;
       const mid = lo + Math.floor((hi - lo) / 2);
-      t.pointer('mid', 'a', mid);
+      t.index('mid', 'a', mid);
       t.line(2);
       t.step();
       t.line(3);
@@ -87,15 +96,19 @@ export const binarySearchDef: AlgorithmDef<Input, number> = {
       t.step();
       if (comparison < 0) {
         lo = mid + 1;
+        t.index('lo', 'a', lo);
         t.line(6);
       } else {
-        hi = mid - 1;
         t.line(7);
+        t.step();
+        hi = mid - 1;
+        t.index('hi', 'a', hi);
+        t.line(8);
       }
       t.range('candidates', 'a', lo, hi + 1);
       t.step();
     }
-    t.line(8);
+    t.line(9);
     return -1;
   },
 };

@@ -8,17 +8,16 @@ function reverseInPlace(t: ArrayTracer): number[] {
   let j = a.length - 1;
 
   const markProgress = () => {
-    t.pointer('i', 'a', i);
-    t.pointer('j', 'a', j);
+    t.index('i', 'a', i);
+    t.index('j', 'a', j);
     t.range('done-left', 'a', 0, i);
     t.range('done-right', 'a', j + 1, a.length);
   };
 
-  if (a.length > 0) {
-    markProgress();
-    t.line(0);
-    t.step();
-  }
+  t.setVar('n', a.length);
+  markProgress();
+  t.line(0);
+  t.step();
   for (;;) {
     t.line(1);
     if (i >= j) break;
@@ -37,6 +36,9 @@ function reverseInPlace(t: ArrayTracer): number[] {
 export const reverseInPlaceDef: AlgorithmDef<Input, number[]> = {
   id: 'reverse-in-place',
   name: 'Reverse in place',
+  explanation: [
+    "Reversing in place swaps the first item with the last, then the second with the second to last, and so on. Each swap puts two items where they belong in the reversed array. When the two indices to swap meet or cross in the middle, every item has been placed. A middle item in an odd-length array stays where it is, since it's already in its final spot.",
+  ],
   pseudocode: [
     'i = 0, j = n - 1',
     'while i < j',

@@ -121,6 +121,19 @@ test('reverse-in-place points each step at the pseudocode line it carries out', 
 test('reverse-in-place sets up and ends on the while check when there is nothing to swap', () => {
   const lines = (values: number[]) =>
     trace(reverseInPlaceDef, { values }).steps.map((step) => step.line);
-  expect(lines([])).toEqual([undefined, 1]);
+  expect(lines([])).toEqual([undefined, 0, 1]);
   expect(lines([7])).toEqual([undefined, 0, 1]);
+});
+
+test('reverse-in-place shows n, i and j live, with i and j past the ends of an empty array', () => {
+  const vars = (values: number[]) =>
+    trace(reverseInPlaceDef, { values }).steps.map((step) => step.marks.vars);
+  expect(vars([])).toEqual([{}, { n: 0, i: 0, j: -1 }, { n: 0, i: 0, j: -1 }]);
+  expect(vars([4, 8, 6]).slice(1)).toEqual([
+    { n: 3, i: 0, j: 2 },
+    { n: 3, i: 0, j: 2 },
+    { n: 3, i: 0, j: 2 },
+    { n: 3, i: 1, j: 1 },
+    { n: 3, i: 1, j: 1 },
+  ]);
 });

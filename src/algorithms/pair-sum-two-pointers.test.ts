@@ -99,39 +99,41 @@ test('pair-sum-two-pointers walks a found pair step by step, ending on the equal
     { op: 'init' },
     { op: 'mark', line: 0, lo: 0, hi: 4 },
     { op: 'mark', line: 1, lo: 0, hi: 4 },
+    { op: 'mark', line: 2, lo: 0, hi: 4, sum: 12 },
     {
       op: 'compareValue',
-      line: 2,
+      line: 3,
       lo: 0,
       hi: 4,
       sum: 12,
       note: 'a[lo] + a[hi] = 12 vs target',
     },
-    { op: 'mark', line: 3, lo: 0, hi: 4, sum: 12 },
-    { op: 'mark', line: 4, lo: 0, hi: 4, sum: 12 },
-    { op: 'mark', line: 5, lo: 0, hi: 3, sum: 12 },
+    { op: 'mark', line: 5, lo: 0, hi: 4, sum: 12 },
+    { op: 'mark', line: 7, lo: 0, hi: 4, sum: 12 },
+    { op: 'mark', line: 8, lo: 0, hi: 3, sum: 12 },
     { op: 'mark', line: 1, lo: 0, hi: 3, sum: 12 },
+    { op: 'mark', line: 2, lo: 0, hi: 3, sum: 8 },
     {
       op: 'compareValue',
-      line: 2,
+      line: 3,
       lo: 0,
       hi: 3,
       sum: 8,
       note: 'a[lo] + a[hi] = 8 vs target',
     },
-    { op: 'mark', line: 3, lo: 0, hi: 3, sum: 8 },
-    { op: 'mark', line: 4, lo: 1, hi: 3, sum: 8 },
+    { op: 'mark', line: 5, lo: 0, hi: 3, sum: 8 },
+    { op: 'mark', line: 6, lo: 1, hi: 3, sum: 8 },
     { op: 'mark', line: 1, lo: 1, hi: 3, sum: 8 },
+    { op: 'mark', line: 2, lo: 1, hi: 3, sum: 9 },
     {
       op: 'compareValue',
-      line: 2,
+      line: 3,
       lo: 1,
       hi: 3,
       sum: 9,
       note: 'a[lo] + a[hi] = 9 vs target',
     },
-    { op: 'mark', line: 3, lo: 1, hi: 3, sum: 9 },
-    { op: 'done', line: 3, lo: 1, hi: 3, sum: 9 },
+    { op: 'done', line: 4, lo: 1, hi: 3, sum: 9 },
   ];
   expect(actual).toEqual(expected);
   expect(recordedTrace.result).toEqual([1, 3]);
@@ -143,22 +145,24 @@ test('pair-sum-two-pointers ends on return null with the pointers having met', (
     target: 100,
   });
   const last = recordedTrace.steps[recordedTrace.steps.length - 1];
-  expect(last?.line).toBe(6);
+  expect(last?.line).toBe(9);
   expect(last?.marks.pointers).toEqual({
     lo: { target: 'a', at: 1 },
     hi: { target: 'a', at: 1 },
   });
 });
 
-test('pair-sum-two-pointers leaves an empty array without pointers', () => {
+test('pair-sum-two-pointers puts lo at 0 and hi at -1 on an empty array', () => {
   const recordedTrace = trace(pairSumTwoPointersDef, { values: [], target: 0 });
   const last = recordedTrace.steps[recordedTrace.steps.length - 1];
-  expect(last?.marks.pointers).toEqual({});
+  expect(last?.marks.pointers).toEqual({
+    lo: { target: 'a', at: 0 },
+    hi: { target: 'a', at: -1 },
+  });
   expect(recordedTrace.steps.map((step) => step.line)).toEqual([
     undefined,
     0,
     1,
-    6,
-    6,
+    9,
   ]);
 });
