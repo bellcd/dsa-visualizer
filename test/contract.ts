@@ -18,6 +18,7 @@ import {
   unpointedIndices,
   variablesAlwaysShown,
 } from './pseudocode.js';
+import { sortedWithoutUnsorted } from './unsorted-part.js';
 
 const RUNS = 200;
 
@@ -121,6 +122,17 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
       property((input) => {
         const problems = changedFinalMarks(run(input).steps);
         expect(problems.map((problem) => `${def.id}: ${problem}`)).toEqual([]);
+      }),
+    );
+
+    test(
+      'a sorted range always comes with an unsorted one covering the rest',
+      property((input) => {
+        expect(
+          sortedWithoutUnsorted(run(input).steps).map(
+            (problem) => `${def.id}: ${problem}`,
+          ),
+        ).toEqual([]);
       }),
     );
 

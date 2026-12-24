@@ -61,7 +61,10 @@ test('bubble-sort-early-exit stops after one pass on sorted input and marks ever
   const expected = {
     line: 8,
     marks: {
-      ranges: { sorted: { target: 'a', from: 0, to: 3 } },
+      ranges: {
+        sorted: { target: 'a', from: 0, to: 3 },
+        unsorted: { target: 'a', from: 0, to: 0 },
+      },
       vars: { swapped: false },
     },
   };
@@ -74,7 +77,10 @@ test('bubble-sort-early-exit ends on the failed outer loop check when the last p
   const expected = {
     line: 1,
     marks: {
-      ranges: { sorted: { target: 'a', from: 1, to: 2 } },
+      ranges: {
+        sorted: { target: 'a', from: 0, to: 2 },
+        unsorted: { target: 'a', from: 0, to: 0 },
+      },
       vars: { swapped: true },
     },
   };
@@ -104,4 +110,36 @@ test('bubble-sort-early-exit sets the pointer on the failed inner check to the l
   const checks = recordedTrace.steps.filter((step) => step.line === 3);
   const failed = checks[checks.length - 1];
   expect(failed?.marks.pointers.i).toEqual({ target: 'a', at: 1 });
+});
+
+test('bubble-sort-early-exit moves sorted and unsorted together when end moves', () => {
+  const recordedTrace = trace(bubbleSortEarlyExitDef, { values: [3, 2, 1] });
+  const moved = recordedTrace.steps.filter((step) => step.line === 9);
+  expect(moved.map((step) => step.marks.ranges)).toEqual([
+    {
+      sorted: { target: 'a', from: 2, to: 3 },
+      unsorted: { target: 'a', from: 0, to: 2 },
+    },
+    {
+      sorted: { target: 'a', from: 0, to: 3 },
+      unsorted: { target: 'a', from: 0, to: 0 },
+    },
+  ]);
+});
+
+test('bubble-sort-early-exit starts with an empty sorted part and everything unsorted', () => {
+  const recordedTrace = trace(bubbleSortEarlyExitDef, { values: [3, 2, 1] });
+  expect(recordedTrace.steps[1]?.marks.ranges).toEqual({
+    sorted: { target: 'a', from: 3, to: 3 },
+    unsorted: { target: 'a', from: 0, to: 3 },
+  });
+});
+
+test('bubble-sort-early-exit shows everything sorted and nothing unsorted on stop', () => {
+  const recordedTrace = trace(bubbleSortEarlyExitDef, { values: [1, 2, 3] });
+  const stop = recordedTrace.steps.find((step) => step.line === 8);
+  expect(stop?.marks.ranges).toEqual({
+    sorted: { target: 'a', from: 0, to: 3 },
+    unsorted: { target: 'a', from: 0, to: 0 },
+  });
 });

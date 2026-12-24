@@ -115,9 +115,10 @@ describe('demo-swap', () => {
     expect(recordedTrace.steps[1]?.marks.vars).toEqual({ held: 4 });
   });
 
-  test('demo-swap marks a sorted range', () => {
+  test('demo-swap marks a sorted range and the unsorted rest', () => {
     expect(recordedTrace.steps[3]?.marks.ranges).toEqual({
       sorted: { target: 'a', from: 0, to: 2 },
+      unsorted: { target: 'a', from: 2, to: 5 },
     });
   });
 

@@ -26,6 +26,7 @@ export const demoSwapDef: AlgorithmDef<Input, number[]> = {
     if (first > 0) a.swap(0, 1);
     t.enter();
     t.range('sorted', 'a', 0, 2);
+    t.range('unsorted', 'a', 2, 5);
     t.tag('a', 4, 'visited');
     t.line(2);
     a.compareValue(2, held);
