@@ -40,18 +40,16 @@ describe('registry listing', () => {
   const visibleDefs = registry
     .filter((group) => !group.hidden)
     .flatMap((group) => group.defs);
+  const visibleCases = visibleDefs.map((def) => [def.id, def] as const);
 
-  test.for(visibleDefs.map((def) => [def.id, def] as const))(
-    '%s declares edgeCases',
-    ([id, def]) => {
-      expect(
-        def.edgeCases?.length ?? 0,
-        `${id} is missing edgeCases`,
-      ).toBeGreaterThan(0);
-    },
-  );
+  test.for(visibleCases)('%s declares edgeCases', ([id, def]) => {
+    expect(
+      def.edgeCases?.length ?? 0,
+      `${id} is missing edgeCases`,
+    ).toBeGreaterThan(0);
+  });
 
-  test.for(visibleDefs.map((def) => [def.id, def] as const))(
+  test.for(visibleCases)(
     '%s declares complexity with a time and a space entry',
     ([id, def]) => {
       expect(
