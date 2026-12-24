@@ -36,6 +36,34 @@ describe('registry', () => {
   });
 });
 
+describe('registry listing', () => {
+  const visibleDefs = registry
+    .filter((group) => !group.hidden)
+    .flatMap((group) => group.defs);
+  const visibleCases = visibleDefs.map((def) => [def.id, def] as const);
+
+  test.for(visibleCases)('%s declares edgeCases', ([id, def]) => {
+    expect(
+      def.edgeCases?.length ?? 0,
+      `${id} is missing edgeCases`,
+    ).toBeGreaterThan(0);
+  });
+
+  test.for(visibleCases)(
+    '%s declares complexity with a time and a space entry',
+    ([id, def]) => {
+      expect(
+        def.complexity?.time.length ?? 0,
+        `${id} is missing complexity time`,
+      ).toBeGreaterThan(0);
+      expect(
+        def.complexity?.space.length ?? 0,
+        `${id} is missing complexity space`,
+      ).toBeGreaterThan(0);
+    },
+  );
+});
+
 describe('demo-swap', () => {
   const recordedTrace = trace(demoSwapDef, { values: [5, 1, 4, 2, 3] });
 

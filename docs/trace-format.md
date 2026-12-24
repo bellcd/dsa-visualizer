@@ -152,7 +152,7 @@ Bounds: compares = result + 1 if found, n if absent (exact).
 Complexity: time O(n) worst, O(1) best (target first); space O(1). Terms: n = number of items.
 ```
 
-Every algorithm definition declares, beyond the spec:
+Every algorithm definition declares, beyond the spec, both of the following. The registry test fails a def in a visible group that lacks either, naming the def and the field. Defs in a hidden group are exempt:
 
 - **`edgeCases`:** named inputs the input form offers as buttons, and the contract always runs. Cover what matters for the algorithm: empty, one item, odd and even length always; duplicates, already sorted, reversed, runs at the start, middle or end, valleys and peaks where they change the behavior.
 - **`complexity`:** time and space figures in big O, each with a label (such as "Best case" or "Worst case") and a one- or two-sentence reason tied to the pseudocode. Define every symbol a figure uses under `terms`; the contract fails on an undefined one.
