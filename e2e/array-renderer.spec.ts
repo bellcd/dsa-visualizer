@@ -191,16 +191,70 @@ test('bubble sort keeps the end pointer label inside the drawing on step 5', asy
   expect(box.x + box.width).toBeLessThanOrEqual(drawing.x + drawing.width);
 });
 
-test('a single-item array keeps the end pointer label inside the drawing', async ({
+function countingValues(count: number) {
+  return Array.from({ length: count }, (_, index) => index + 1).join(', ');
+}
+
+function binarySearchBelowAll(count: number) {
+  const input = JSON.stringify({ values: countingValues(count), target: '0' });
+  return `?alg=binary-search&input=${encodeURIComponent(input)}&seed=1&step=9999`;
+}
+
+async function expectPointerInsideDrawing(page: Page, pointer: string) {
+  const drawing = await page.locator('svg.step').boundingBox();
+  const group = page.locator(`.pointer[data-pointer="${pointer}"]`);
+  await expect(group).toHaveCount(1);
+  const label = await group.locator('.pointer-label').boundingBox();
+  const arrow = await group.locator('.arrow').boundingBox();
+  if (drawing === null || label === null || arrow === null) {
+    throw new Error('nothing drawn');
+  }
+  const right = drawing.x + drawing.width;
+  expect(label.x).toBeGreaterThanOrEqual(drawing.x);
+  expect(label.x + label.width).toBeLessThanOrEqual(right);
+  expect(arrow.x).toBeGreaterThanOrEqual(drawing.x);
+  expect(arrow.x + arrow.width).toBeLessThanOrEqual(right);
+}
+
+test('a 1-item array keeps the end pointer at n inside the drawing', async ({
   page,
 }) => {
-  const player = new PlayerPage(page);
-  await player.open(bubbleSortAt('{"values":"7"}', 2));
-  const label = page.locator('.pointer[data-pointer="end"] .pointer-label');
-  await expect(label).toHaveText('end');
-  const drawing = await page.locator('svg.step').boundingBox();
-  const box = await label.boundingBox();
-  if (drawing === null || box === null) throw new Error('nothing drawn');
-  expect(box.x).toBeGreaterThanOrEqual(drawing.x);
-  expect(box.x + box.width).toBeLessThanOrEqual(drawing.x + drawing.width);
+  await new PlayerPage(page).open(bubbleSortAt('{"values":"7"}', 2));
+  await expectPointerInsideDrawing(page, 'end');
+});
+
+test('a 9-item array keeps the end pointer at n inside the drawing', async ({
+  page,
+}) => {
+  await new PlayerPage(page).open(bubbleSortAt(BUBBLE_SORT_END_INPUT, 5));
+  await expectPointerInsideDrawing(page, 'end');
+});
+
+test('a 64-item array keeps the end pointer at n inside the drawing', async ({
+  page,
+}) => {
+  const input = JSON.stringify({ values: countingValues(64) });
+  await new PlayerPage(page).open(bubbleSortAt(input, 2));
+  await expectPointerInsideDrawing(page, 'end');
+});
+
+test('a 1-item array keeps the hi pointer at -1 inside the drawing', async ({
+  page,
+}) => {
+  await new PlayerPage(page).open(binarySearchBelowAll(1));
+  await expectPointerInsideDrawing(page, 'hi');
+});
+
+test('a 9-item array keeps the hi pointer at -1 inside the drawing', async ({
+  page,
+}) => {
+  await new PlayerPage(page).open(binarySearchBelowAll(9));
+  await expectPointerInsideDrawing(page, 'hi');
+});
+
+test('a 64-item array keeps the hi pointer at -1 inside the drawing', async ({
+  page,
+}) => {
+  await new PlayerPage(page).open(binarySearchBelowAll(64));
+  await expectPointerInsideDrawing(page, 'hi');
 });

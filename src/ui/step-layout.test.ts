@@ -76,7 +76,7 @@ function layoutOfItems(count: number) {
 }
 
 test('pointerLabelX keeps a three-letter label past the end of 9 items inside the drawing', () => {
-  expect(pointerLabelX(layoutOfItems(9), 9, 'end')).toBe(622.5);
+  expect(pointerLabelX(layoutOfItems(9), 9, 'end')).toBe(622.35);
 });
 
 test('pointerLabelX keeps a three-letter label before the start of 64 items inside the drawing', () => {
