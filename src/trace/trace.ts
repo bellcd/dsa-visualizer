@@ -7,7 +7,6 @@ export type EdgeCase<I> = { name: string; input: I };
 /** One big-O figure, such as the worst-case time, and the reason for it. */
 export type ComplexityEntry = { label: string; bigO: string; why: string };
 
-/** One question a reader may have about an unclear case, and its answer. */
 export type ClarifyingQuestion = { question: string; answer: string };
 
 export type Complexity = {

@@ -1,6 +1,5 @@
 import type { ClarifyingQuestion } from '../trace/index.js';
 
-/** The collapsible section for an algorithm's questions; nothing when it has none. */
 export function ClarifyingQuestionsDrawer(props: {
   questions: ClarifyingQuestion[] | undefined;
 }) {

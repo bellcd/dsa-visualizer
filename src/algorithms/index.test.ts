@@ -75,6 +75,13 @@ describe('registry listing', () => {
       ).toBeGreaterThan(0);
     },
   );
+
+  test.for(visibleCases)('%s declares clarifyingQuestions', ([id, def]) => {
+    expect(
+      Array.isArray(def.clarifyingQuestions),
+      `${id} is missing clarifyingQuestions`,
+    ).toBe(true);
+  });
 });
 
 describe('demo-swap', () => {
@@ -198,19 +205,5 @@ describe('demo-swap', () => {
     expect(() => trace(demoSwapDef, { values: [1] })).toThrow(
       'values must hold exactly 5 items, got 1',
     );
-  });
-});
-
-describe('registry clarifying questions', () => {
-  const visibleCases = registry
-    .filter((group) => !group.hidden)
-    .flatMap((group) => group.defs)
-    .map((def) => [def.id, def] as const);
-
-  test.for(visibleCases)('%s declares clarifyingQuestions', ([id, def]) => {
-    expect(
-      Array.isArray(def.clarifyingQuestions),
-      `${id} is missing clarifyingQuestions`,
-    ).toBe(true);
   });
 });
