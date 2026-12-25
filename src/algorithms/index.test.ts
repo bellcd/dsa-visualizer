@@ -17,6 +17,7 @@ describe('registry', () => {
       'binary-search',
       'linear-search',
       'bubble-sort-early-exit',
+      'pair-sum-two-pointers',
     ]);
   });
 

@@ -4,6 +4,7 @@ import { bubbleSortEarlyExitDef } from './bubble-sort-early-exit.js';
 import { demoOffEndDef } from './fixtures/demo-off-end.js';
 import { demoSwapDef } from './fixtures/demo-swap.js';
 import { linearSearchDef } from './linear-search.js';
+import { pairSumTwoPointersDef } from './pair-sum-two-pointers.js';
 import { reverseInPlaceDef } from './reverse-in-place.js';
 
 export type AnyAlgorithmDef = AlgorithmDef<Record<string, unknown>, unknown>;
@@ -24,6 +25,7 @@ export const registry: readonly AlgorithmGroup[] = [
       binarySearchDef,
       linearSearchDef,
       bubbleSortEarlyExitDef,
+      pairSumTwoPointersDef,
     ],
   },
   { name: 'Fixtures', hidden: true, defs: [demoSwapDef, demoOffEndDef] },
