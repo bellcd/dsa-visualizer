@@ -200,3 +200,17 @@ describe('demo-swap', () => {
     );
   });
 });
+
+describe('registry clarifying questions', () => {
+  const visibleCases = registry
+    .filter((group) => !group.hidden)
+    .flatMap((group) => group.defs)
+    .map((def) => [def.id, def] as const);
+
+  test.for(visibleCases)('%s declares clarifyingQuestions', ([id, def]) => {
+    expect(
+      Array.isArray(def.clarifyingQuestions),
+      `${id} is missing clarifyingQuestions`,
+    ).toBe(true);
+  });
+});

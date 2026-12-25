@@ -225,3 +225,16 @@ test('binary-search shows n, target, lo, hi and mid live as the search narrows',
     { n: 3, target: 0, lo: 0, hi: -1, mid: 0 },
   ]);
 });
+
+test('binary-search returns the index of the copy it checks first when the target repeats', () => {
+  const allEqual = trace(binarySearchDef, {
+    values: [5, 5, 5, 5, 5],
+    target: 5,
+  });
+  expect(allEqual.result).toBe(2);
+  const defaultTrace = trace(binarySearchDef, {
+    values: [-4, 0, 3, 3, 3, 8, 12, 17],
+    target: 3,
+  });
+  expect(defaultTrace.result).toBe(3);
+});

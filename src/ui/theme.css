@@ -355,6 +355,21 @@ form[aria-label="Input"] > button {
   margin-bottom: 12px;
 }
 
+/* ---------- Clarifying questions ---------- */
+
+.clarifying-questions {
+  margin: 0;
+}
+
+.clarifying-questions dt {
+  font-weight: 600;
+}
+
+.clarifying-questions dd {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--muted);
+}
+
 /* ---------- Complexity ---------- */
 
 .complexity h3 {

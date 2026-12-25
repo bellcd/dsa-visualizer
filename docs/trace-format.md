@@ -153,13 +153,15 @@ Edge cases: empty, target at index 0, target at the last index, target absent, d
 Bounds: compares = result + 1 if found, n if absent (exact).
 Complexity: time O(n) worst, O(1) best (target first); space O(1). Terms: n = number of items.
 Explanation: one to three short paragraphs on the general idea, in plain words.
+Clarifying questions: duplicates (returns the first); none else, since the page already says the rest.
 ```
 
-Every algorithm definition declares, beyond the spec, all three of the following. The registry test fails a def in a visible group that lacks any, naming the def and the field. Defs in a hidden group are exempt:
+Every algorithm definition declares, beyond the spec, all four of the following. The registry test fails a def in a visible group that lacks any, naming the def and the field. Defs in a hidden group are exempt. An empty `clarifyingQuestions` list counts as declared:
 
 - **`edgeCases`:** named inputs the input form offers as buttons, and the contract always runs. Cover what matters for the algorithm: empty, one item, odd and even length always; duplicates, already sorted, reversed, runs at the start, middle or end, valleys and peaks where they change the behavior.
 - **`explanation`:** an array of one to three short paragraphs on the general idea of the algorithm and why it works. The page shows it under the title, above the player, and it never changes with the step. Write it for someone who has never seen the algorithm. Keep out variable names, pseudocode and references to the drawing (no "the red bar", "pointer i"); the pseudocode panel and the notes cover those.
 - **`complexity`:** time and space figures in big O, each with a label (such as "Best case" or "Worst case") and a one- or two-sentence reason tied to the pseudocode. Define every symbol a figure uses under `terms`; the contract fails on an undefined one.
+- **`clarifyingQuestions`:** a list of `{ question, answer }` pairs on what the algorithm allows, assumes or returns in unclear cases. The page shows them in a collapsible "Clarifying questions" section below the player, beside Input and Complexity, and shows no section for an empty list. Include a question only when the answer is genuinely unclear, and leave out anything the page already states: if the explanation says the array is sorted, or the pseudocode shows what is returned when nothing is found, don't ask about it again. Questions that often qualify are duplicates, using an element twice, several valid answers, no answer, and whether the input array is changed. Don't pad the list: an algorithm with nothing unclear declares `[]`. Every answer must match what the algorithm does, and an edge case or test covers each one that describes behavior.
 
 ## Build order
 

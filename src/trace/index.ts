@@ -8,6 +8,7 @@ export {
 export { slotsTouched, statsAfterStep } from './operations.js';
 export {
   type AlgorithmDef,
+  type ClarifyingQuestion,
   type Complexity,
   type ComplexityEntry,
   type EdgeCase,
