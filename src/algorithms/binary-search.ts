@@ -43,6 +43,13 @@ export const binarySearchDef: AlgorithmDef<Input, number> = {
     ],
     terms: [{ symbol: 'n', meaning: 'the number of items in the array' }],
   },
+  clarifyingQuestions: [
+    {
+      question: 'What if the target appears more than once?',
+      answer:
+        'It returns the index of whichever copy it checks first, which is not always the first or the last one.',
+    },
+  ],
   edgeCases: [
     { name: 'Empty', input: { values: [], target: 3 } },
     {

@@ -41,6 +41,13 @@ export const linearSearchDef: AlgorithmDef<Input, number> = {
     ],
     terms: [{ symbol: 'n', meaning: 'the number of items in the array' }],
   },
+  clarifyingQuestions: [
+    {
+      question: 'What if the target appears more than once?',
+      answer:
+        'It returns the index of the first one, the one nearest the start.',
+    },
+  ],
   edgeCases: [
     { name: 'Empty', input: { values: [], target: 4 } },
     { name: 'One item', input: { values: [7], target: 7 } },

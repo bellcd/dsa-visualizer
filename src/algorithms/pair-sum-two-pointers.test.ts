@@ -166,3 +166,27 @@ test('pair-sum-two-pointers puts lo at 0 and hi at -1 on an empty array', () => 
     9,
   ]);
 });
+
+test('pair-sum-two-pointers returns the first pair it finds when several add up to the target', () => {
+  const recordedTrace = trace(pairSumTwoPointersDef, {
+    values: [1, 2, 3, 4, 5, 6],
+    target: 7,
+  });
+  expect(recordedTrace.result).toEqual([0, 5]);
+});
+
+test('pair-sum-two-pointers pairs two equal values at different indices', () => {
+  const recordedTrace = trace(pairSumTwoPointersDef, {
+    values: [3, 3],
+    target: 6,
+  });
+  expect(recordedTrace.result).toEqual([0, 1]);
+});
+
+test('pair-sum-two-pointers never uses a single element twice', () => {
+  const recordedTrace = trace(pairSumTwoPointersDef, {
+    values: [4],
+    target: 8,
+  });
+  expect(recordedTrace.result).toBeNull();
+});

@@ -66,6 +66,10 @@ _Avoid_: Limit, budget
 **Edge case**:
 A named input an algorithm declares, such as "Empty" or "Palindrome". The input form offers each one as a button, and the test contract always runs it.
 
+**Clarifying question**:
+A question and answer an algorithm declares about a case the page leaves unclear, such as duplicate values or several valid answers. The page shows them in a collapsible section beside Input and Complexity.
+_Avoid_: FAQ
+
 **Test contract**:
 The five checks every algorithm passes: correct result, consistent trace, guarantees, bounds, and a mutation score of at least 80%.
 
