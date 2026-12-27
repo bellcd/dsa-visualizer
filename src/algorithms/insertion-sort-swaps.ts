@@ -52,7 +52,7 @@ export const insertionSortSwapsDef: AlgorithmDef<Input, number[]> = {
   name: 'Insertion sort, adjacent swaps',
   explanation: [
     'Insertion sort splits the array into a sorted part on the left and an unsorted part on the right. The sorted part starts empty.',
-    'Each pass takes the first item of the unsorted part and moves it left, one swap at a time, past every neighbor that is larger. It stops when the neighbor to its left is not larger, or when it reaches the front. The item is then in its place, so the sorted part grows by one.',
+    'Each pass takes the first item of the unsorted part and moves it left, one swap at a time, past every neighbor that is larger. It stops when the neighbor to its left is not larger, or when it reaches the front. The item is then in its place within the sorted part, which grows by one.',
     'Nearly sorted input is quick: most items are already in place, so they stop after a single compare and make no swaps.',
   ],
   pseudocode: [
