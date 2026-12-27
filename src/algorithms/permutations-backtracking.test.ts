@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { expect, test } from 'vitest';
 import { algorithmContract } from '../../test/contract.js';
 import { returns } from '../../test/frames.js';
@@ -26,6 +27,12 @@ const asSortedText = (orderings: number[][]): string[] =>
 const factorial = (n: number): number => (n <= 1 ? 1 : n * factorial(n - 1));
 
 algorithmContract(permutationsBacktrackingDef, {
+  arbitrary: fc.record({
+    values: fc.array(fc.integer({ min: -99, max: 99 }), {
+      minLength: 0,
+      maxLength: 4,
+    }),
+  }),
   check({ values }, result) {
     expect(result).toHaveLength(factorial(values.length));
     expect(asSortedText(result)).toEqual(

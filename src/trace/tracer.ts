@@ -245,13 +245,11 @@ export class Tracer {
     this.#line = callLine;
     this.step();
     const caller = this.#innermostCall();
-    if (caller !== undefined) {
-      this.#pausedFrames.push({
-        call: caller.call,
-        line: callLine,
-        step: this.#steps.length - 1,
-      });
-    }
+    this.#pausedFrames.push({
+      ...(caller === undefined ? {} : { call: caller.call }),
+      line: callLine,
+      step: this.#steps.length - 1,
+    });
     const marks = new MarkSet(
       (target) => arrayIn(this.#state, target)?.items.length,
     );
@@ -271,7 +269,7 @@ export class Tracer {
     this.step();
     const result = body();
     this.#openCalls.pop();
-    if (caller !== undefined) this.#pausedFrames.pop();
+    this.#pausedFrames.pop();
     this.#line = callLine;
     this.step();
     return result;

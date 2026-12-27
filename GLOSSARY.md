@@ -42,7 +42,7 @@ One run of a function in an algorithm's pseudocode, such as `permute(1)`. It has
 _Avoid_: Invocation, recursion level
 
 **Frame**:
-What a call keeps while it runs: its own pointers, ranges and variables. A paused frame is a caller waiting for a call to return. It records its call, its line and the step it paused on.
+What a call keeps while it runs: its own pointers, ranges and variables. A paused frame is a caller waiting for a call to return, or the global code while any call is active. It records its call (none for the global code), its line and the step it paused on.
 _Avoid_: Stack entry, scope (for the thing itself)
 
 **Active call**:

@@ -1,7 +1,7 @@
 import type { ActiveCall, Step } from '../src/trace/index.js';
 
 const depthOf = (step: Step): number =>
-  step.frames.length + (step.active === undefined ? 0 : 1);
+  step.active === undefined ? 0 : step.frames.length;
 
 type Return = { calledAt: number; returnedAt: number };
 
@@ -99,12 +99,17 @@ export function callerProblems(steps: readonly Step[]): string[] {
   });
 }
 
-/** Each paused frame whose recorded line or step isn't the call step it paused on. */
+/** Each paused frame that is misplaced, or whose recorded line or step isn't the call step it paused on. */
 export function pausedFrameProblems(steps: readonly Step[]): string[] {
   return steps.flatMap((step, index) =>
-    step.frames.flatMap((frame) => {
+    step.frames.flatMap((frame, depth) => {
       const pausedOn = steps[frame.step];
       const problems: string[] = [];
+      if ((frame.call === undefined) !== (depth === 0)) {
+        problems.push(
+          `step ${index}: the global code isn't the outermost paused frame, and only it`,
+        );
+      }
       if (pausedOn === undefined || pausedOn.line !== frame.line) {
         problems.push(
           `step ${index}: a paused frame names a step that isn't on its line`,

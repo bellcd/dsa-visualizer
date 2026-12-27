@@ -47,12 +47,12 @@ type Step = {
   line?: number;                            // index into pseudocode
   note?: string;                            // e.g. "9 > 4, swap"
   depth?: number;                           // recursion depth, for merge sort and quicksort
-  frames: PausedFrame[];                    // the callers waiting for the active call, outermost first
+  frames: PausedFrame[];                    // the global code, then the callers waiting for the active call, outermost first; empty in global code
   active?: { call: Call; marks: Marks };    // the call this step runs in; absent in global code
 };
 
 type Call = { name: string; args: Record<string, VarValue> };
-type PausedFrame = { call: Call; line: number; step: number };
+type PausedFrame = { call?: Call; line: number; step: number };  // no call: the global code
 
 type Structure =
   | { kind: 'array'; items: { id: number; value: number }[] }
@@ -128,9 +128,9 @@ A recursive algorithm's calls behave like stack frames, and the tracer handles e
 3. The call's own steps, from `body`.
 4. A step back on the call line, once `body` returns. The call's marks are gone and the caller's are exactly as they were at step 1. Globals keep any change the call made.
 
-**What a step holds.** `marks` is what the player draws: the active call's marks over the globals. `active` holds the call (`name` and `args`) and its own marks alone, and is absent while global code runs. `frames` lists the callers waiting for the active call, outermost first. Each paused frame records its `call`, the `line` it paused on and the `step` index it paused on. Global code is never a frame, so a call made from global code has no paused frames. After the outermost call returns, the last step has no `active` and no frames, so it shows only globals and tags.
+**What a step holds.** `marks` is what the player draws: the active call's marks over the globals. `active` holds the call (`name` and `args`) and its own marks alone, and is absent while global code runs. While a call is active, `frames` lists the global code as the outermost paused frame, then the callers waiting for the active call, outermost first. Each paused frame records its `call` (absent for the global code), the `line` it paused on and the `step` index it paused on. So a call made from global code has one paused frame, the global code. After the outermost call returns, the last step has no `active` and no frames, so it shows only globals and tags.
 
-**The contract checks** that a new call's marks are only its arguments, that a call has no tags of its own, that a call's marks show in the step's `marks`, that each paused frame names a step on its line in its call, that the caller's marks, line and frames on a return equal those on the call step, and that the last step is inside no call.
+**The contract checks** that a new call's marks are only its arguments, that a call has no tags of its own, that a call's marks show in the step's `marks`, that each paused frame names a step on its line in its call (or in global code, when it has no call), that the caller's marks, line and frames on a return equal those on the call step, and that the last step is inside no call.
 
 **Not built yet.** These rules are decided, and no tracer code carries them:
 

@@ -155,6 +155,16 @@ describe('calls in a trace', () => {
     ]);
   });
 
+  test('pausedFrameProblems reports a call that has no global frame beneath it', () => {
+    const { steps } = recorded();
+    const inner = steps[4];
+    if (inner === undefined) throw new Error('expected a step');
+    inner.frames.shift();
+    expect(pausedFrameProblems(steps)).toContain(
+      "step 4: the global code isn't the outermost paused frame, and only it",
+    );
+  });
+
   test('lastStepProblems reports a last step that is still inside a call', () => {
     const { steps } = recorded();
     const last = steps[steps.length - 1];
