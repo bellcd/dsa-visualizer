@@ -246,14 +246,12 @@ test('App lists explanation, input, clarifying questions and complexity as tabs'
       ]}
     />,
   );
-  const tabs = [...html.matchAll(/role="tab"[^>]*>([^<]*)</g)].map(
-    (match) => match[1],
-  );
-  expect(tabs).toEqual([
-    'Explanation',
-    'Input',
-    'Stats',
-    'Clarifying questions',
-    'Complexity',
-  ]);
+  const expected = [
+    '<button type="button" role="tab" id="tab-explanation" aria-selected="true" aria-controls="panel-explanation">Explanation</button>',
+    '<button type="button" role="tab" id="tab-input" aria-selected="false" aria-controls="panel-input">Input</button>',
+    '<button type="button" role="tab" id="tab-stats" aria-selected="false" aria-controls="panel-stats">Stats</button>',
+    '<button type="button" role="tab" id="tab-questions" aria-selected="false" aria-controls="panel-questions">Clarifying questions</button>',
+    '<button type="button" role="tab" id="tab-complexity" aria-selected="false" aria-controls="panel-complexity">Complexity</button>',
+  ].join('');
+  expect(html).toContain(expected);
 });
