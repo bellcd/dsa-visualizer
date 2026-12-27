@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AlgorithmGroup, AnyAlgorithmDef } from '../algorithms/index.js';
+import { ClarifyingQuestionsDrawer } from './clarifying-questions.js';
 import { ComplexityPanel } from './complexity.js';
 import {
   type FormTexts,
@@ -247,6 +248,7 @@ export function App(props: AppProps) {
             </summary>
             {form}
           </details>
+          <ClarifyingQuestionsDrawer questions={def?.clarifyingQuestions} />
           {complexity === null ? null : (
             <details className="drawer" open>
               <summary>

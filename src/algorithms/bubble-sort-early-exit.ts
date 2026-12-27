@@ -105,6 +105,13 @@ export const bubbleSortEarlyExitDef: AlgorithmDef<Input, number[]> = {
     ],
     terms: [{ symbol: 'n', meaning: 'the number of items in the array' }],
   },
+  clarifyingQuestions: [
+    {
+      question: 'Do equal values keep their original order?',
+      answer:
+        'Yes. It only swaps a pair when the left value is strictly larger, so equal values never pass each other.',
+    },
+  ],
   edgeCases: [
     { name: 'Empty', input: { values: [] } },
     { name: 'One item', input: { values: [7] } },

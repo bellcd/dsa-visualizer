@@ -63,6 +63,7 @@ export const reverseInPlaceDef: AlgorithmDef<Input, number[]> = {
     ],
     terms: [{ symbol: 'n', meaning: 'the number of items in the array' }],
   },
+  clarifyingQuestions: [],
   edgeCases: [
     { name: 'Empty', input: { values: [] } },
     { name: 'One item', input: { values: [7] } },

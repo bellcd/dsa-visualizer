@@ -75,6 +75,13 @@ describe('registry listing', () => {
       ).toBeGreaterThan(0);
     },
   );
+
+  test.for(visibleCases)('%s declares clarifyingQuestions', ([id, def]) => {
+    expect(
+      Array.isArray(def.clarifyingQuestions),
+      `${id} is missing clarifyingQuestions`,
+    ).toBe(true);
+  });
 });
 
 describe('demo-swap', () => {

@@ -99,12 +99,30 @@ export const pairSumTwoPointersDef: AlgorithmDef<
     ],
     terms: [{ symbol: 'n', meaning: 'the number of items in the array' }],
   },
+  clarifyingQuestions: [
+    {
+      question: 'Can the array contain duplicate values?',
+      answer:
+        'Yes. Two equal values at different indices can form a pair, such as 3 and 3 for a target of 6.',
+    },
+    {
+      question: 'Can the same element be used twice?',
+      answer:
+        "No. The two indices must be different, so a single 4 can't make 8.",
+    },
+    {
+      question: 'What if several pairs add up to the target?',
+      answer: 'It returns the first one it finds, not all of them.',
+    },
+    { question: 'What if no pair does?', answer: 'It returns null.' },
+  ],
   edgeCases: [
     { name: 'Empty', input: { values: [], target: 0 } },
     { name: 'One item', input: { values: [4], target: 8 } },
     { name: 'No pair', input: { values: [1, 2, 4, 9], target: 100 } },
     { name: 'Pair at both ends', input: { values: [1, 3, 5, 9], target: 10 } },
     { name: 'Duplicates', input: { values: [3, 3], target: 6 } },
+    { name: 'Several pairs', input: { values: [1, 2, 3, 4, 5, 6], target: 7 } },
     { name: 'Negatives', input: { values: [-7, -3, 0, 2, 8], target: -1 } },
     {
       name: 'Moves both pointers',

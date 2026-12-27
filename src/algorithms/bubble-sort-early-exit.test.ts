@@ -143,3 +143,18 @@ test('bubble-sort-early-exit shows everything sorted and nothing unsorted on sto
     unsorted: { target: 'a', from: 0, to: 0 },
   });
 });
+
+test('bubble-sort-early-exit keeps equal values in their original order', () => {
+  const recordedTrace = trace(bubbleSortEarlyExitDef, {
+    values: [3, 1, 3, 2, 1],
+  });
+  const last = recordedTrace.steps[recordedTrace.steps.length - 1];
+  const items = last?.state.a;
+  if (items?.kind !== 'array') throw new Error('expected array a');
+  const first = recordedTrace.steps[0]?.state.a;
+  if (first?.kind !== 'array') throw new Error('expected array a');
+  const idsByValue = (list: typeof items.items, value: number) =>
+    list.filter((item) => item.value === value).map((item) => item.id);
+  expect(idsByValue(items.items, 1)).toEqual(idsByValue(first.items, 1));
+  expect(idsByValue(items.items, 3)).toEqual(idsByValue(first.items, 3));
+});
