@@ -25,16 +25,20 @@ async function expectInView(page: Page, selector: string, size: Size) {
   }).toEqual({ name: selector, inside: true });
 }
 
-async function expectWorkbenchFits(
-  page: Page,
-  size: Size,
-  currentLine: string,
-) {
+async function expectNoPageScroll(page: Page) {
   const overflow = await page.evaluate(() => ({
     sideways: document.documentElement.scrollWidth - window.innerWidth,
     down: document.documentElement.scrollHeight - window.innerHeight,
   }));
   expect(overflow).toEqual({ sideways: 0, down: 0 });
+}
+
+async function expectWorkbenchFits(
+  page: Page,
+  size: Size,
+  currentLine: string,
+) {
+  await expectNoPageScroll(page);
   await expectInView(page, 'svg.step', size);
   await expectInView(page, currentLine, size);
   await expectInView(page, '[aria-label="Variables"]', size);
@@ -105,6 +109,8 @@ test('at 375×667 the chart, current line, variables and controls fit in every t
   await expectWorkbenchFits(page, PHONE, line);
   await player.tab('Complexity').click();
   await expectWorkbenchFits(page, PHONE, line);
+  await player.tab('Pseudocode').click();
+  await expectWorkbenchFits(page, PHONE, line);
 });
 
 test('at 375×667 the workbench fits with the input error showing', async ({
@@ -118,11 +124,7 @@ test('at 375×667 the workbench fits with the input error showing', async ({
   await expect(player.error).toHaveText(
     'values[0] must be a whole number, got "x"',
   );
-  const overflow = await page.evaluate(() => ({
-    sideways: document.documentElement.scrollWidth - window.innerWidth,
-    down: document.documentElement.scrollHeight - window.innerHeight,
-  }));
-  expect(overflow).toEqual({ sideways: 0, down: 0 });
+  await expectNoPageScroll(page);
   await expectInView(page, '[role="alert"]', PHONE);
   await expectInView(page, '[role="tablist"]', PHONE);
 });

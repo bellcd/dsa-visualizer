@@ -43,10 +43,7 @@ test('picking an algorithm in the dropdown switches to it', async ({
   await page
     .getByRole('combobox', { name: 'Algorithm' })
     .selectOption({ label: 'Binary search' });
-  await expect(page.getByRole('group', { name: label })).toHaveAttribute(
-    'aria-label',
-    label,
-  );
+  await expect(page.getByRole('group', { name: label })).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Binary search',
   );
