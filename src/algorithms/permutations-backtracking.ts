@@ -2,6 +2,7 @@ import type { AlgorithmDef, ArrayTracer } from '../trace/index.js';
 
 type Input = { values: number[] };
 
+const OUTER_CALL_LINE = 0;
 const CALL_LINE = 7;
 
 function permutations(t: ArrayTracer): number[][] {
@@ -54,7 +55,7 @@ function permutations(t: ArrayTracer): number[][] {
     {
       name: 'permute',
       args: [{ name: 'start', value: 0, indexOf: 'a' }],
-      callLine: 0,
+      callLine: OUTER_CALL_LINE,
       headerLine: 1,
     },
     () => {

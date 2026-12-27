@@ -117,7 +117,7 @@ Pass an `AlgorithmDef` to `trace(def, input, seed?)` to get a `Trace`. A registr
 
 ## Calls and frames
 
-Added 2026-12-27. A recursive algorithm's calls behave like stack frames, and the tracer handles entering and leaving them. An algorithm never saves or restores marks itself.
+A recursive algorithm's calls behave like stack frames, and the tracer handles entering and leaving them. An algorithm never saves or restores marks itself.
 
 **Scope.** Arrays, tags, inputs and anything the pseudocode sets outside a function are **global**: visible in every call. Pointers, ranges and variables set inside a call belong to that call. Outside any function they are global too. `t.setVar`, `t.pointer`, `t.range`, `t.index` and `t.clearRange` act on the active call. `t.setGlobalVar` sets a global variable from inside a call, such as a count of results. Tags are always global.
 
