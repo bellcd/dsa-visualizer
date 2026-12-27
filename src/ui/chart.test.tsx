@@ -415,3 +415,57 @@ test('Chart on a desktop keeps neighbouring pointer labels that fit on one row',
     textY(html, 'pointer-label', 'i'),
   );
 });
+
+test('Chart on a phone spaces legend entries wider and draws the swatch larger', () => {
+  const withTags = {
+    ...demoTrace,
+    steps: demoTrace.steps.map((step) => ({
+      ...step,
+      marks: {
+        ...step.marks,
+        tags: {
+          a: [
+            { target: 'a', at: 0, tag: 'visited' },
+            { target: 'a', at: 1, tag: 'swapped' },
+          ],
+        },
+      },
+    })),
+  };
+  const html = renderToStaticMarkup(
+    <Chart trace={withTags} stepIndex={0} phone={true} />,
+  );
+  expect(html).toContain(
+    '<rect class="legend-swatch tag-0" x="24" y="317.61904761904765" width="22" height="22">',
+  );
+  expect(html).toContain(
+    '<rect class="legend-swatch tag-1" x="168.57142857142856" y="317.61904761904765" width="22" height="22">',
+  );
+});
+
+test('Chart on a phone scales the range label row to the larger text', () => {
+  const withRange = {
+    ...demoTrace,
+    steps: demoTrace.steps.map((step) => ({
+      ...step,
+      marks: {
+        ...step.marks,
+        ranges: { none: { target: 'a', from: 0, to: 0 } },
+      },
+    })),
+  };
+  const html = renderToStaticMarkup(
+    <Chart trace={withRange} stepIndex={0} phone={true} />,
+  );
+  expect(html).toContain(
+    '<text class="range-label band-0" data-range="none" x="29.142857142857142" y="77.14285714285714" text-anchor="middle">none</text>',
+  );
+});
+
+test('Chart on a phone omits the value label between every 4th of 64 items', () => {
+  const html = renderToStaticMarkup(
+    <Chart trace={withPointerAtOf64(0)} stepIndex={0} phone={true} />,
+  );
+  expect(() => textY(html, 'bar-label', '5')).not.toThrow();
+  expect(() => textY(html, 'bar-label', '2')).toThrow('No bar-label 2');
+});
