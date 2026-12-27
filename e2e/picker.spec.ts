@@ -11,6 +11,7 @@ test('picker lists the algorithms and the demo-swap fixture under ?fixtures', as
     'Linear search',
     'Bubble sort, early exit',
     'Pair sum, two pointers',
+    'Insertion sort, adjacent swaps',
     'Demo: swap',
     'Demo: off the end',
   ]);

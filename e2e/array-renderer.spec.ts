@@ -169,6 +169,26 @@ test('pair-sum-two-pointers middle step at 1280px in light theme fits without ho
   });
 });
 
+test('insertion-sort-swaps middle step at 1280px in light theme fits without horizontal scroll', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: desktop.width, height: desktop.height });
+  await page.emulateMedia({ colorScheme: 'light' });
+  const player = new PlayerPage(page);
+  await player.open('?alg=insertion-sort-swaps&step=33');
+  await expect(player.counter).toHaveText('33 / 66');
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+  await page.screenshot({
+    path: testInfo.outputPath('insertion-sort-swaps-middle-desktop-light.png'),
+    fullPage: true,
+  });
+});
+
 test('bubble-sort-early-exit middle step at 1280px in light theme fits without horizontal scroll', async ({
   page,
 }, testInfo) => {
