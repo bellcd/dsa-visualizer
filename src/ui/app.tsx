@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AlgorithmGroup, AnyAlgorithmDef } from '../algorithms/index.js';
+import { AlgorithmPicker } from './algorithm-picker.js';
 import { ClarifyingQuestionsDrawer } from './clarifying-questions.js';
 import { ComplexityPanel } from './complexity.js';
 import {
@@ -161,28 +162,6 @@ export function App(props: AppProps) {
     setStepIndex(0);
   };
 
-  const picker = (
-    <nav aria-label="Algorithm picker">
-      {groups.map((group) => (
-        <section key={group.name}>
-          <h2>{group.name}</h2>
-          <ul>
-            {group.defs.map((entry) => (
-              <li key={entry.id}>
-                <button
-                  type="button"
-                  aria-current={entry.id === def?.id ? 'true' : undefined}
-                  onClick={() => pick(entry)}
-                >
-                  {entry.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </nav>
-  );
   const form =
     def === undefined ? null : (
       <InputForm
@@ -220,26 +199,23 @@ export function App(props: AppProps) {
 
   return (
     <div className="app">
-      <aside className="sidebar">
+      <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true" />
-          DSA visualizer
+          <span className="brand-name">DSA visualizer</span>
         </div>
-        {picker}
-        <div className="sidebar-footer">
-          <ThemeToggle />
-        </div>
-      </aside>
+        <AlgorithmPicker groups={groups} currentId={def?.id} onPick={pick} />
+        <h1>{def?.name ?? 'DSA visualizer'}</h1>
+        <ThemeToggle />
+      </header>
       <main className="content">
-        <header className="page-header">
-          <p className="eyebrow">Algorithm</p>
-          <h1>{def?.name ?? 'DSA visualizer'}</h1>
-          {def?.explanation?.map((paragraph) => (
-            <p key={paragraph} className="explanation">
-              {paragraph}
-            </p>
-          ))}
-        </header>
+        {def?.explanation === undefined ? null : (
+          <div className="explanation">
+            {def.explanation.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        )}
         {player === null ? null : <div className="stage">{player}</div>}
         <div className="drawers">
           <details className="drawer" open>

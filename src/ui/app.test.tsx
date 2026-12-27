@@ -8,7 +8,7 @@ import { App } from './app.js';
 
 const newSeed = () => 7;
 
-test('App lists each algorithm as a button and marks the current one', () => {
+test('App lists each algorithm in the dropdown under its group and selects the current one', () => {
   const html = renderToStaticMarkup(
     <App
       newSeed={newSeed}
@@ -20,7 +20,7 @@ test('App lists each algorithm as a button and marks the current one', () => {
     />,
   );
   expect(html).toContain(
-    '<h2>Sorting</h2><ul><li><button type="button" aria-current="true">Demo: swap</button></li></ul>',
+    '<select class="algorithm-picker" aria-label="Algorithm"><optgroup label="Sorting"><option value="demo-swap" selected="">Demo: swap</option></optgroup></select>',
   );
 });
 
@@ -35,7 +35,7 @@ test('App passes its search to menuGroups', () => {
       ]}
     />,
   );
-  expect(html).toContain('<h2>Searched ?probe</h2>');
+  expect(html).toContain('<optgroup label="Searched ?probe"></optgroup>');
 });
 
 test('App shows the first step of the default input of the first algorithm', () => {
@@ -143,7 +143,7 @@ test('App shows no edge cases when the algorithm declares none', () => {
   expect(html).not.toContain('Edge cases');
 });
 
-test("App shows bubble sort's explanation under its title, before the player", () => {
+test("App shows bubble sort's explanation above the player", () => {
   const html = renderToStaticMarkup(
     <App
       newSeed={newSeed}
@@ -155,10 +155,10 @@ test("App shows bubble sort's explanation under its title, before the player", (
     />,
   );
   const expected =
-    '<h1>Bubble sort, early exit</h1>' +
-    '<p class="explanation">Bubble sort splits the array into two parts: an unsorted part on the left and a sorted part on the right. The sorted part starts empty.</p>' +
-    '<p class="explanation">Each pass goes through the unsorted part, compares neighbors, and swaps any pair that&#x27;s out of order. That guarantees the largest unsorted element ends up at the right end of the unsorted part. It then belongs to the sorted part, so after every pass the sorted part grows by one and the unsorted part shrinks by one. Other elements may also move, or bubble, to the right along the way, which is where the name comes from.</p>' +
-    '<p class="explanation">This version can also stop early. If a pass makes no swaps, the unsorted part was already in order, so the whole array is sorted.</p></header>';
+    '<div class="explanation">' +
+    '<p>Bubble sort splits the array into two parts: an unsorted part on the left and a sorted part on the right. The sorted part starts empty.</p>' +
+    '<p>Each pass goes through the unsorted part, compares neighbors, and swaps any pair that&#x27;s out of order. That guarantees the largest unsorted element ends up at the right end of the unsorted part. It then belongs to the sorted part, so after every pass the sorted part grows by one and the unsorted part shrinks by one. Other elements may also move, or bubble, to the right along the way, which is where the name comes from.</p>' +
+    '<p>This version can also stop early. If a pass makes no swaps, the unsorted part was already in order, so the whole array is sorted.</p></div>';
   expect(html).toContain(expected);
   expect(html.indexOf('class="explanation"')).toBeLessThan(
     html.indexOf('class="stage"'),

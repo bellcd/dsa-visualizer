@@ -15,12 +15,10 @@ test('input form starts with the default input and its trace', async ({
   await expect(page.getByRole('group', { name: TRACE_LABEL })).toBeVisible();
 });
 
-test('picker marks the current algorithm with aria-current', async ({
-  page,
-}) => {
-  await expect(
-    page.getByRole('button', { name: 'Demo: swap' }),
-  ).toHaveAttribute('aria-current', 'true');
+test('the dropdown shows the current algorithm', async ({ page }) => {
+  await expect(page.getByRole('combobox', { name: 'Algorithm' })).toHaveValue(
+    'demo-swap',
+  );
 });
 
 test('the wrong number of items shows an inline error and no trace', async ({
