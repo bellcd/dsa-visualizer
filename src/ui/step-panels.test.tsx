@@ -2,7 +2,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
 import { trace } from '../trace/index.js';
-import { Pseudocode, Stats, StepSentence, Variables } from './step-panels.js';
+import {
+  CurrentLine,
+  Pseudocode,
+  Stats,
+  StepSentence,
+  Variables,
+} from './step-panels.js';
 
 const demoTrace = trace(demoSwapDef, { values: [5, 2, -8, 1, 12] });
 
@@ -51,6 +57,15 @@ test('Pseudocode shows no depth badge when the step has none', () => {
     <Pseudocode trace={demoTrace} stepIndex={1} />,
   );
   expect(html).not.toContain('depth-badge');
+});
+
+test('CurrentLine shows only the line of the step, with its depth', () => {
+  const html = renderToStaticMarkup(
+    <CurrentLine trace={demoTrace} stepIndex={3} />,
+  );
+  expect(html).toBe(
+    '<section class="panel current-line" aria-label="Current line"><code class="code-line current">compare a[2] with the held value</code><span class="depth-badge">depth 1</span></section>',
+  );
 });
 
 test('Stats counts up to the shown step only', () => {

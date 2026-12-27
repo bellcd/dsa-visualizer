@@ -46,7 +46,7 @@ What a call keeps while it runs: its own pointers, ranges and variables. A pause
 _Avoid_: Stack entry, scope (for the thing itself)
 
 **Active call**:
-The call a step runs in. The player shows its marks over the globals.
+The call a step runs in. The workbench shows its marks over the globals.
 
 **Global**:
 A mark or structure visible in every call: arrays, tags, inputs and anything the pseudocode sets outside a function.
@@ -104,11 +104,15 @@ _Avoid_: Catalog, index
 The part that draws one step of a trace. It holds no state of its own between steps.
 _Avoid_: View, player
 
+**Workbench**:
+The page layout that shows the pseudocode, the chart and the variables side by side with the controls always in view, and puts everything else in tabs. On a phone it shows the chart, the current line, the variables and the controls, and the rest sits in tabs. Each part is its own component so another layout can rearrange them.
+_Avoid_: Player, dashboard
+
 **Chart**:
 The drawing of a step's arrays with their marks. It leaves out the variables, pseudocode and note.
 
 **Step sentence**:
-The one sentence under the chart saying what happened in the step.
+The one sentence under the workbench saying what happened in the step.
 
 **Tab**:
-One panel of the strip under the player: Explanation, Input, Stats, Clarifying questions or Complexity.
+One panel of the strip under the workbench: Explanation, Input, Stats, Clarifying questions or Complexity, plus Pseudocode on a phone.

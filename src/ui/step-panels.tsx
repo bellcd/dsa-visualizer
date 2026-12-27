@@ -77,6 +77,19 @@ export function Pseudocode(props: { trace: Trace; stepIndex: number }) {
   );
 }
 
+export function CurrentLine(props: { trace: Trace; stepIndex: number }) {
+  const { trace, stepIndex } = props;
+  const step = stepAt(trace, stepIndex);
+  const text =
+    step.line === undefined ? undefined : trace.algorithm.pseudocode[step.line];
+  return (
+    <section className="panel current-line" aria-label="Current line">
+      <code className="code-line current">{text ?? '…'}</code>
+      <DepthBadge step={step} />
+    </section>
+  );
+}
+
 export function StepSentence(props: { trace: Trace; stepIndex: number }) {
   const { trace, stepIndex } = props;
   return (

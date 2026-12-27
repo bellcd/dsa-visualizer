@@ -21,12 +21,14 @@ export function DetailTabs(props: {
   trace: Trace | undefined;
   stepIndex: number;
   form: ReactNode;
+  leadingTab: Tab | undefined;
   selectedId: string | undefined;
   onSelect: (id: string) => void;
 }) {
-  const { def, trace, stepIndex, form } = props;
+  const { def, trace, stepIndex, form, leadingTab } = props;
   const { explanation, clarifyingQuestions, complexity } = def ?? {};
   const tabs: Tab[] = [];
+  if (leadingTab !== undefined) tabs.push(leadingTab);
   if (explanation !== undefined) {
     tabs.push({
       id: 'explanation',
