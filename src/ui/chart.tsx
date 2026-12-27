@@ -232,24 +232,28 @@ function Legend(props: {
   });
   return (
     <g className="legend" aria-label="Tag legend">
-      {present.map((tag, index) => (
-        <g key={tag} className="legend-entry" data-tag={tag}>
-          <rect
-            className={`legend-swatch ${tagClass(allTags, tag)}`}
-            x={entryXs[index]}
-            y={y}
-            width={swatchSize}
-            height={swatchSize}
-          />
-          <text
-            className="legend-label"
-            x={(entryXs[index] ?? 0) + labelOffset}
-            y={y + labelBaseline}
-          >
-            {tag}
-          </text>
-        </g>
-      ))}
+      {present.map((tag, index) => {
+        const entryX = entryXs[index];
+        if (entryX === undefined) throw new Error(`No legend x for ${tag}`);
+        return (
+          <g key={tag} className="legend-entry" data-tag={tag}>
+            <rect
+              className={`legend-swatch ${tagClass(allTags, tag)}`}
+              x={entryX}
+              y={y}
+              width={swatchSize}
+              height={swatchSize}
+            />
+            <text
+              className="legend-label"
+              x={entryX + labelOffset}
+              y={y + labelBaseline}
+            >
+              {tag}
+            </text>
+          </g>
+        );
+      })}
     </g>
   );
 }

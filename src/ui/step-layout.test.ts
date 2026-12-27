@@ -85,17 +85,22 @@ test('pointerLabelX leaves a label that already fits on its pointer', () => {
   expect(pointerLabelX(layoutOfItems(5), 2, 'end')).toBe(204);
 });
 
-test('value labels are thinned on a phone only when 64 items leave no room', () => {
+function valueLabelStrideOf64Items(phone: boolean) {
   const items = Array.from({ length: 64 }, (_, id) => ({ id, value: id }));
   const step = demoTrace.steps[0];
   if (step === undefined) throw new Error('demo trace has no steps');
-  const strides = [true, false].map((phone) => {
-    const { arrays } = layoutStep({
-      step: { ...step, state: { a: { kind: 'array', items } } },
-      facts: traceFacts(demoTrace),
-      phone,
-    });
-    return arrays[0]?.valueLabelStride;
+  const { arrays } = layoutStep({
+    step: { ...step, state: { a: { kind: 'array', items } } },
+    facts: traceFacts(demoTrace),
+    phone,
   });
-  expect(strides).toEqual([4, 1]);
+  return arrays[0]?.valueLabelStride;
+}
+
+test('layoutStep on a phone draws every 4th value label of 64 items', () => {
+  expect(valueLabelStrideOf64Items(true)).toBe(4);
+});
+
+test('layoutStep on desktop draws every value label of 64 items', () => {
+  expect(valueLabelStrideOf64Items(false)).toBe(1);
 });
