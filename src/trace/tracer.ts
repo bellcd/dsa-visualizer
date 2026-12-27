@@ -95,6 +95,7 @@ export type ArrayTracer = Pick<
   | 'rng'
   | 'array'
   | 'pointer'
+  | 'index'
   | 'range'
   | 'clearRange'
   | 'tag'
@@ -178,6 +179,11 @@ export class Tracer {
 
   pointer(name: string, target: string, at: number | string | null): void {
     this.#marks.pointer(name, target, at);
+  }
+
+  index(name: string, target: string, at: number): void {
+    this.#marks.pointer(name, target, at);
+    this.#marks.setVar(name, at);
   }
 
   range(name: string, target: string, from: number, to: number): void {

@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import { bubbleSortEarlyExitDef } from '../algorithms/bubble-sort-early-exit.js';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
 import { reverseInPlaceDef } from '../algorithms/reverse-in-place.js';
 import { App } from './app.js';
@@ -139,4 +140,40 @@ test('App shows no edge cases when the algorithm declares none', () => {
     />,
   );
   expect(html).not.toContain('Edge cases');
+});
+
+test("App shows bubble sort's explanation under its title, before the player", () => {
+  const html = renderToStaticMarkup(
+    <App
+      newSeed={newSeed}
+      onSearchChange={() => {}}
+      search="?alg=bubble-sort-early-exit"
+      menuGroups={() => [
+        { name: 'Sorting', hidden: false, defs: [bubbleSortEarlyExitDef] },
+      ]}
+    />,
+  );
+  const expected =
+    '<h1>Bubble sort, early exit</h1>' +
+    '<p class="explanation">Bubble sort splits the array into two parts: an unsorted part on the left and a sorted part on the right. The sorted part starts empty.</p>' +
+    '<p class="explanation">Each pass goes through the unsorted part, compares neighbors, and swaps any pair that&#x27;s out of order. That guarantees the largest unsorted element ends up at the right end of the unsorted part. It then belongs to the sorted part, so after every pass the sorted part grows by one and the unsorted part shrinks by one. Other elements may also move, or bubble, to the right along the way, which is where the name comes from.</p>' +
+    '<p class="explanation">This version can also stop early. If a pass makes no swaps, the unsorted part was already in order, so the whole array is sorted.</p></header>';
+  expect(html).toContain(expected);
+  expect(html.indexOf('class="explanation"')).toBeLessThan(
+    html.indexOf('class="stage"'),
+  );
+});
+
+test('App shows no explanation for an algorithm that has none', () => {
+  const html = renderToStaticMarkup(
+    <App
+      newSeed={newSeed}
+      onSearchChange={() => {}}
+      search=""
+      menuGroups={() => [
+        { name: 'Fixtures', hidden: false, defs: [demoSwapDef] },
+      ]}
+    />,
+  );
+  expect(html).not.toContain('class="explanation"');
 });

@@ -109,6 +109,24 @@ test('the swap animates for 600 ms at 1× and for 150 ms at 4×', async ({
   expect(durationsAt4x).toEqual([600, 600, 150, 150, 150, 150]);
 });
 
+test('range bands and their labels animate when their ranges change', async ({
+  page,
+}) => {
+  const player = new PlayerPage(page);
+  await player.recordAnimatedRanges();
+  await player.open(
+    `?alg=bubble-sort-early-exit&input=${encodeURIComponent('{"values":"2, 1"}')}&seed=1&step=10`,
+  );
+  await player.button('Last').click();
+  const animated = await player.animatedRanges();
+  expect(animated).toEqual([
+    { part: 'range-band', range: 'sorted' },
+    { part: 'range-band', range: 'unsorted' },
+    { part: 'range-label', range: 'sorted' },
+    { part: 'range-label', range: 'unsorted' },
+  ]);
+});
+
 test('nothing animates under prefers-reduced-motion', async ({ page }) => {
   const player = new PlayerPage(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { demoSwapDef } from '../src/algorithms/fixtures/demo-swap.js';
-import { type Trace, trace } from '../src/trace/index.js';
+import { type AlgorithmDef, type Trace, trace } from '../src/trace/index.js';
 import { checkConsistency } from './consistency.js';
 
 const good = (): Trace => trace(demoSwapDef, { values: [5, 1, 4, 2, 3] });
@@ -70,11 +70,35 @@ describe('checkConsistency', () => {
     ]);
   });
 
-  test('checkConsistency reports an out-of-bounds mark', () => {
+  test('checkConsistency reports a pointer two past the end', () => {
     const problems = broken((t) => {
-      stepAt(t, 1).marks.pointers.i = { target: 'a', at: 5 };
+      stepAt(t, 1).marks.pointers.i = { target: 'a', at: 6 };
     });
     expect(problems).toEqual(["step 1: pointer 'i' is out of bounds"]);
+  });
+
+  test('checkConsistency reports a pointer two before the start', () => {
+    const problems = broken((t) => {
+      stepAt(t, 1).marks.pointers.i = { target: 'a', at: -2 };
+    });
+    expect(problems).toEqual(["step 1: pointer 'i' is out of bounds"]);
+  });
+
+  test('checkConsistency accepts a pointer one slot past either end', () => {
+    const problems = broken((t) => {
+      stepAt(t, 1).marks.pointers.i = { target: 'a', at: 5 };
+      stepAt(t, 1).marks.pointers.j = { target: 'a', at: -1 };
+    });
+    expect(problems).toEqual([]);
+  });
+
+  test('checkConsistency reports a tag one past the end, since only pointers may sit off the ends', () => {
+    const problems = broken((t) => {
+      stepAt(t, 1).marks.tags.visited = [
+        { target: 'a', at: 5, tag: 'visited' },
+      ];
+    });
+    expect(problems).toEqual(["step 1: tag 'visited' is out of bounds"]);
   });
 
   test('checkConsistency reports an out-of-bounds range', () => {
@@ -110,5 +134,65 @@ describe('checkConsistency', () => {
       stepAt(t, 1).note = undefined;
     });
     expect(problems).toEqual(['trace does not round-trip through JSON']);
+  });
+});
+
+describe('checkConsistency lines', () => {
+  type Def = AlgorithmDef<{ values: number[] }, number[]>;
+
+  const linelessDef = (): Def => ({
+    id: 'lineless',
+    name: 'Lineless',
+    pseudocode: ['compare a[0] with a[1]', 'swap a[0], a[1]'],
+    input: [{ name: 'values', kind: 'numberArray', minItems: 2, maxItems: 2 }],
+    run(t) {
+      const a = t.array('a');
+      a.compare(0, 1);
+      t.line(1);
+      a.swap(0, 1);
+      return a.values();
+    },
+  });
+
+  const pastEndDef = (): Def => ({
+    ...linelessDef(),
+    id: 'past-end',
+    run(t) {
+      const a = t.array('a');
+      t.line(0);
+      a.compare(0, 1);
+      t.line(2);
+      a.swap(0, 1);
+      return a.values();
+    },
+  });
+
+  test('checkConsistency reports a step of a real algorithm that has no line', () => {
+    const problems = checkConsistency(trace(linelessDef(), { values: [2, 1] }));
+    expect(problems).toEqual(['step 1: has no line']);
+  });
+
+  test('checkConsistency reports a line index equal to the pseudocode length', () => {
+    const problems = checkConsistency(trace(pastEndDef(), { values: [2, 1] }));
+    expect(problems).toEqual([
+      'step 2: line 2 is not in the pseudocode (2 lines)',
+      'step 3: line 2 is not in the pseudocode (2 lines)',
+    ]);
+  });
+
+  test('checkConsistency reports a negative line', () => {
+    const problems = broken((t) => {
+      stepAt(t, 1).line = -1;
+    });
+    expect(problems).toEqual([
+      'step 1: line -1 is not in the pseudocode (4 lines)',
+    ]);
+  });
+
+  test('checkConsistency does not ask the init step for a line', () => {
+    const problems = broken((t) => {
+      delete stepAt(t, 0).line;
+    });
+    expect(problems).toEqual([]);
   });
 });

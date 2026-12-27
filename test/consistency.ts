@@ -118,18 +118,19 @@ function applyOperation(
 
 function checkMarks(step: Step, at: string, problems: string[]) {
   const { marks, state } = step;
-  const inBounds = (target: string, pos: number | string) => {
+  // NOTE: A pointer may sit one slot past either end, where a loop that ran off the array leaves its index.
+  const inBounds = (target: string, pos: number | string, slack: number) => {
     const items = itemsOf(state, target);
     return (
       items !== undefined &&
       typeof pos === 'number' &&
       Number.isInteger(pos) &&
-      pos >= 0 &&
-      pos < items.length
+      pos >= -slack &&
+      pos < items.length + slack
     );
   };
   for (const [name, p] of Object.entries(marks.pointers)) {
-    if (!inBounds(p.target, p.at)) {
+    if (!inBounds(p.target, p.at, 1)) {
       problems.push(`${at}: pointer '${name}' is out of bounds`);
     }
   }
@@ -148,7 +149,7 @@ function checkMarks(step: Step, at: string, problems: string[]) {
   }
   for (const [name, list] of Object.entries(marks.tags)) {
     for (const tag of list) {
-      if (!inBounds(tag.target, tag.at)) {
+      if (!inBounds(tag.target, tag.at, 0)) {
         problems.push(`${at}: tag '${name}' is out of bounds`);
       }
     }
@@ -235,6 +236,18 @@ function checkShape(trace: Trace, problems: string[]) {
   }
 }
 
+function checkLine(trace: Trace, step: Step, at: string, problems: string[]) {
+  const { line } = step;
+  const length = trace.algorithm.pseudocode.length;
+  if (line === undefined) {
+    problems.push(`${at}: has no line`);
+  } else if (!Number.isInteger(line) || line < 0 || line >= length) {
+    problems.push(
+      `${at}: line ${line} is not in the pseudocode (${length} lines)`,
+    );
+  }
+}
+
 export function checkConsistency(trace: Trace): string[] {
   const problems: string[] = [];
   checkShape(trace, problems);
@@ -263,6 +276,7 @@ export function checkConsistency(trace: Trace): string[] {
     }
     trackIds(next, at, seen, problems);
     checkMarks(next, at, problems);
+    checkLine(trace, next, at, problems);
     if (!sawSet && JSON.stringify(sortedIds(next.state)) !== initialIds) {
       problems.push(`${at}: ids are not a permutation of the initial ids`);
     }

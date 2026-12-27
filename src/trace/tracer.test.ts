@@ -334,6 +334,75 @@ describe('marks and Steps', () => {
   });
 });
 
+describe('index(name, target, at)', () => {
+  test('t.index sets the variable and the pointer to the same value', () => {
+    const recordedTrace = run([1, 2, 3], (t) => {
+      t.index('i', 'a', 1);
+      t.step();
+    });
+    const marks = recordedTrace.steps[1].marks;
+    expect({ vars: marks.vars, pointers: marks.pointers }).toEqual({
+      vars: { i: 1 },
+      pointers: { i: { target: 'a', at: 1 } },
+    });
+  });
+
+  test('t.index accepts -1 and n, the slots just outside the array', () => {
+    const recordedTrace = run([1, 2, 3], (t) => {
+      t.index('i', 'a', -1);
+      t.step();
+      t.index('i', 'a', 3);
+      t.step();
+    });
+    const marks = recordedTrace.steps.slice(1, 3).map((s) => ({
+      vars: s.marks.vars,
+      pointers: s.marks.pointers,
+    }));
+    expect(marks).toEqual([
+      { vars: { i: -1 }, pointers: { i: { target: 'a', at: -1 } } },
+      { vars: { i: 3 }, pointers: { i: { target: 'a', at: 3 } } },
+    ]);
+  });
+
+  test('t.index refuses a position further out and leaves the variable unset', () => {
+    const recordedTrace = run([1, 2, 3], (t) => {
+      expect(() => t.index('i', 'a', 4)).toThrow(RangeError);
+      t.step();
+    });
+    expect(recordedTrace.steps[1].marks).toEqual({
+      pointers: {},
+      ranges: {},
+      tags: {},
+      vars: {},
+    });
+  });
+
+  test('a variable and its pointer keep their value until a line changes them', () => {
+    const recordedTrace = run([1, 2, 3], (t) => {
+      t.index('i', 'a', 2);
+      t.step();
+      t.step();
+    });
+    const kept = recordedTrace.steps.slice(1).map((s) => ({
+      vars: s.marks.vars,
+      pointers: s.marks.pointers,
+    }));
+    const expected = {
+      vars: { i: 2 },
+      pointers: { i: { target: 'a', at: 2 } },
+    };
+    expect(kept).toEqual([expected, expected, expected]);
+  });
+
+  test('pointer() still sets a pointer without setting a variable', () => {
+    const recordedTrace = run([1, 2, 3], (t) => {
+      t.pointer('i', 'a', 1);
+      t.step();
+    });
+    expect(recordedTrace.steps[1].marks.vars).toEqual({});
+  });
+});
+
 describe('marks and State lengths', () => {
   test('marks are bounds-checked against the live length of the structure', () => {
     expect(() => run([1, 2], (t) => t.pointer('i', 'a', 3))).toThrow(

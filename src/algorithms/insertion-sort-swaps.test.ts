@@ -82,6 +82,9 @@ test('insertion-sort-swaps points each step of [2, 1] at the pseudocode line it 
     0,
     1,
     2,
+    0,
+    1,
+    2,
     3,
     4,
     2,
@@ -93,9 +96,23 @@ test('insertion-sort-swaps points each step of [2, 1] at the pseudocode line it 
 test('insertion-sort-swaps carries the key pointer with its item and ends with the whole array sorted', () => {
   const recordedTrace = trace(insertionSortSwapsDef, { values: [2, 1] });
   const keys = recordedTrace.steps.map((step) => step.marks.pointers.key?.at);
-  expect(keys).toEqual([undefined, undefined, 1, 1, 0, 0, 0, 0, 0]);
+  expect(keys).toEqual([
+    undefined,
+    undefined,
+    0,
+    0,
+    undefined,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ]);
   const finalStep = recordedTrace.steps[recordedTrace.steps.length - 1];
   expect(finalStep?.marks.ranges).toEqual({
     sorted: { target: 'a', from: 0, to: 2 },
+    unsorted: { target: 'a', from: 2, to: 2 },
   });
 });

@@ -37,6 +37,10 @@ One element of an array structure: a value with an id that follows it through sw
 Something drawn over the structures to point a part out: a pointer, a range, a tag or a variable.
 _Avoid_: Highlight, annotation
 
+**Explanation**:
+The plain-words account of an algorithm's general idea and why it works, shown under its title and above the player. It stays the same on every step.
+_Avoid_: Description, summary, intro
+
 **Note**:
 A short explanation attached to a single step, such as "9 > 4, swap".
 _Avoid_: Caption, comment
@@ -61,6 +65,10 @@ _Avoid_: Limit, budget
 
 **Edge case**:
 A named input an algorithm declares, such as "Empty" or "Palindrome". The input form offers each one as a button, and the test contract always runs it.
+
+**Clarifying question**:
+A question and answer an algorithm declares about a case the page leaves unclear, such as duplicate values or several valid answers. The page shows them in a collapsible section beside Input and Complexity.
+_Avoid_: FAQ
 
 **Test contract**:
 The five checks every algorithm passes: correct result, consistent trace, guarantees, bounds, and a mutation score of at least 80%.

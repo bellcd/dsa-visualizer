@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import { bubbleSortEarlyExitDef } from '../algorithms/bubble-sort-early-exit.js';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
 import { trace } from '../trace/index.js';
 import { renderStep } from './render-step.js';
@@ -62,13 +63,19 @@ test('renderStep tracks items by id', () => {
 test('renderStep draws a labeled arrow under each pointer item', () => {
   const html = markupAt(1);
   expect(html).toContain(
-    '<g class="pointer" data-pointer="i" data-at="0" data-x="60">',
+    '<g class="pointer pointer-0" data-pointer="i" data-at="0" data-x="60">',
   );
   expect(html).toContain(
     '<text class="pointer-label" x="60" y="340" text-anchor="middle">i</text>',
   );
   expect(html).toContain(
     '<text class="pointer-label" x="132" y="340" text-anchor="middle">j</text>',
+  );
+});
+
+test('renderStep colours each pointer by the order its name first appears in the trace', () => {
+  expect(markupAt(1)).toContain(
+    '<g class="pointer pointer-1" data-pointer="j" data-at="1" data-x="132">',
   );
 });
 
@@ -85,14 +92,14 @@ function withPointerAt(at: number) {
 test('renderStep draws a pointer one past the end in a slot outside the array, marked out of bounds', () => {
   const html = renderToStaticMarkup(renderStep(withPointerAt(5), 0));
   expect(html).toContain(
-    '<g class="pointer out-of-bounds" data-pointer="i" data-at="5" data-x="402">',
+    '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="5" data-x="396">',
   );
 });
 
 test('renderStep draws a pointer before the start in a slot outside the array, marked out of bounds', () => {
   const html = renderToStaticMarkup(renderStep(withPointerAt(-1), 0));
   expect(html).toContain(
-    '<g class="pointer out-of-bounds" data-pointer="i" data-at="-1" data-x="6">',
+    '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="-1" data-x="12">',
   );
 });
 
@@ -117,14 +124,14 @@ function withPointerAtOf64(at: number) {
 test('renderStep keeps a pointer one past the end of 64 items inside the viewBox', () => {
   const html = renderToStaticMarkup(renderStep(withPointerAtOf64(64), 0));
   expect(html).toContain(
-    '<g class="pointer out-of-bounds" data-pointer="i" data-at="64" data-x="620.625">',
+    '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="64" data-x="620.625">',
   );
 });
 
 test('renderStep keeps a pointer before the start of 64 items inside the viewBox', () => {
   const html = renderToStaticMarkup(renderStep(withPointerAtOf64(-1), 0));
   expect(html).toContain(
-    '<g class="pointer out-of-bounds" data-pointer="i" data-at="-1" data-x="19.375">',
+    '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="-1" data-x="19.375">',
   );
 });
 
@@ -156,13 +163,13 @@ test('renderStep stacks the labels of pointers on one item', () => {
   );
 });
 
-test('renderStep draws a labeled band behind the bars for a range', () => {
+test('renderStep draws a band behind the bars for a range, with its label centered above it', () => {
   const html = markupAt(3);
   expect(html).toContain(
-    '<rect class="range-band band-0" x="24" y="8" width="144" height="268"></rect>',
+    '<rect class="range-band band-0" data-range="sorted" x="24" y="56" width="144" height="220"></rect>',
   );
   expect(html).toContain(
-    '<text class="range-label" x="28" y="20" text-anchor="start">sorted</text>',
+    '<text class="range-label band-0" data-range="sorted" x="96" y="52" text-anchor="middle">sorted</text>',
   );
   expect(html.indexOf('range-band')).toBeLessThan(html.indexOf('bar-fill'));
 });
@@ -182,41 +189,84 @@ test('renderStep tints each range by its name across the trace', () => {
     })),
   };
   const html = renderToStaticMarkup(renderStep(twoRanges, 0));
-  expect(html).toContain('<rect class="range-band band-0" x="24"');
-  expect(html).toContain('<rect class="range-band band-1" x="240"');
+  expect(html).toContain(
+    '<rect class="range-band band-0" data-range="left" x="24"',
+  );
+  expect(html).toContain(
+    '<rect class="range-band band-1" data-range="right" x="240"',
+  );
 });
 
 function withRanges(
   ranges: Record<string, { target: string; from: number; to: number }>,
+  source = demoTrace,
 ) {
-  const trace = {
-    ...demoTrace,
-    steps: demoTrace.steps.map((step) => ({
+  const withMarks = {
+    ...source,
+    steps: source.steps.map((step) => ({
       ...step,
       marks: { ...step.marks, ranges },
     })),
   };
-  return renderToStaticMarkup(renderStep(trace, 0));
+  return renderToStaticMarkup(renderStep(withMarks, 0));
 }
 
-test('renderStep draws an empty range as a thin marker at its edge', () => {
-  const html = withRanges({ none: { target: 'a', from: 2, to: 2 } });
+test('renderStep draws an empty range at the start as a thin line with its label centered on it', () => {
+  const html = withRanges({ none: { target: 'a', from: 0, to: 0 } });
   expect(html).toContain(
-    '<rect class="range-band band-0 empty" x="166" y="8" width="4" height="268"></rect>',
+    '<rect class="range-band band-0 empty" data-range="none" x="22" y="56" width="4" height="220"></rect>',
   );
-  expect(html).toContain('>none</text>');
+  expect(html).toContain(
+    '<text class="range-label band-0" data-range="none" x="24" y="52" text-anchor="middle">none</text>',
+  );
 });
 
-test('renderStep anchors a range label on the side of the array the range is on', () => {
-  const html = withRanges({
-    left: { target: 'a', from: 0, to: 0 },
-    right: { target: 'a', from: 5, to: 5 },
-  });
+test('renderStep draws an empty range at the end as a thin line with its label centered on it', () => {
+  const html = withRanges({ none: { target: 'a', from: 5, to: 5 } });
   expect(html).toContain(
-    '<text class="range-label" x="28" y="20" text-anchor="start">left</text>',
+    '<rect class="range-band band-0 empty" data-range="none" x="382" y="56" width="4" height="220"></rect>',
   );
   expect(html).toContain(
-    '<text class="range-label" x="380" y="36" text-anchor="end">right</text>',
+    '<text class="range-label band-0" data-range="none" x="384" y="52" text-anchor="middle">none</text>',
+  );
+});
+
+test('renderStep draws an empty range line after the bands, on top of them', () => {
+  const html = withRanges({
+    none: { target: 'a', from: 2, to: 2 },
+    all: { target: 'a', from: 0, to: 5 },
+  });
+  expect(html.indexOf('data-range="all"')).toBeLessThan(
+    html.indexOf('data-range="none"'),
+  );
+});
+
+test('renderStep keeps a wide label inside the drawing next to the edge of a one-item array', () => {
+  const html = withRanges(
+    {
+      unsorted: { target: 'a', from: 0, to: 0 },
+      sorted: { target: 'a', from: 1, to: 1 },
+    },
+    trace(bubbleSortEarlyExitDef, { values: [5] }),
+  );
+  expect(html).toContain(
+    '<text class="range-label band-1" data-range="unsorted" x="36" y="52" text-anchor="middle">unsorted</text>',
+  );
+  expect(html).toContain(
+    '<text class="range-label band-0" data-range="sorted" x="96" y="36" text-anchor="middle">sorted</text>',
+  );
+});
+
+test('renderStep moves the second of two overlapping range labels up a row', () => {
+  const html = withRanges({
+    outer: { target: 'a', from: 0, to: 5 },
+    inner: { target: 'a', from: 1, to: 4 },
+  });
+  expect(html).toContain(
+    '<text class="range-label band-1" data-range="outer" x="204" y="52" text-anchor="middle">outer</text>',
+  );
+  expect(html).toContain(
+    '<text class="range-label band-0" data-range="inner" x="204" y="36" text-anchor="middle">inner</text>',
   );
 });
 

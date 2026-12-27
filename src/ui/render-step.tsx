@@ -12,8 +12,11 @@ import {
   isOffEnd,
   layoutStep,
   PADDING,
+  placeRangeLabels,
+  pointerLabelX,
   pointerX,
   RANGE_LABEL_HEIGHT,
+  RANGE_LABEL_ROWS,
   ROW_HEIGHT,
   slotX,
   WIDTH,
@@ -23,6 +26,7 @@ import { traceFacts } from './trace-facts.js';
 const TAG_PALETTE_SIZE = 6;
 const POINTER_LABEL_LINE = 14;
 const BAND_PALETTE_SIZE = 4;
+const POINTER_PALETTE_SIZE = 5;
 const EMPTY_RANGE_WIDTH = 4;
 
 function tagClass(allTags: string[], tag: string): string {
@@ -38,40 +42,58 @@ function Ranges(props: {
   const ranges = Object.entries(marks.ranges).filter(
     ([, range]) => range.target === layout.name,
   );
+  const bandTop = layout.top + RANGE_LABEL_HEIGHT * RANGE_LABEL_ROWS;
+  const bandHeight = layout.height - RANGE_LABEL_HEIGHT * RANGE_LABEL_ROWS;
+  const placements = placeRangeLabels(
+    layout,
+    ranges.map(([label, range]) => ({ label, ...range })),
+  );
+  const bands = ranges.map(([label, range]) => {
+    const empty = range.to <= range.from;
+    const left = slotX(layout, range.from);
+    const right = slotX(layout, Math.max(range.from, range.to));
+    const bandClasses = [
+      'range-band',
+      `band-${allRanges.indexOf(label) % BAND_PALETTE_SIZE}`,
+    ];
+    if (empty) bandClasses.push('empty');
+    return {
+      label,
+      empty,
+      className: bandClasses.join(' '),
+      x: empty ? left - EMPTY_RANGE_WIDTH / 2 : left,
+      width: empty ? EMPTY_RANGE_WIDTH : right - left,
+    };
+  });
+  const drawnBands = [
+    ...bands.filter((band) => !band.empty),
+    ...bands.filter((band) => band.empty),
+  ];
   return (
     <g className="ranges">
-      {ranges.map(([label, range], row) => {
-        const empty = range.to <= range.from;
-        const left = slotX(layout, range.from);
-        const right = slotX(layout, Math.max(range.from, range.to));
-        const x = empty ? left - EMPTY_RANGE_WIDTH / 2 : left;
-        const width = empty ? EMPTY_RANGE_WIDTH : right - left;
-        const leftHalf = range.from + range.to <= layout.items.length;
-        const bandClasses = [
-          'range-band',
-          `band-${allRanges.indexOf(label) % BAND_PALETTE_SIZE}`,
-        ];
-        if (empty) bandClasses.push('empty');
-        return (
-          <g key={label} className="range" data-range={label}>
-            <rect
-              className={bandClasses.join(' ')}
-              x={x}
-              y={layout.top}
-              width={width}
-              height={layout.height}
-            />
-            <text
-              className="range-label"
-              x={leftHalf ? left + 4 : right - 4}
-              y={layout.top + RANGE_LABEL_HEIGHT * (row + 1) - 4}
-              textAnchor={leftHalf ? 'start' : 'end'}
-            >
-              {label}
-            </text>
-          </g>
-        );
-      })}
+      {drawnBands.map((band) => (
+        <rect
+          key={band.label}
+          className={band.className}
+          data-range={band.label}
+          x={band.x}
+          y={bandTop}
+          width={band.width}
+          height={bandHeight}
+        />
+      ))}
+      {placements.map(({ label, x, row }) => (
+        <text
+          key={label}
+          className={`range-label band-${allRanges.indexOf(label) % BAND_PALETTE_SIZE}`}
+          data-range={label}
+          x={x}
+          y={bandTop - RANGE_LABEL_HEIGHT * row - 4}
+          textAnchor="middle"
+        >
+          {label}
+        </text>
+      ))}
     </g>
   );
 }
@@ -155,8 +177,12 @@ function Indices(props: { layout: ArrayLayout }) {
   );
 }
 
-function Pointers(props: { layout: ArrayLayout; marks: Marks }) {
-  const { layout, marks } = props;
+function Pointers(props: {
+  layout: ArrayLayout;
+  marks: Marks;
+  allPointers: string[];
+}) {
+  const { layout, marks, allPointers } = props;
   const { arrowY } = layout;
   const sharingSlot = new Map<number, number>();
   const placed = Object.entries(marks.pointers).flatMap(([label, pointer]) => {
@@ -171,11 +197,15 @@ function Pointers(props: { layout: ArrayLayout; marks: Marks }) {
     <g className="pointers">
       {placed.map(({ label, index, stack }) => {
         const centerX = pointerX(layout, index);
-        const offEnd = isOffEnd(layout, index);
+        const classes = [
+          'pointer',
+          `pointer-${allPointers.indexOf(label) % POINTER_PALETTE_SIZE}`,
+        ];
+        if (isOffEnd(layout, index)) classes.push('out-of-bounds');
         return (
           <g
             key={label}
-            className={offEnd ? 'pointer out-of-bounds' : 'pointer'}
+            className={classes.join(' ')}
             data-pointer={label}
             data-at={index}
             data-x={centerX}
@@ -186,7 +216,7 @@ function Pointers(props: { layout: ArrayLayout; marks: Marks }) {
             />
             <text
               className="pointer-label"
-              x={centerX}
+              x={pointerLabelX(layout, index, label)}
               y={arrowY + ARROW_HEIGHT + 6 + stack * POINTER_LABEL_LINE}
               textAnchor="middle"
             >
@@ -337,7 +367,11 @@ function StepView(props: { trace: Trace; stepIndex: number }) {
           />
           <Bars layout={layout} step={step} allTags={allTags} />
           <Indices layout={layout} />
-          <Pointers layout={layout} marks={step.marks} />
+          <Pointers
+            layout={layout}
+            marks={step.marks}
+            allPointers={facts.pointerNames}
+          />
         </g>
       ))}
       <Legend step={step} allTags={allTags} y={legendY} />

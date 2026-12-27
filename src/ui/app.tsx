@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AlgorithmGroup, AnyAlgorithmDef } from '../algorithms/index.js';
+import { ClarifyingQuestionsDrawer } from './clarifying-questions.js';
 import { ComplexityPanel } from './complexity.js';
 import {
   type FormTexts,
@@ -233,6 +234,11 @@ export function App(props: AppProps) {
         <header className="page-header">
           <p className="eyebrow">Algorithm</p>
           <h1>{def?.name ?? 'DSA visualizer'}</h1>
+          {def?.explanation?.map((paragraph) => (
+            <p key={paragraph} className="explanation">
+              {paragraph}
+            </p>
+          ))}
         </header>
         {player === null ? null : <div className="stage">{player}</div>}
         <div className="drawers">
@@ -242,6 +248,7 @@ export function App(props: AppProps) {
             </summary>
             {form}
           </details>
+          <ClarifyingQuestionsDrawer questions={def?.clarifyingQuestions} />
           {complexity === null ? null : (
             <details className="drawer" open>
               <summary>

@@ -4,11 +4,15 @@ type Input = { values: number[] };
 
 function insertionSortSwaps(t: ArrayTracer): number[] {
   const a = t.array('a');
+  const n = a.length;
+  t.setVar('n', n);
 
-  for (let i = 1; ; i++) {
+  for (let i = 0; ; i++) {
+    t.index('i', 'a', i);
+    t.range('sorted', 'a', 0, i);
+    t.range('unsorted', 'a', i, n);
     t.line(0);
-    t.range('sorted', 'a', 0, Math.min(i, a.length));
-    if (i >= a.length) {
+    if (i >= n) {
       t.step();
       break;
     }
@@ -16,8 +20,9 @@ function insertionSortSwaps(t: ArrayTracer): number[] {
     t.step();
 
     let j = i;
-    t.line(1);
+    t.index('j', 'a', j);
     t.pointer('key', 'a', j);
+    t.line(1);
     t.step();
 
     for (;;) {
@@ -35,6 +40,7 @@ function insertionSortSwaps(t: ArrayTracer): number[] {
 
       t.line(4);
       j--;
+      t.index('j', 'a', j);
       t.step();
     }
   }
@@ -44,8 +50,13 @@ function insertionSortSwaps(t: ArrayTracer): number[] {
 export const insertionSortSwapsDef: AlgorithmDef<Input, number[]> = {
   id: 'insertion-sort-swaps',
   name: 'Insertion sort, adjacent swaps',
+  explanation: [
+    'Insertion sort splits the array into a sorted part on the left and an unsorted part on the right. The sorted part starts empty.',
+    'Each pass takes the first item of the unsorted part and moves it left, one swap at a time, past every neighbor that is larger. It stops when the neighbor to its left is not larger, or when it reaches the front. The item is then in its place, so the sorted part grows by one.',
+    'Nearly sorted input is quick: most items are already in place, so they stop after a single compare and make no swaps.',
+  ],
   pseudocode: [
-    'for i from 1 to n - 1',
+    'for i from 0 to n - 1',
     '  j = i',
     '  while j > 0 and a[j - 1] > a[j]',
     '    swap a[j - 1], a[j]',
@@ -57,7 +68,7 @@ export const insertionSortSwapsDef: AlgorithmDef<Input, number[]> = {
       {
         label: 'Best case',
         bigO: 'O(n)',
-        why: 'On sorted input every while check fails at once, so each of the n - 1 passes does one compare and no swaps.',
+        why: 'On sorted input every while check fails at once, so each pass after the first does one compare and no swaps. The first pass has no left neighbor and does none.',
       },
       {
         label: 'Worst case',
@@ -79,6 +90,13 @@ export const insertionSortSwapsDef: AlgorithmDef<Input, number[]> = {
     ],
     terms: [{ symbol: 'n', meaning: 'the number of items in the array' }],
   },
+  clarifyingQuestions: [
+    {
+      question: 'Do equal values keep their original order?',
+      answer:
+        'Yes. It only swaps an item with a strictly larger left neighbor, so equal values never pass each other.',
+    },
+  ],
   edgeCases: [
     { name: 'Empty', input: { values: [] } },
     { name: 'One item', input: { values: [7] } },

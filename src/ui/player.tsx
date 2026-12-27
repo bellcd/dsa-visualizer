@@ -54,21 +54,16 @@ function readPositions(stage: HTMLElement): Map<string, Placed> {
       x: pointer.getAttribute('data-x'),
     });
   }
-  for (const range of stage.querySelectorAll('.range')) {
-    const name = range.getAttribute('data-range');
-    const band = range.querySelector('.range-band');
-    const label = range.querySelector('.range-label');
-    if (band !== null) {
-      place(placed, ['range', name], band, {
-        x: band.getAttribute('x'),
-        width: band.getAttribute('width'),
-      });
-    }
-    if (label !== null) {
-      place(placed, ['range-label', name], label, {
-        x: label.getAttribute('x'),
-      });
-    }
+  for (const band of stage.querySelectorAll('.range-band')) {
+    place(placed, ['range', band.getAttribute('data-range')], band, {
+      x: band.getAttribute('x'),
+      width: band.getAttribute('width'),
+    });
+  }
+  for (const label of stage.querySelectorAll('.range-label')) {
+    place(placed, ['range-label', label.getAttribute('data-range')], label, {
+      x: label.getAttribute('x'),
+    });
   }
   return placed;
 }
