@@ -202,50 +202,43 @@ form[aria-label="Input"] {
   font-weight: 500;
 }
 
-/* ---------- Player ---------- */
-
-section[aria-label="Player"] {
-  position: relative;
-}
-
 .controls {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 16px;
+  padding: 10px 16px;
+}
+
+.controls .buttons {
+  display: flex;
   gap: 8px;
-  margin-top: 16px;
 }
 
 .controls button {
+  min-height: 40px;
   background: var(--glass);
 }
 
 .controls .play {
-  width: 64px;
-  height: 64px;
-  padding: 0;
+  min-width: 72px;
   border: 0;
-  border-radius: 50%;
   background: linear-gradient(135deg, var(--brand), var(--brand-2));
-  box-shadow: 0 10px 24px -8px var(--brand);
   color: #fff;
 }
 
+.controls input[type="range"] {
+  flex: 1 1 120px;
+  min-width: 0;
+  accent-color: var(--brand);
+}
+
 .controls output {
-  position: absolute;
-  right: 0;
   color: var(--muted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
-section[aria-label="Player"] > input[type="range"] {
-  width: 100%;
-  margin: 14px 0 8px;
-  accent-color: var(--brand);
-}
-
-section[aria-label="Player"] > label {
+.controls label {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -631,10 +624,25 @@ svg.step {
   }
   .controls {
     flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 6px 12px;
+  }
+  .controls .buttons {
+    flex-basis: 100%;
+  }
+  .controls .buttons button {
+    flex: 1 1 0;
+    padding: 8px 6px;
   }
   .controls output {
-    position: static;
-    flex-basis: 100%;
-    text-align: center;
+    order: 1;
+  }
+  .controls input[type="range"] {
+    order: 2;
+    flex: 1 1 80px;
+    margin: 0;
+  }
+  .controls label {
+    order: 3;
   }
 }
