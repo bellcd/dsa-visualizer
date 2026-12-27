@@ -1,5 +1,9 @@
 import type { Step } from '../trace/index.js';
 
+function slot(target: string, index: number): string {
+  return `${target}[${index}]`;
+}
+
 function valueAt(step: Step, target: string, index: number): number {
   const structure = step.state[target];
   if (structure === undefined || structure.kind !== 'array') {
@@ -10,10 +14,6 @@ function valueAt(step: Step, target: string, index: number): number {
     throw new RangeError(`${slot(target, index)} is out of range`);
   }
   return item.value;
-}
-
-function slot(target: string, index: number): string {
-  return `${target}[${index}]`;
 }
 
 function comparison(result: -1 | 0 | 1): string {

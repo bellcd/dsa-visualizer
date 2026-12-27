@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { binarySearchDef } from '../src/algorithms/binary-search.js';
+import { trace } from '../src/trace/index.js';
 
 test('picker lists the algorithms and the demo-swap fixture under ?fixtures', async ({
   page,
@@ -33,13 +35,18 @@ test('picker hides the fixtures without ?fixtures', async ({ page }) => {
 test('picking an algorithm in the dropdown switches to it', async ({
   page,
 }) => {
+  const { defaultInput } = binarySearchDef;
+  if (defaultInput === undefined) throw new Error('No default input');
+  const stepCount = trace(binarySearchDef, defaultInput, 1).steps.length;
+  const label = `Binary search, step 1 of ${stepCount}`;
   await page.goto('/');
   await page
     .getByRole('combobox', { name: 'Algorithm' })
     .selectOption({ label: 'Binary search' });
-  await expect(
-    page.getByRole('group', { name: /^Binary search, step 1 of \d+$/ }),
-  ).toBeVisible();
+  await expect(page.getByRole('group', { name: label })).toHaveAttribute(
+    'aria-label',
+    label,
+  );
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Binary search',
   );
