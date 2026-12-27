@@ -19,6 +19,7 @@
     "check-no-npx": "node scripts/check-no-npx.js",
     "prepare": "husky || true",
     "dev": "vite",
+    "prototype": "vite --open '/?variant=A'",
     "build": "vite build",
     "test:e2e": "playwright test"
   },
