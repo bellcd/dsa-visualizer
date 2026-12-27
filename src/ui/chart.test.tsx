@@ -8,7 +8,9 @@ import { Chart } from './chart.js';
 const demoTrace = trace(demoSwapDef, { values: [5, 2, -8, 1, 12] });
 
 function markupAt(index: number): string {
-  return renderToStaticMarkup(<Chart trace={demoTrace} stepIndex={index} />);
+  return renderToStaticMarkup(
+    <Chart trace={demoTrace} stepIndex={index} phone={false} />,
+  );
 }
 
 test('Chart labels each bar with its value, in slot order', () => {
@@ -91,7 +93,7 @@ function withPointerAt(at: number) {
 
 test('Chart draws a pointer one past the end in a slot outside the array, marked out of bounds', () => {
   const html = renderToStaticMarkup(
-    <Chart trace={withPointerAt(5)} stepIndex={0} />,
+    <Chart trace={withPointerAt(5)} stepIndex={0} phone={false} />,
   );
   expect(html).toContain(
     '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="5" data-x="396">',
@@ -100,7 +102,7 @@ test('Chart draws a pointer one past the end in a slot outside the array, marked
 
 test('Chart draws a pointer before the start in a slot outside the array, marked out of bounds', () => {
   const html = renderToStaticMarkup(
-    <Chart trace={withPointerAt(-1)} stepIndex={0} />,
+    <Chart trace={withPointerAt(-1)} stepIndex={0} phone={false} />,
   );
   expect(html).toContain(
     '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="-1" data-x="12">',
@@ -127,7 +129,7 @@ function withPointerAtOf64(at: number) {
 
 test('Chart keeps a pointer one past the end of 64 items inside the viewBox', () => {
   const html = renderToStaticMarkup(
-    <Chart trace={withPointerAtOf64(64)} stepIndex={0} />,
+    <Chart trace={withPointerAtOf64(64)} stepIndex={0} phone={false} />,
   );
   expect(html).toContain(
     '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="64" data-x="620.625">',
@@ -136,7 +138,7 @@ test('Chart keeps a pointer one past the end of 64 items inside the viewBox', ()
 
 test('Chart keeps a pointer before the start of 64 items inside the viewBox', () => {
   const html = renderToStaticMarkup(
-    <Chart trace={withPointerAtOf64(-1)} stepIndex={0} />,
+    <Chart trace={withPointerAtOf64(-1)} stepIndex={0} phone={false} />,
   );
   expect(html).toContain(
     '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="-1" data-x="19.375">',
@@ -145,7 +147,7 @@ test('Chart keeps a pointer before the start of 64 items inside the viewBox', ()
 
 test('Chart does not mark an in-bounds pointer out of bounds', () => {
   const html = renderToStaticMarkup(
-    <Chart trace={withPointerAt(4)} stepIndex={0} />,
+    <Chart trace={withPointerAt(4)} stepIndex={0} phone={false} />,
   );
   expect(html).not.toContain('out-of-bounds');
 });
@@ -164,7 +166,9 @@ test('Chart stacks the labels of pointers on one item', () => {
       },
     })),
   };
-  const html = renderToStaticMarkup(<Chart trace={stacked} stepIndex={0} />);
+  const html = renderToStaticMarkup(
+    <Chart trace={stacked} stepIndex={0} phone={false} />,
+  );
   expect(html).toContain(
     '<text class="pointer-label" x="276" y="340" text-anchor="middle">i</text>',
   );
@@ -198,7 +202,9 @@ test('Chart tints each range by its name across the trace', () => {
       },
     })),
   };
-  const html = renderToStaticMarkup(<Chart trace={twoRanges} stepIndex={0} />);
+  const html = renderToStaticMarkup(
+    <Chart trace={twoRanges} stepIndex={0} phone={false} />,
+  );
   expect(html).toContain(
     '<rect class="range-band band-0" data-range="left" x="24"',
   );
@@ -218,7 +224,9 @@ function withRanges(
       marks: { ...step.marks, ranges },
     })),
   };
-  return renderToStaticMarkup(<Chart trace={withMarks} stepIndex={0} />);
+  return renderToStaticMarkup(
+    <Chart trace={withMarks} stepIndex={0} phone={false} />,
+  );
 }
 
 test('Chart draws an empty range at the start as a thin line with its label centered on it', () => {
@@ -321,7 +329,9 @@ test('Chart flashes the item of a set', () => {
 
 test('Chart throws for a step index outside the trace', () => {
   expect(() =>
-    renderToStaticMarkup(<Chart trace={demoTrace} stepIndex={7} />),
+    renderToStaticMarkup(
+      <Chart trace={demoTrace} stepIndex={7} phone={false} />,
+    ),
   ).toThrow('Step 7 is out of range');
 });
 
@@ -331,3 +341,74 @@ function outlineX(html: string, kind: string, y: string): number {
   );
   return Number(match?.[1]);
 }
+
+function phoneMarkup(marks: {
+  pointers?: Record<string, { target: string; at: number }>;
+}) {
+  const withMarks = {
+    ...demoTrace,
+    steps: demoTrace.steps.map((step) => ({
+      ...step,
+      marks: { ...step.marks, ...marks },
+    })),
+  };
+  return renderToStaticMarkup(
+    <Chart trace={withMarks} stepIndex={0} phone={true} />,
+  );
+}
+
+function textY(html: string, className: string, content: string): number {
+  const match = new RegExp(
+    `<text class="${className}"[^>]* y="([^"]+)"[^>]*>${content}</text>`,
+  ).exec(html);
+  if (match?.[1] === undefined) throw new Error(`No ${className} ${content}`);
+  return Number(match[1]);
+}
+
+const PHONE_INDEX_FONT_SIZE = 21;
+const PHONE_LABEL_FONT_SIZE = 22;
+const LINE_HEIGHT_RATIO = 1.2;
+
+test('Chart on a phone leaves a negative value label room above the index below it', () => {
+  const html = phoneMarkup({});
+  const gap = textY(html, 'index-label', '2') - textY(html, 'bar-label', '-8');
+  expect(gap).toBeGreaterThanOrEqual(PHONE_INDEX_FONT_SIZE * LINE_HEIGHT_RATIO);
+});
+
+test('Chart on a phone leaves a full line between the labels of pointers on one item', () => {
+  const html = phoneMarkup({
+    pointers: { i: { target: 'a', at: 3 }, j: { target: 'a', at: 3 } },
+  });
+  const gap =
+    textY(html, 'pointer-label', 'j') - textY(html, 'pointer-label', 'i');
+  expect(gap).toBeGreaterThanOrEqual(PHONE_LABEL_FONT_SIZE * LINE_HEIGHT_RATIO);
+});
+
+test('Chart on a phone moves a pointer label that would touch its neighbour to a second row', () => {
+  const html = phoneMarkup({
+    pointers: { left: { target: 'a', at: 0 }, right: { target: 'a', at: 1 } },
+  });
+  const gap =
+    textY(html, 'pointer-label', 'right') -
+    textY(html, 'pointer-label', 'left');
+  expect(gap).toBeGreaterThanOrEqual(PHONE_LABEL_FONT_SIZE * LINE_HEIGHT_RATIO);
+});
+
+test('Chart on a desktop keeps neighbouring pointer labels that fit on one row', () => {
+  const withMarks = {
+    ...demoTrace,
+    steps: demoTrace.steps.map((step) => ({
+      ...step,
+      marks: {
+        ...step.marks,
+        pointers: { i: { target: 'a', at: 0 }, j: { target: 'a', at: 1 } },
+      },
+    })),
+  };
+  const html = renderToStaticMarkup(
+    <Chart trace={withMarks} stepIndex={0} phone={false} />,
+  );
+  expect(textY(html, 'pointer-label', 'j')).toBe(
+    textY(html, 'pointer-label', 'i'),
+  );
+});

@@ -5,25 +5,26 @@ import {
   type Trace,
 } from '../trace/index.js';
 import {
-  ARROW_HALF_WIDTH,
-  ARROW_HEIGHT,
   type ArrayLayout,
+  arrowPoints,
   barGeometry,
+  barLabelY,
   isOffEnd,
+  layoutLegend,
   layoutStep,
   PADDING,
+  placePointers,
   placeRangeLabels,
-  pointerLabelX,
+  pointerLabelY,
   pointerX,
-  RANGE_LABEL_HEIGHT,
-  RANGE_LABEL_ROWS,
+  rangeLabelBlockHeight,
+  rangeLabelY,
   slotX,
   WIDTH,
 } from './step-layout.js';
 import { traceFacts } from './trace-facts.js';
 
 const TAG_PALETTE_SIZE = 6;
-const POINTER_LABEL_LINE = 14;
 const BAND_PALETTE_SIZE = 4;
 const POINTER_PALETTE_SIZE = 5;
 const EMPTY_RANGE_WIDTH = 4;
@@ -41,8 +42,8 @@ function Ranges(props: {
   const ranges = Object.entries(marks.ranges).filter(
     ([, range]) => range.target === layout.name,
   );
-  const bandTop = layout.top + RANGE_LABEL_HEIGHT * RANGE_LABEL_ROWS;
-  const bandHeight = layout.height - RANGE_LABEL_HEIGHT * RANGE_LABEL_ROWS;
+  const bandTop = layout.top + rangeLabelBlockHeight(layout);
+  const bandHeight = layout.height - rangeLabelBlockHeight(layout);
   const placements = placeRangeLabels(
     layout,
     ranges.map(([label, range]) => ({ label, ...range })),
@@ -87,7 +88,7 @@ function Ranges(props: {
           className={`range-label band-${allRanges.indexOf(label) % BAND_PALETTE_SIZE}`}
           data-range={label}
           x={x}
-          y={bandTop - RANGE_LABEL_HEIGHT * row - 4}
+          y={rangeLabelY(layout, row)}
           textAnchor="middle"
         >
           {label}
@@ -106,12 +107,8 @@ function Bars(props: { layout: ArrayLayout; step: Step; allTags: string[] }) {
         const tag = Object.values(step.marks.tags)
           .flat()
           .find((entry) => entry.target === layout.name && entry.at === index);
-        const {
-          x,
-          y,
-          height: barHeight,
-          negative,
-        } = barGeometry(layout, item, index);
+        const bar = barGeometry(layout, item, index);
+        const { x, y, height: barHeight } = bar;
         const highlight = highlights.find((entry) => entry.index === index);
         const classes = ['bar'];
         if (tag !== undefined) classes.push(tagClass(allTags, tag.tag));
@@ -137,7 +134,7 @@ function Bars(props: { layout: ArrayLayout; step: Step; allTags: string[] }) {
             <text
               className="bar-label"
               x={x + layout.barWidth / 2}
-              y={negative ? y + barHeight + 14 : y - 4}
+              y={barLabelY(layout, bar)}
               textAnchor="middle"
             >
               {item.value}
@@ -182,19 +179,9 @@ function Pointers(props: {
   allPointers: string[];
 }) {
   const { layout, marks, allPointers } = props;
-  const { arrowY } = layout;
-  const sharingSlot = new Map<number, number>();
-  const placed = Object.entries(marks.pointers).flatMap(([label, pointer]) => {
-    if (pointer.target !== layout.name || typeof pointer.at !== 'number') {
-      return [];
-    }
-    const stack = sharingSlot.get(pointer.at) ?? 0;
-    sharingSlot.set(pointer.at, stack + 1);
-    return [{ label, index: pointer.at, stack }];
-  });
   return (
     <g className="pointers">
-      {placed.map(({ label, index, stack }) => {
+      {placePointers(layout, marks).map(({ label, index, x, row }) => {
         const centerX = pointerX(layout, index);
         const classes = [
           'pointer',
@@ -209,14 +196,11 @@ function Pointers(props: {
             data-at={index}
             data-x={centerX}
           >
-            <polygon
-              className="arrow"
-              points={`${centerX},${arrowY} ${centerX - ARROW_HALF_WIDTH},${arrowY + 10} ${centerX + ARROW_HALF_WIDTH},${arrowY + 10}`}
-            />
+            <polygon className="arrow" points={arrowPoints(layout, centerX)} />
             <text
               className="pointer-label"
-              x={pointerLabelX(layout, index, label)}
-              y={arrowY + ARROW_HEIGHT + 6 + stack * POINTER_LABEL_LINE}
+              x={x}
+              y={pointerLabelY(layout, row)}
               textAnchor="middle"
             >
               {label}
@@ -228,28 +212,37 @@ function Pointers(props: {
   );
 }
 
-function Legend(props: { step: Step; allTags: string[]; y: number }) {
-  const { step, allTags, y } = props;
+function Legend(props: {
+  step: Step;
+  allTags: string[];
+  y: number;
+  textScale: number;
+}) {
+  const { step, allTags, y, textScale } = props;
   const present = allTags.filter((tag) =>
     Object.values(step.marks.tags).some((entries) =>
       entries.some((entry) => entry.tag === tag),
     ),
   );
+  const { swatchSize, labelOffset, labelBaseline, entryXs } = layoutLegend({
+    tags: present,
+    textScale,
+  });
   return (
     <g className="legend" aria-label="Tag legend">
       {present.map((tag, index) => (
         <g key={tag} className="legend-entry" data-tag={tag}>
           <rect
             className={`legend-swatch ${tagClass(allTags, tag)}`}
-            x={PADDING + index * 120}
+            x={entryXs[index]}
             y={y}
-            width={14}
-            height={14}
+            width={swatchSize}
+            height={swatchSize}
           />
           <text
             className="legend-label"
-            x={PADDING + index * 120 + 20}
-            y={y + 12}
+            x={(entryXs[index] ?? 0) + labelOffset}
+            y={y + labelBaseline}
           >
             {tag}
           </text>
@@ -259,15 +252,23 @@ function Legend(props: { step: Step; allTags: string[]; y: number }) {
   );
 }
 
-export function Chart(props: { trace: Trace; stepIndex: number }) {
-  const { trace, stepIndex } = props;
+export function Chart(props: {
+  trace: Trace;
+  stepIndex: number;
+  phone: boolean;
+}) {
+  const { trace, stepIndex, phone } = props;
   const step = trace.steps[stepIndex];
   if (step === undefined) {
     throw new RangeError(`Step ${stepIndex} is out of range`);
   }
   const facts = traceFacts(trace);
   const allTags = facts.tagNames;
-  const { arrays, legendY, height } = layoutStep({ step, facts });
+  const { arrays, legendY, height, textScale } = layoutStep({
+    step,
+    facts,
+    phone,
+  });
   return (
     // biome-ignore lint/a11y/useSemanticElements: fieldset cannot be an svg root
     <svg
@@ -292,7 +293,7 @@ export function Chart(props: { trace: Trace; stepIndex: number }) {
           />
         </g>
       ))}
-      <Legend step={step} allTags={allTags} y={legendY} />
+      <Legend step={step} allTags={allTags} y={legendY} textScale={textScale} />
     </svg>
   );
 }

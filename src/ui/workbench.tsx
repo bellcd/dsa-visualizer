@@ -34,7 +34,7 @@ export function Workbench(props: {
           </div>
         )}
         <div className="chart-column" ref={stageRef}>
-          <Chart trace={trace} stepIndex={stepIndex} />
+          <Chart trace={trace} stepIndex={stepIndex} phone={phone} />
         </div>
         <div className="variables-column">
           <Variables trace={trace} stepIndex={stepIndex} />
