@@ -150,7 +150,9 @@ export function placeRangeLabels(
     const gap = (RANGE_LABEL_GAP * textScale) / 2;
     const span: [number, number] = [x - halfWidth - gap, x + halfWidth + gap];
     const row = firstFreeRow(taken, span);
-    taken[row]?.push(span);
+    const rowSpans = taken[row];
+    if (rowSpans === undefined) throw new Error(`No range row ${row}`);
+    rowSpans.push(span);
     return { label, x, row };
   });
 }
@@ -219,7 +221,9 @@ export function placePointers(
       taken.push([span]);
       return [{ label, index, x, row: taken.length - 1 }];
     }
-    taken[row]?.push(span);
+    const rowSpans = taken[row];
+    if (rowSpans === undefined) throw new Error(`No pointer row ${row}`);
+    rowSpans.push(span);
     return [{ label, index, x, row }];
   });
 }
