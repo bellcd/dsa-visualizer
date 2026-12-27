@@ -358,11 +358,14 @@ function phoneMarkup(marks: {
 }
 
 function textY(html: string, className: string, content: string): number {
-  const match = new RegExp(
-    `<text class="${className}"[^>]* y="([^"]+)"[^>]*>${content}</text>`,
-  ).exec(html);
-  if (match?.[1] === undefined) throw new Error(`No ${className} ${content}`);
-  return Number(match[1]);
+  const [, ...texts] = html.split(`<text class="${className}"`);
+  for (const text of texts) {
+    const [markup = ''] = text.split('</text>');
+    if (!markup.endsWith(`>${content}`)) continue;
+    const yStart = markup.indexOf(' y="') + ' y="'.length;
+    return Number(markup.slice(yStart, markup.indexOf('"', yStart)));
+  }
+  throw new Error(`No ${className} ${content}`);
 }
 
 const PHONE_INDEX_FONT_SIZE = 21;
