@@ -56,7 +56,7 @@ _Avoid_: Shared
 A mark that belongs to one call, and is gone when the call returns.
 
 **Explanation**:
-The plain-words account of an algorithm's general idea and why it works, shown under its title and above the player. It stays the same on every step.
+The plain-words account of an algorithm's general idea and why it works, shown above the player. It stays the same on every step.
 _Avoid_: Description, summary, intro
 
 **Note**:
