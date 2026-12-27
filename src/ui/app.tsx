@@ -8,8 +8,11 @@ import {
   textsFromInput,
   traceFromTexts,
 } from './input-form.js';
+import { Pseudocode } from './step-panels.js';
+import type { Tab } from './tabs.js';
 import { ThemeToggle } from './theme-toggle.js';
 import { buildSearch, parseUrlState } from './url-state.js';
+import { usePhone } from './use-phone.js';
 import { Workbench } from './workbench.js';
 
 const DEFAULT_SEED = 1;
@@ -123,6 +126,7 @@ export function App(props: AppProps) {
       (initialDef === undefined ? {} : defaultTexts(initialDef, seed)),
   );
   const [stepIndex, setStepIndex] = useState(initial.stepIndex ?? 0);
+  const phone = usePhone();
   const [tabId, setTabId] = useState<string | undefined>(undefined);
 
   const outcome = useMemo(
@@ -185,6 +189,14 @@ export function App(props: AppProps) {
       />
     );
   const trace = outcome?.kind === 'trace' ? outcome.trace : undefined;
+  const pseudocodeTab: Tab | undefined =
+    phone && trace !== undefined
+      ? {
+          id: 'pseudocode',
+          label: 'Pseudocode',
+          content: <Pseudocode trace={trace} stepIndex={clampedStepIndex} />,
+        }
+      : undefined;
 
   return (
     <div className="app">
@@ -202,30 +214,25 @@ export function App(props: AppProps) {
           {error}
         </p>
       )}
-      {trace === undefined || def === undefined ? (
-        <>
-          <div className="workbench" />
-          <DetailTabs
-            def={def}
-            trace={trace}
-            stepIndex={clampedStepIndex}
-            form={form}
-            leadingTab={undefined}
-            selectedId={tabId}
-            onSelect={setTabId}
-          />
-        </>
+      {trace === undefined ? (
+        <div className="workbench" />
       ) : (
         <Workbench
           trace={trace}
           stepIndex={clampedStepIndex}
           onStepIndexChange={setStepIndex}
-          def={def}
-          form={form}
-          selectedTabId={tabId}
-          onTabSelect={setTabId}
+          phone={phone}
         />
       )}
+      <DetailTabs
+        def={def}
+        trace={trace}
+        stepIndex={clampedStepIndex}
+        form={form}
+        leadingTab={pseudocodeTab}
+        selectedId={tabId}
+        onSelect={setTabId}
+      />
     </div>
   );
 }
