@@ -53,6 +53,14 @@ export type Operation =
 
 export type State = Record<string, Structure>;
 
+export type Call = { name: string; args: Record<string, VarValue> };
+
+/** A caller waiting for a call to return: the call it was running, the line it paused on, and the step it paused on. */
+export type PausedFrame = { call: Call; line: number; step: number };
+
+/** The call a step is running: its own marks, which sit over the globals in the step's `marks`. */
+export type ActiveCall = { call: Call; marks: Marks };
+
 export type Step = {
   operation: Operation;
   state: State;
@@ -60,6 +68,10 @@ export type Step = {
   line?: number;
   note?: string;
   depth?: number;
+  /** The callers waiting for the active call to return, outermost first. The global code is never one. */
+  frames: PausedFrame[];
+  /** Absent while the global code runs, including after the outermost call returns. */
+  active?: ActiveCall;
 };
 
 export type Trace<R = unknown> = {

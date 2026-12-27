@@ -6,6 +6,7 @@ import { demoSwapDef } from './fixtures/demo-swap.js';
 import { insertionSortSwapsDef } from './insertion-sort-swaps.js';
 import { linearSearchDef } from './linear-search.js';
 import { pairSumTwoPointersDef } from './pair-sum-two-pointers.js';
+import { permutationsBacktrackingDef } from './permutations-backtracking.js';
 import { reverseInPlaceDef } from './reverse-in-place.js';
 
 export type AnyAlgorithmDef = AlgorithmDef<Record<string, unknown>, unknown>;
@@ -28,6 +29,7 @@ export const registry: readonly AlgorithmGroup[] = [
       bubbleSortEarlyExitDef,
       pairSumTwoPointersDef,
       insertionSortSwapsDef,
+      permutationsBacktrackingDef,
     ],
   },
   { name: 'Fixtures', hidden: true, defs: [demoSwapDef, demoOffEndDef] },
