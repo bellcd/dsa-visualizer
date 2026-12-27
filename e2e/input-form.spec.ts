@@ -78,6 +78,7 @@ test('an edge case button fills the form with that case and starts from the firs
   page,
 }) => {
   await page.goto('/?alg=reverse-in-place');
+  await page.getByRole('tab', { name: 'Input', exact: true }).click();
   const edgeCases = page.getByRole('group', { name: 'Edge cases' });
   await edgeCases.getByRole('button', { name: 'Palindrome' }).click();
   await expect(page.getByRole('textbox', { name: 'values' })).toHaveValue(
@@ -86,4 +87,16 @@ test('an edge case button fills the form with that case and starts from the firs
   await expect(
     page.getByRole('group', { name: /^Reverse in place, step 1 of \d+$/ }),
   ).toBeVisible();
+});
+
+test('typing through a value that is invalid partway keeps the focus in the field', async ({
+  page,
+}) => {
+  await page.goto('/?alg=reverse-in-place');
+  await page.getByRole('tab', { name: 'Input', exact: true }).click();
+  const values = page.getByRole('textbox', { name: 'values' });
+  await values.fill('3');
+  await values.press('End');
+  await page.keyboard.type(', -7');
+  await expect(values).toHaveValue('3, -7');
 });

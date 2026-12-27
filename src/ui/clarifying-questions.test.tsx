@@ -1,28 +1,17 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { binarySearchDef } from '../algorithms/binary-search.js';
-import { reverseInPlaceDef } from '../algorithms/reverse-in-place.js';
-import { App } from './app.js';
+import { ClarifyingQuestions } from './clarifying-questions.js';
 
-function renderApp(def: typeof binarySearchDef | typeof reverseInPlaceDef) {
-  return renderToStaticMarkup(
-    <App
-      newSeed={() => 7}
-      onSearchChange={() => {}}
-      search=""
-      menuGroups={() => [{ name: 'Algorithms', hidden: false, defs: [def] }]}
+test('ClarifyingQuestions shows each question with its answer', () => {
+  const html = renderToStaticMarkup(
+    <ClarifyingQuestions
+      questions={[
+        { question: 'What if the target appears twice?', answer: 'Any match.' },
+        { question: 'Is the input sorted?', answer: 'Yes.' },
+      ]}
     />,
   );
-}
-
-test('App shows each clarifying question with its answer in a drawer', () => {
-  const html = renderApp(binarySearchDef);
-  expect(html).toContain('<h2>Clarifying questions</h2>');
-  expect(html).toContain(
-    '<dt>What if the target appears more than once?</dt><dd>',
+  expect(html).toBe(
+    '<dl class="clarifying-questions"><div><dt>What if the target appears twice?</dt><dd>Any match.</dd></div><div><dt>Is the input sorted?</dt><dd>Yes.</dd></div></dl>',
   );
-});
-
-test('App shows no clarifying questions section when the list is empty', () => {
-  expect(renderApp(reverseInPlaceDef)).not.toContain('Clarifying questions');
 });

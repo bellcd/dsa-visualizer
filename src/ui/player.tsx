@@ -2,7 +2,7 @@ import type { Trace } from '../trace/index.js';
 import { Chart } from './chart.js';
 import { Controls } from './controls.js';
 import { useFlip } from './flip.js';
-import { Pseudocode, Stats, StepSentence, Variables } from './step-panels.js';
+import { Pseudocode, StepSentence, Variables } from './step-panels.js';
 import { usePlayback } from './use-playback.js';
 
 type PlayerProps = {
@@ -23,10 +23,6 @@ export function Player(props: PlayerProps) {
       </div>
       <StepSentence trace={trace} stepIndex={stepIndex} />
       <Variables trace={trace} stepIndex={stepIndex} />
-      <section className="panel">
-        <h2>Stats</h2>
-        <Stats trace={trace} stepIndex={stepIndex} />
-      </section>
       <Pseudocode trace={trace} stepIndex={stepIndex} />
       <Controls
         playback={playback}

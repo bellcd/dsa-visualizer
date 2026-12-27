@@ -290,3 +290,16 @@ test('every step has a sentence, even when the algorithm gives no note', async (
   await player.scrubber.fill('2');
   await expect(player.sentence).toHaveText('Swap a[0] and a[1].');
 });
+
+test('the input error stays visible while another tab is open', async ({
+  page,
+}) => {
+  const player = new PlayerPage(page);
+  await player.open('?alg=reverse-in-place');
+  await player.tab('Input').click();
+  await player.values.fill('x');
+  await player.tab('Explanation').click();
+  await expect(player.error).toHaveText(
+    'values[0] must be a whole number, got "x"',
+  );
+});
