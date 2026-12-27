@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AlgorithmGroup, AnyAlgorithmDef } from '../algorithms/index.js';
-import { ClarifyingQuestionsDrawer } from './clarifying-questions.js';
-import { ComplexityPanel } from './complexity.js';
+import { AlgorithmPicker } from './algorithm-picker.js';
+import { detailTabs } from './detail-tabs.js';
 import {
   type FormTexts,
   randomInput,
   textsFromInput,
   traceFromTexts,
 } from './input-form.js';
-import { Player } from './player.js';
+import { Tabs } from './tabs.js';
 import { ThemeToggle } from './theme-toggle.js';
 import { buildSearch, parseUrlState } from './url-state.js';
+import { Workbench } from './workbench.js';
 
 const DEFAULT_SEED = 1;
 
@@ -32,7 +33,7 @@ function InputForm(props: {
   def: AnyAlgorithmDef;
   texts: FormTexts;
   seed: number;
-  error: string | undefined;
+  invalid: boolean;
   onTextChange: (name: string, text: string) => void;
   onSeedChange: (seed: number) => void;
   onRandom: () => void;
@@ -42,7 +43,7 @@ function InputForm(props: {
     def,
     texts,
     seed,
-    error,
+    invalid,
     onTextChange,
     onSeedChange,
     onRandom,
@@ -70,7 +71,7 @@ function InputForm(props: {
               id={`field-${field.name}`}
               type="text"
               value={texts[field.name] ?? ''}
-              aria-invalid={error !== undefined}
+              aria-invalid={invalid}
               onChange={(event) => onTextChange(field.name, event.target.value)}
             />
           )}
@@ -105,7 +106,6 @@ function InputForm(props: {
           ))}
         </fieldset>
       )}
-      {error === undefined ? null : <p role="alert">{error}</p>}
     </form>
   );
 }
@@ -124,6 +124,7 @@ export function App(props: AppProps) {
       (initialDef === undefined ? {} : defaultTexts(initialDef, seed)),
   );
   const [stepIndex, setStepIndex] = useState(initial.stepIndex ?? 0);
+  const [tabId, setTabId] = useState<string | undefined>(undefined);
 
   const outcome = useMemo(
     () =>
@@ -161,35 +162,14 @@ export function App(props: AppProps) {
     setStepIndex(0);
   };
 
-  const picker = (
-    <nav aria-label="Algorithm picker">
-      {groups.map((group) => (
-        <section key={group.name}>
-          <h2>{group.name}</h2>
-          <ul>
-            {group.defs.map((entry) => (
-              <li key={entry.id}>
-                <button
-                  type="button"
-                  aria-current={entry.id === def?.id ? 'true' : undefined}
-                  onClick={() => pick(entry)}
-                >
-                  {entry.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </nav>
-  );
+  const error = outcome?.kind === 'error' ? outcome.message : undefined;
   const form =
     def === undefined ? null : (
       <InputForm
         def={def}
         texts={texts}
         seed={seed}
-        error={outcome?.kind === 'error' ? outcome.message : undefined}
+        invalid={error !== undefined}
         onTextChange={(name, text) => {
           setTexts({ ...texts, [name]: text });
           setStepIndex(0);
@@ -205,60 +185,40 @@ export function App(props: AppProps) {
         }}
       />
     );
-  const player =
-    outcome?.kind === 'trace' ? (
-      <Player
-        trace={outcome.trace}
-        stepIndex={clampedStepIndex}
-        onStepIndexChange={setStepIndex}
-      />
-    ) : null;
-  const complexity =
-    def?.complexity === undefined ? null : (
-      <ComplexityPanel complexity={def.complexity} />
-    );
+  const trace = outcome?.kind === 'trace' ? outcome.trace : undefined;
+  const tabs = detailTabs({ def, trace, stepIndex: clampedStepIndex, form });
 
   return (
     <div className="app">
-      <aside className="sidebar">
+      <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true" />
-          DSA visualizer
+          <span className="brand-name">DSA visualizer</span>
         </div>
-        {picker}
-        <div className="sidebar-footer">
-          <ThemeToggle />
-        </div>
-      </aside>
-      <main className="content">
-        <header className="page-header">
-          <p className="eyebrow">Algorithm</p>
-          <h1>{def?.name ?? 'DSA visualizer'}</h1>
-          {def?.explanation?.map((paragraph) => (
-            <p key={paragraph} className="explanation">
-              {paragraph}
-            </p>
-          ))}
-        </header>
-        {player === null ? null : <div className="stage">{player}</div>}
-        <div className="drawers">
-          <details className="drawer" open>
-            <summary>
-              <h2>Input</h2>
-            </summary>
-            {form}
-          </details>
-          <ClarifyingQuestionsDrawer questions={def?.clarifyingQuestions} />
-          {complexity === null ? null : (
-            <details className="drawer" open>
-              <summary>
-                <h2>Complexity</h2>
-              </summary>
-              {complexity}
-            </details>
-          )}
-        </div>
-      </main>
+        <AlgorithmPicker groups={groups} currentId={def?.id} onPick={pick} />
+        <h1>{def?.name ?? 'DSA visualizer'}</h1>
+        <ThemeToggle />
+      </header>
+      {error === undefined ? null : (
+        <p role="alert" className="input-error">
+          {error}
+        </p>
+      )}
+      {trace === undefined ? (
+        <>
+          <div className="workbench" />
+          <Tabs tabs={tabs} selectedId={tabId} onSelect={setTabId} />
+        </>
+      ) : (
+        <Workbench
+          trace={trace}
+          stepIndex={clampedStepIndex}
+          onStepIndexChange={setStepIndex}
+          tabs={tabs}
+          selectedTabId={tabId}
+          onTabSelect={setTabId}
+        />
+      )}
     </div>
   );
 }

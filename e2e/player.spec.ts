@@ -13,14 +13,35 @@ test('Forward and Back move one step and update the counter', async ({
   await expect(player.counter).toHaveText('1 / 7');
 });
 
-test('First and Last jump to the ends of the trace', async ({ page }) => {
+test('Reset returns to the first step', async ({ page }) => {
   const player = new PlayerPage(page);
   await player.open(DEMO_SWAP);
   await player.scrubber.fill('2');
-  await player.button('Last').click();
-  await expect(player.counter).toHaveText('7 / 7');
-  await player.button('First').click();
+  await player.button('Reset').click();
   await expect(player.counter).toHaveText('1 / 7');
+});
+
+test('Reset stops playback and keeps the input', async ({ page }) => {
+  await page.clock.install();
+  const player = new PlayerPage(page);
+  const input = encodeURIComponent('{"values":"3, 1, 2, 4, 5"}');
+  await player.open(`${DEMO_SWAP}&input=${input}`);
+  await player.button('Play').click();
+  await page.clock.runFor(2000);
+  await expect(player.counter).not.toHaveText('1 / 7');
+  await player.button('Reset').click();
+  await expect(player.button('Play')).toBeVisible();
+  await expect(player.counter).toHaveText('1 / 7');
+  await page.clock.runFor(5000);
+  await expect(player.counter).toHaveText('1 / 7');
+  await expect(player.values).toHaveValue('3, 1, 2, 4, 5');
+});
+
+test('there is no First or Last button', async ({ page }) => {
+  const player = new PlayerPage(page);
+  await player.open(DEMO_SWAP);
+  await expect(player.button('First')).toHaveCount(0);
+  await expect(player.button('Last')).toHaveCount(0);
 });
 
 test('Back on the first step and Forward on the last step stay put', async ({
@@ -30,7 +51,7 @@ test('Back on the first step and Forward on the last step stay put', async ({
   await player.open(DEMO_SWAP);
   await player.button('Back').click();
   await expect(player.counter).toHaveText('1 / 7');
-  await player.button('Last').click();
+  await player.scrubber.fill('6');
   await player.button('Forward').click();
   await expect(player.counter).toHaveText('7 / 7');
 });
@@ -74,7 +95,7 @@ test('Pause stops playback where it is', async ({ page }) => {
 test('Play on the last step restarts from the first step', async ({ page }) => {
   const player = new PlayerPage(page);
   await player.open(DEMO_SWAP);
-  await player.button('Last').click();
+  await player.scrubber.fill('6');
   await player.button('Play').click();
   await expect(player.counter).not.toHaveText('7 / 7');
 });
@@ -117,14 +138,16 @@ test('range bands and their labels animate when their ranges change', async ({
   await player.open(
     `?alg=bubble-sort-early-exit&input=${encodeURIComponent('{"values":"2, 1"}')}&seed=1&step=10`,
   );
-  await player.button('Last').click();
-  const animated = await player.animatedRanges();
-  expect(animated).toEqual([
-    { part: 'range-band', range: 'sorted' },
-    { part: 'range-band', range: 'unsorted' },
-    { part: 'range-label', range: 'sorted' },
-    { part: 'range-label', range: 'unsorted' },
-  ]);
+  await expect(player.counter).toHaveText('10 / 12');
+  await page.keyboard.press('End');
+  await expect
+    .poll(() => player.animatedRanges())
+    .toEqual([
+      { part: 'range-band', range: 'sorted' },
+      { part: 'range-band', range: 'unsorted' },
+      { part: 'range-label', range: 'sorted' },
+      { part: 'range-label', range: 'unsorted' },
+    ]);
 });
 
 test('nothing animates under prefers-reduced-motion', async ({ page }) => {
@@ -244,7 +267,7 @@ test('an invalid input in the URL shows its error on load', async ({
   await expect(player.error).toHaveText(
     'values must hold exactly 5 items, got 1',
   );
-  await expect(player.player).toHaveCount(0);
+  await expect(player.controls).toHaveCount(0);
 });
 
 test('an invalid input round-trips through a reload', async ({ page }) => {
@@ -257,4 +280,25 @@ test('an invalid input round-trips through a reload', async ({ page }) => {
   await expect(player.error).toHaveText(
     'values must hold exactly 5 items, got 2',
   );
+});
+
+test('every step has a sentence, even when the algorithm gives no note', async ({
+  page,
+}) => {
+  const player = new PlayerPage(page);
+  await player.open(DEMO_SWAP);
+  await expect(player.sentence).toHaveText('Start with the input as given.');
+  await player.scrubber.fill('2');
+  await expect(player.sentence).toHaveText('Swap a[0] and a[1].');
+});
+
+test('the input error stays visible while another tab is open', async ({
+  page,
+}) => {
+  const player = new PlayerPage(page);
+  await player.open('?alg=reverse-in-place');
+  await player.tab('Input').click();
+  await player.values.fill('x');
+  await player.tab('Explanation').click();
+  await expect(player.error).toBeVisible();
 });

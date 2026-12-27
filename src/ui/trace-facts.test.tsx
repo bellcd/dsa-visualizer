@@ -4,7 +4,7 @@ import { binarySearchDef } from '../algorithms/binary-search.js';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
 import { reverseInPlaceDef } from '../algorithms/reverse-in-place.js';
 import { type Trace, trace } from '../trace/index.js';
-import { renderStep } from './render-step.js';
+import { Chart } from './chart.js';
 import { traceFacts } from './trace-facts.js';
 
 function countingTrace(source: Trace): { proxied: Trace; reads: string[] } {
@@ -18,13 +18,13 @@ function countingTrace(source: Trace): { proxied: Trace; reads: string[] } {
   return { proxied: { ...source, steps }, reads };
 }
 
-test('renderStep reads only the shown step once the trace facts are computed', () => {
+test('Chart reads only the shown step once the trace facts are computed', () => {
   const { proxied, reads } = countingTrace(
     trace(demoSwapDef, { values: [5, 2, -8, 1, 12] }),
   );
-  renderToStaticMarkup(renderStep(proxied, 0));
+  renderToStaticMarkup(<Chart trace={proxied} stepIndex={0} />);
   reads.length = 0;
-  renderToStaticMarkup(renderStep(proxied, 3));
+  renderToStaticMarkup(<Chart trace={proxied} stepIndex={3} />);
   expect(reads.sort()).toEqual(['3', 'length']);
 });
 
@@ -40,13 +40,16 @@ test('traceFacts keeps extents separate between different traces', () => {
   expect(traceFacts(short).extents.get('a')).toEqual([0, 2]);
 });
 
-test('renderStep scales a trace by its own extent after rendering a taller trace', () => {
+test('Chart scales a trace by its own extent after rendering a taller trace', () => {
   const tall = trace(demoSwapDef, { values: [99, 1, 2, 3, 4] });
   const short = trace(demoSwapDef, { values: [2, 1, 1, 1, 1] });
-  renderToStaticMarkup(renderStep(tall, 0));
-  const fresh = renderToStaticMarkup(renderStep(short, 0));
+  renderToStaticMarkup(<Chart trace={tall} stepIndex={0} />);
+  const fresh = renderToStaticMarkup(<Chart trace={short} stepIndex={0} />);
   const alone = renderToStaticMarkup(
-    renderStep(trace(demoSwapDef, { values: [2, 1, 1, 1, 1] }), 0),
+    <Chart
+      trace={trace(demoSwapDef, { values: [2, 1, 1, 1, 1] })}
+      stepIndex={0}
+    />,
   );
   expect(fresh).toBe(alone);
 });

@@ -46,7 +46,7 @@ What a call keeps while it runs: its own pointers, ranges and variables. A pause
 _Avoid_: Stack entry, scope (for the thing itself)
 
 **Active call**:
-The call a step runs in. The player shows its marks over the globals.
+The call a step runs in. The workbench shows its marks over the globals.
 
 **Global**:
 A mark or structure visible in every call: arrays, tags, inputs and anything the pseudocode sets outside a function.
@@ -56,11 +56,11 @@ _Avoid_: Shared
 A mark that belongs to one call, and is gone when the call returns.
 
 **Explanation**:
-The plain-words account of an algorithm's general idea and why it works, shown under its title and above the player. It stays the same on every step.
+The plain-words account of an algorithm's general idea and why it works, shown in the Explanation tab. It stays the same on every step.
 _Avoid_: Description, summary, intro
 
 **Note**:
-A short explanation attached to a single step, such as "9 > 4, swap".
+A short explanation attached to a single step, such as "9 > 4, swap". The step sentence shows it, or a sentence made from the operation when the step has none.
 _Avoid_: Caption, comment
 
 **Stats**:
@@ -85,7 +85,7 @@ _Avoid_: Limit, budget
 A named input an algorithm declares, such as "Empty" or "Palindrome". The input form offers each one as a button, and the test contract always runs it.
 
 **Clarifying question**:
-A question and answer an algorithm declares about a case the page leaves unclear, such as duplicate values or several valid answers. The page shows them in a collapsible section beside Input and Complexity.
+A question and answer an algorithm declares about a case the page leaves unclear, such as duplicate values or several valid answers. The page shows them in the Clarifying questions tab.
 _Avoid_: FAQ
 
 **Test contract**:
@@ -103,3 +103,16 @@ _Avoid_: Catalog, index
 **Renderer**:
 The part that draws one step of a trace. It holds no state of its own between steps.
 _Avoid_: View, player
+
+**Workbench**:
+The page layout that shows the pseudocode, the chart and the variables side by side with the controls always in view, and puts everything else in tabs. On a phone it shows the chart, the current line, the variables and the controls, and the rest sits in tabs. Each part is its own component so another layout can rearrange them.
+_Avoid_: Player, dashboard
+
+**Chart**:
+The drawing of a step's arrays with their marks. It leaves out the variables, pseudocode and note.
+
+**Step sentence**:
+The one sentence under the workbench saying what happened in the step.
+
+**Tab**:
+One panel of the strip under the workbench: Explanation, Input, Stats, Clarifying questions or Complexity, plus Pseudocode on a phone.

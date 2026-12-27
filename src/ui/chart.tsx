@@ -17,7 +17,6 @@ import {
   pointerX,
   RANGE_LABEL_HEIGHT,
   RANGE_LABEL_ROWS,
-  ROW_HEIGHT,
   slotX,
   WIDTH,
 } from './step-layout.js';
@@ -260,87 +259,7 @@ function Legend(props: { step: Step; allTags: string[]; y: number }) {
   );
 }
 
-function Rows(props: {
-  title: string;
-  y: number;
-  rows: Array<[string, string]>;
-  emptyText: string;
-}) {
-  const { title, y, rows, emptyText } = props;
-  return (
-    <g className="panel" data-panel={title}>
-      <text className="panel-title" x={PADDING} y={y}>
-        {title}
-      </text>
-      {rows.length === 0 ? (
-        <text className="panel-empty" x={PADDING} y={y + ROW_HEIGHT}>
-          {emptyText}
-        </text>
-      ) : (
-        rows.map(([key, value], row) => (
-          <text
-            key={key}
-            className="panel-row"
-            x={PADDING}
-            y={y + ROW_HEIGHT * (row + 1)}
-          >
-            {`${key}: ${value}`}
-          </text>
-        ))
-      )}
-    </g>
-  );
-}
-
-function Pseudocode(props: { trace: Trace; step: Step; y: number }) {
-  const { trace, step, y } = props;
-  return (
-    <g className="panel" data-panel="Pseudocode">
-      <text className="panel-title" x={PADDING} y={y}>
-        Pseudocode
-      </text>
-      {step.depth === undefined ? null : (
-        <text
-          className="depth-badge"
-          x={WIDTH - PADDING}
-          y={y}
-          textAnchor="end"
-        >
-          {`depth ${step.depth}`}
-        </text>
-      )}
-      {trace.algorithm.pseudocode.map((text, row) => {
-        const current = step.line === row;
-        return (
-          <g
-            // biome-ignore lint/suspicious/noArrayIndexKey: pseudocode rows are static
-            key={row}
-            className={current ? 'code-line current' : 'code-line'}
-            aria-current={current ? 'step' : undefined}
-          >
-            <rect
-              className="code-highlight"
-              x={PADDING - 4}
-              y={y + ROW_HEIGHT * row + 6}
-              width={WIDTH - 2 * PADDING + 8}
-              height={ROW_HEIGHT}
-            />
-            <text
-              className="code-text"
-              x={PADDING}
-              y={y + ROW_HEIGHT * (row + 1) + 4}
-              xmlSpace="preserve"
-            >
-              {text}
-            </text>
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-function StepView(props: { trace: Trace; stepIndex: number }) {
+export function Chart(props: { trace: Trace; stepIndex: number }) {
   const { trace, stepIndex } = props;
   const step = trace.steps[stepIndex];
   if (step === undefined) {
@@ -348,8 +267,7 @@ function StepView(props: { trace: Trace; stepIndex: number }) {
   }
   const facts = traceFacts(trace);
   const allTags = facts.tagNames;
-  const { arrays, legendY, varsY, noteY, statsY, codeY, height, vars, stats } =
-    layoutStep({ trace, step, stepIndex, facts });
+  const { arrays, legendY, height } = layoutStep({ step, facts });
   return (
     // biome-ignore lint/a11y/useSemanticElements: fieldset cannot be an svg root
     <svg
@@ -375,23 +293,6 @@ function StepView(props: { trace: Trace; stepIndex: number }) {
         </g>
       ))}
       <Legend step={step} allTags={allTags} y={legendY} />
-      <Rows title="Variables" y={varsY} rows={vars} emptyText="none" />
-      <g className="panel" data-panel="Note">
-        <text className="panel-title" x={PADDING} y={noteY}>
-          Note
-        </text>
-        <g aria-live="polite" className="note">
-          <text className="panel-row" x={PADDING} y={noteY + ROW_HEIGHT}>
-            {step.note ?? ''}
-          </text>
-        </g>
-      </g>
-      <Rows title="Stats" y={statsY} rows={stats} emptyText="none" />
-      <Pseudocode trace={trace} step={step} y={codeY} />
     </svg>
   );
-}
-
-export function renderStep(trace: Trace, stepIndex: number) {
-  return <StepView trace={trace} stepIndex={stepIndex} />;
 }

@@ -1,9 +1,4 @@
-import {
-  type Item,
-  type Step,
-  statsAfterStep,
-  type Trace,
-} from '../trace/index.js';
+import type { Item, Step } from '../trace/index.js';
 import type { TraceFacts } from './trace-facts.js';
 
 export const WIDTH = 640;
@@ -15,10 +10,11 @@ const RANGE_LABEL_GAP = 8;
 const LABEL_MARGIN = 4;
 export const ARROW_HEIGHT = 20;
 export const ARROW_HALF_WIDTH = 6;
-export const ROW_HEIGHT = 20;
+const ROW_HEIGHT = 20;
 const INDEX_ROW_HEIGHT = 34;
 const MAX_SLOT_WIDTH = 72;
 const BAR_SCALE_HEIGHT = 120;
+const LEGEND_HEIGHT = 20;
 
 export type ArrayLayout = {
   name: string;
@@ -33,17 +29,7 @@ export type ArrayLayout = {
   scale: number;
 };
 
-type StepLayout = {
-  arrays: ArrayLayout[];
-  legendY: number;
-  varsY: number;
-  noteY: number;
-  statsY: number;
-  codeY: number;
-  height: number;
-  vars: Array<[string, string]>;
-  stats: Array<[string, string]>;
-};
+type StepLayout = { arrays: ArrayLayout[]; legendY: number; height: number };
 
 type BarGeometry = {
   x: number;
@@ -166,12 +152,10 @@ function layoutArray(params: {
 }
 
 export function layoutStep(params: {
-  trace: Trace;
   step: Step;
-  stepIndex: number;
   facts: TraceFacts;
 }): StepLayout {
-  const { trace, step, stepIndex, facts } = params;
+  const { step, facts } = params;
   let y = 8;
   const arrays: ArrayLayout[] = [];
   for (const [name, structure] of Object.entries(step.state)) {
@@ -186,22 +170,5 @@ export function layoutStep(params: {
     y += layout.height + INDEX_ROW_HEIGHT + ARROW_HEIGHT * 2 + 16;
   }
   const legendY = y;
-  y += 28;
-  const varsY = y;
-  const vars = Object.entries(step.marks.vars).map(
-    ([key, value]): [string, string] => [key, String(value)],
-  );
-  y += ROW_HEIGHT * (Math.max(vars.length, 1) + 1) + 8;
-  const noteY = y;
-  y += ROW_HEIGHT * 2 + 8;
-  const statsY = y;
-  const counts = statsAfterStep(trace, stepIndex);
-  const stats = Object.keys(trace.stats).map((name): [string, string] => [
-    name,
-    String(counts[name] ?? 0),
-  ]);
-  y += ROW_HEIGHT * (Math.max(stats.length, 1) + 1) + 8;
-  const codeY = y;
-  const height = codeY + ROW_HEIGHT * (trace.algorithm.pseudocode.length + 1);
-  return { arrays, legendY, varsY, noteY, statsY, codeY, height, vars, stats };
+  return { arrays, legendY, height: legendY + LEGEND_HEIGHT };
 }

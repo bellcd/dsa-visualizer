@@ -4,8 +4,8 @@ test('picker lists the algorithms and the demo-swap fixture under ?fixtures', as
   page,
 }, testInfo) => {
   await page.goto('/?fixtures');
-  const picker = page.getByRole('navigation', { name: 'Algorithm picker' });
-  await expect(picker.getByRole('listitem')).toHaveText([
+  const picker = page.getByRole('combobox', { name: 'Algorithm' });
+  await expect(picker.getByRole('option')).toHaveText([
     'Reverse in place',
     'Binary search',
     'Linear search',
@@ -21,8 +21,26 @@ test('picker lists the algorithms and the demo-swap fixture under ?fixtures', as
 
 test('picker hides the fixtures without ?fixtures', async ({ page }) => {
   await page.goto('/');
-  const picker = page.getByRole('navigation', { name: 'Algorithm picker' });
-  await expect(picker.getByRole('heading', { level: 2 })).toHaveText([
-    'Algorithms',
-  ]);
+  const picker = page.getByRole('combobox', { name: 'Algorithm' });
+  const groups = await picker
+    .locator('optgroup')
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute('label')),
+    );
+  expect(groups).toEqual(['Algorithms']);
+});
+
+test('picking an algorithm in the dropdown switches to it', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page
+    .getByRole('combobox', { name: 'Algorithm' })
+    .selectOption({ label: 'Binary search' });
+  await expect(
+    page.getByRole('group', { name: /^Binary search, step 1 of \d+$/ }),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Binary search',
+  );
 });

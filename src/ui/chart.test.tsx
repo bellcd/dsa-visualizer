@@ -3,15 +3,15 @@ import { expect, test } from 'vitest';
 import { bubbleSortEarlyExitDef } from '../algorithms/bubble-sort-early-exit.js';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
 import { trace } from '../trace/index.js';
-import { renderStep } from './render-step.js';
+import { Chart } from './chart.js';
 
 const demoTrace = trace(demoSwapDef, { values: [5, 2, -8, 1, 12] });
 
 function markupAt(index: number): string {
-  return renderToStaticMarkup(renderStep(demoTrace, index));
+  return renderToStaticMarkup(<Chart trace={demoTrace} stepIndex={index} />);
 }
 
-test('renderStep labels each bar with its value, in slot order', () => {
+test('Chart labels each bar with its value, in slot order', () => {
   const html = markupAt(0);
   expect(html).toContain(
     '<text class="bar-label" x="60" y="142" text-anchor="middle">5</text>',
@@ -24,13 +24,13 @@ test('renderStep labels each bar with its value, in slot order', () => {
   );
 });
 
-test('renderStep scales a positive bar up from the baseline', () => {
+test('Chart scales a positive bar up from the baseline', () => {
   expect(markupAt(0)).toContain(
     '<rect class="bar-fill" x="34.8" y="146" width="50.4" height="50"></rect>',
   );
 });
 
-test('renderStep hangs a negative bar below the baseline', () => {
+test('Chart hangs a negative bar below the baseline', () => {
   const html = markupAt(0);
   expect(html).toContain(
     '<rect class="bar-fill" x="178.8" y="196" width="50.4" height="80"></rect>',
@@ -40,13 +40,13 @@ test('renderStep hangs a negative bar below the baseline', () => {
   );
 });
 
-test('renderStep draws the baseline across the chart', () => {
+test('Chart draws the baseline across the chart', () => {
   expect(markupAt(0)).toContain(
     '<line class="baseline" x1="24" x2="616" y1="196" y2="196"></line>',
   );
 });
 
-test('renderStep numbers each slot under the array', () => {
+test('Chart numbers each slot under the array', () => {
   const html = markupAt(0);
   expect(html).toContain(
     '<text class="index-label" x="60" y="306" text-anchor="middle">0</text>',
@@ -56,11 +56,11 @@ test('renderStep numbers each slot under the array', () => {
   );
 });
 
-test('renderStep tracks items by id', () => {
+test('Chart tracks items by id', () => {
   expect(markupAt(2)).toContain('<g class="bar swap" data-id="1">');
 });
 
-test('renderStep draws a labeled arrow under each pointer item', () => {
+test('Chart draws a labeled arrow under each pointer item', () => {
   const html = markupAt(1);
   expect(html).toContain(
     '<g class="pointer pointer-0" data-pointer="i" data-at="0" data-x="60">',
@@ -73,7 +73,7 @@ test('renderStep draws a labeled arrow under each pointer item', () => {
   );
 });
 
-test('renderStep colours each pointer by the order its name first appears in the trace', () => {
+test('Chart colours each pointer by the order its name first appears in the trace', () => {
   expect(markupAt(1)).toContain(
     '<g class="pointer pointer-1" data-pointer="j" data-at="1" data-x="132">',
   );
@@ -89,15 +89,19 @@ function withPointerAt(at: number) {
   };
 }
 
-test('renderStep draws a pointer one past the end in a slot outside the array, marked out of bounds', () => {
-  const html = renderToStaticMarkup(renderStep(withPointerAt(5), 0));
+test('Chart draws a pointer one past the end in a slot outside the array, marked out of bounds', () => {
+  const html = renderToStaticMarkup(
+    <Chart trace={withPointerAt(5)} stepIndex={0} />,
+  );
   expect(html).toContain(
     '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="5" data-x="396">',
   );
 });
 
-test('renderStep draws a pointer before the start in a slot outside the array, marked out of bounds', () => {
-  const html = renderToStaticMarkup(renderStep(withPointerAt(-1), 0));
+test('Chart draws a pointer before the start in a slot outside the array, marked out of bounds', () => {
+  const html = renderToStaticMarkup(
+    <Chart trace={withPointerAt(-1)} stepIndex={0} />,
+  );
   expect(html).toContain(
     '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="-1" data-x="12">',
   );
@@ -121,26 +125,32 @@ function withPointerAtOf64(at: number) {
   };
 }
 
-test('renderStep keeps a pointer one past the end of 64 items inside the viewBox', () => {
-  const html = renderToStaticMarkup(renderStep(withPointerAtOf64(64), 0));
+test('Chart keeps a pointer one past the end of 64 items inside the viewBox', () => {
+  const html = renderToStaticMarkup(
+    <Chart trace={withPointerAtOf64(64)} stepIndex={0} />,
+  );
   expect(html).toContain(
     '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="64" data-x="620.625">',
   );
 });
 
-test('renderStep keeps a pointer before the start of 64 items inside the viewBox', () => {
-  const html = renderToStaticMarkup(renderStep(withPointerAtOf64(-1), 0));
+test('Chart keeps a pointer before the start of 64 items inside the viewBox', () => {
+  const html = renderToStaticMarkup(
+    <Chart trace={withPointerAtOf64(-1)} stepIndex={0} />,
+  );
   expect(html).toContain(
     '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="-1" data-x="19.375">',
   );
 });
 
-test('renderStep does not mark an in-bounds pointer out of bounds', () => {
-  const html = renderToStaticMarkup(renderStep(withPointerAt(4), 0));
+test('Chart does not mark an in-bounds pointer out of bounds', () => {
+  const html = renderToStaticMarkup(
+    <Chart trace={withPointerAt(4)} stepIndex={0} />,
+  );
   expect(html).not.toContain('out-of-bounds');
 });
 
-test('renderStep stacks the labels of pointers on one item', () => {
+test('Chart stacks the labels of pointers on one item', () => {
   const stacked = {
     ...demoTrace,
     steps: demoTrace.steps.map((step) => ({
@@ -154,7 +164,7 @@ test('renderStep stacks the labels of pointers on one item', () => {
       },
     })),
   };
-  const html = renderToStaticMarkup(renderStep(stacked, 0));
+  const html = renderToStaticMarkup(<Chart trace={stacked} stepIndex={0} />);
   expect(html).toContain(
     '<text class="pointer-label" x="276" y="340" text-anchor="middle">i</text>',
   );
@@ -163,7 +173,7 @@ test('renderStep stacks the labels of pointers on one item', () => {
   );
 });
 
-test('renderStep draws a band behind the bars for a range, with its label centered above it', () => {
+test('Chart draws a band behind the bars for a range, with its label centered above it', () => {
   const html = markupAt(3);
   expect(html).toContain(
     '<rect class="range-band band-0" data-range="sorted" x="24" y="56" width="144" height="220"></rect>',
@@ -174,7 +184,7 @@ test('renderStep draws a band behind the bars for a range, with its label center
   expect(html.indexOf('range-band')).toBeLessThan(html.indexOf('bar-fill'));
 });
 
-test('renderStep tints each range by its name across the trace', () => {
+test('Chart tints each range by its name across the trace', () => {
   const twoRanges = {
     ...demoTrace,
     steps: demoTrace.steps.map((step) => ({
@@ -188,7 +198,7 @@ test('renderStep tints each range by its name across the trace', () => {
       },
     })),
   };
-  const html = renderToStaticMarkup(renderStep(twoRanges, 0));
+  const html = renderToStaticMarkup(<Chart trace={twoRanges} stepIndex={0} />);
   expect(html).toContain(
     '<rect class="range-band band-0" data-range="left" x="24"',
   );
@@ -208,10 +218,10 @@ function withRanges(
       marks: { ...step.marks, ranges },
     })),
   };
-  return renderToStaticMarkup(renderStep(withMarks, 0));
+  return renderToStaticMarkup(<Chart trace={withMarks} stepIndex={0} />);
 }
 
-test('renderStep draws an empty range at the start as a thin line with its label centered on it', () => {
+test('Chart draws an empty range at the start as a thin line with its label centered on it', () => {
   const html = withRanges({ none: { target: 'a', from: 0, to: 0 } });
   expect(html).toContain(
     '<rect class="range-band band-0 empty" data-range="none" x="22" y="56" width="4" height="220"></rect>',
@@ -221,7 +231,7 @@ test('renderStep draws an empty range at the start as a thin line with its label
   );
 });
 
-test('renderStep draws an empty range at the end as a thin line with its label centered on it', () => {
+test('Chart draws an empty range at the end as a thin line with its label centered on it', () => {
   const html = withRanges({ none: { target: 'a', from: 5, to: 5 } });
   expect(html).toContain(
     '<rect class="range-band band-0 empty" data-range="none" x="382" y="56" width="4" height="220"></rect>',
@@ -231,7 +241,7 @@ test('renderStep draws an empty range at the end as a thin line with its label c
   );
 });
 
-test('renderStep draws an empty range line after the bands, on top of them', () => {
+test('Chart draws an empty range line after the bands, on top of them', () => {
   const html = withRanges({
     none: { target: 'a', from: 2, to: 2 },
     all: { target: 'a', from: 0, to: 5 },
@@ -241,7 +251,7 @@ test('renderStep draws an empty range line after the bands, on top of them', () 
   );
 });
 
-test('renderStep keeps a wide label inside the drawing next to the edge of a one-item array', () => {
+test('Chart keeps a wide label inside the drawing next to the edge of a one-item array', () => {
   const html = withRanges(
     {
       unsorted: { target: 'a', from: 0, to: 0 },
@@ -257,7 +267,7 @@ test('renderStep keeps a wide label inside the drawing next to the edge of a one
   );
 });
 
-test('renderStep moves the second of two overlapping range labels up a row', () => {
+test('Chart moves the second of two overlapping range labels up a row', () => {
   const html = withRanges({
     outer: { target: 'a', from: 0, to: 5 },
     inner: { target: 'a', from: 1, to: 4 },
@@ -270,7 +280,7 @@ test('renderStep moves the second of two overlapping range labels up a row', () 
   );
 });
 
-test('renderStep fills a tagged bar and lists the tag in the legend', () => {
+test('Chart fills a tagged bar and lists the tag in the legend', () => {
   const html = markupAt(3);
   expect(html).toContain('<g class="bar tag-0" data-id="4">');
   expect(html).toContain(
@@ -278,91 +288,41 @@ test('renderStep fills a tagged bar and lists the tag in the legend', () => {
   );
 });
 
-test('renderStep shows no legend entry when no tag is set', () => {
+test('Chart shows no legend entry when no tag is set', () => {
   expect(markupAt(0)).toContain(
     '<g class="legend" aria-label="Tag legend"></g>',
   );
 });
 
-test('renderStep outlines both items of a compare', () => {
+test('Chart outlines both items of a compare', () => {
   const html = markupAt(1);
   expect(html).toContain('<g class="bar compare" data-id="0">');
   expect(html).toContain('<g class="bar compare" data-id="1">');
   expect(outlineX(html, 'compare', '143')).toBeCloseTo(31.8);
 });
 
-test('renderStep outlines only the item of a compareValue', () => {
+test('Chart outlines only the item of a compareValue', () => {
   const html = markupAt(3);
   expect(html).toContain('<g class="bar compare" data-id="2">');
   expect(html.split('outline compare').length - 1).toBe(1);
 });
 
-test('renderStep emphasizes both items of a swap', () => {
+test('Chart emphasizes both items of a swap', () => {
   const html = markupAt(2);
   expect(outlineX(html, 'swap', '173')).toBeCloseTo(31.8);
   expect(html.split('outline swap').length - 1).toBe(2);
 });
 
-test('renderStep flashes the item of a set', () => {
+test('Chart flashes the item of a set', () => {
   const html = markupAt(5);
   expect(html).toContain('<g class="bar set"');
   expect(html.split('outline set').length - 1).toBe(1);
 });
 
-test('renderStep lists vars as key and value', () => {
-  expect(markupAt(1)).toContain(
-    '<g class="panel" data-panel="Variables"><text class="panel-title" x="24" y="394">Variables</text><text class="panel-row" x="24" y="414">held: -8</text></g>',
-  );
-});
-
-test('renderStep says none when there are no vars', () => {
-  expect(markupAt(0)).toContain(
-    '<text class="panel-empty" x="24" y="414">none</text>',
-  );
-});
-
-test('renderStep puts the note in an aria-live region', () => {
-  expect(markupAt(1)).toContain(
-    '<g aria-live="polite" class="note"><text class="panel-row" x="24" y="462">compare the first two</text></g>',
-  );
-});
-
-test('renderStep leaves the note region empty when a step has no note', () => {
-  expect(markupAt(2)).toContain(
-    '<g aria-live="polite" class="note"><text class="panel-row" x="24" y="462"></text></g>',
-  );
-});
-
-test('renderStep highlights the pseudocode line of the step', () => {
-  const html = markupAt(2);
-  expect(html).toContain('<g class="code-line current" aria-current="step">');
-  expect(html.split('code-line current').length - 1).toBe(1);
-  expect(html).toContain('>swap a[0], a[1]</text>');
-});
-
-test('renderStep highlights no pseudocode line before a line is set', () => {
-  expect(markupAt(0)).not.toContain('code-line current');
-});
-
-test('renderStep shows depth as a badge when the step has one', () => {
-  expect(markupAt(3)).toContain('>depth 1</text>');
-});
-
-test('renderStep shows no depth badge when the step has none', () => {
-  expect(markupAt(1)).not.toContain('depth-badge');
-});
-
-test('renderStep counts stats up to the shown step only', () => {
-  const html = markupAt(3);
-  expect(html).toContain('>compares: 2</text>');
-  expect(html).toContain('>swaps: 1</text>');
-  expect(html).toContain('>sets: 0</text>');
-});
-
-test('renderStep throws for a step index outside the trace', () => {
-  expect(() => renderToStaticMarkup(renderStep(demoTrace, 7))).toThrow(
-    'Step 7 is out of range',
-  );
+test('Chart throws for a step index outside the trace', () => {
+  expect(() =>
+    renderToStaticMarkup(<Chart trace={demoTrace} stepIndex={7} />),
+  ).toThrow('Step 7 is out of range');
 });
 
 function outlineX(html: string, kind: string, y: string): number {

@@ -1,14 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import { binarySearchDef } from '../algorithms/binary-search.js';
 import { bubbleSortEarlyExitDef } from '../algorithms/bubble-sort-early-exit.js';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
 import { permutationsBacktrackingDef } from '../algorithms/permutations-backtracking.js';
-import { reverseInPlaceDef } from '../algorithms/reverse-in-place.js';
 import { App } from './app.js';
 
 const newSeed = () => 7;
 
-test('App lists each algorithm as a button and marks the current one', () => {
+test('App lists each algorithm in the dropdown under its group and selects the current one', () => {
   const html = renderToStaticMarkup(
     <App
       newSeed={newSeed}
@@ -20,7 +20,7 @@ test('App lists each algorithm as a button and marks the current one', () => {
     />,
   );
   expect(html).toContain(
-    '<h2>Sorting</h2><ul><li><button type="button" aria-current="true">Demo: swap</button></li></ul>',
+    '<select class="algorithm-picker" aria-label="Algorithm"><optgroup label="Sorting"><option value="demo-swap" selected="">Demo: swap</option></optgroup></select>',
   );
 });
 
@@ -35,7 +35,7 @@ test('App passes its search to menuGroups', () => {
       ]}
     />,
   );
-  expect(html).toContain('<h2>Searched ?probe</h2>');
+  expect(html).toContain('<optgroup label="Searched ?probe"></optgroup>');
 });
 
 test('App shows the first step of the default input of the first algorithm', () => {
@@ -108,19 +108,26 @@ test('App shows the validation error and no trace for an invalid input in the UR
   const input = encodeURIComponent('{"values":"1, 2"}');
   const html = renderAt(`?alg=demo-swap&input=${input}`);
   expect(html).toContain(
-    '<p role="alert">values must hold exactly 5 items, got 2</p>',
+    '<p role="alert" class="input-error">values must hold exactly 5 items, got 2</p>',
   );
   expect(html).not.toContain('aria-label="Demo: swap, step');
 });
 
 test('App offers a button for each edge case the algorithm declares', () => {
+  const withEdgeCases = {
+    ...demoSwapDef,
+    edgeCases: [
+      { name: 'Empty', input: { values: [] } },
+      { name: 'One item', input: { values: [1] } },
+    ],
+  };
   const html = renderToStaticMarkup(
     <App
       newSeed={newSeed}
       onSearchChange={() => {}}
       search=""
       menuGroups={() => [
-        { name: 'Algorithms', hidden: false, defs: [reverseInPlaceDef] },
+        { name: 'Algorithms', hidden: false, defs: [withEdgeCases] },
       ]}
     />,
   );
@@ -143,7 +150,7 @@ test('App shows no edge cases when the algorithm declares none', () => {
   expect(html).not.toContain('Edge cases');
 });
 
-test("App shows bubble sort's explanation under its title, before the player", () => {
+test("App shows bubble sort's explanation in the first tab", () => {
   const html = renderToStaticMarkup(
     <App
       newSeed={newSeed}
@@ -155,14 +162,11 @@ test("App shows bubble sort's explanation under its title, before the player", (
     />,
   );
   const expected =
-    '<h1>Bubble sort, early exit</h1>' +
-    '<p class="explanation">Bubble sort splits the array into two parts: an unsorted part on the left and a sorted part on the right. The sorted part starts empty.</p>' +
-    '<p class="explanation">Each pass goes through the unsorted part, compares neighbors, and swaps any pair that&#x27;s out of order. That guarantees the largest unsorted element ends up at the right end of the unsorted part. It then belongs to the sorted part, so after every pass the sorted part grows by one and the unsorted part shrinks by one. Other elements may also move, or bubble, to the right along the way, which is where the name comes from.</p>' +
-    '<p class="explanation">This version can also stop early. If a pass makes no swaps, the unsorted part was already in order, so the whole array is sorted.</p></header>';
+    '<div class="explanation">' +
+    '<p>Bubble sort splits the array into two parts: an unsorted part on the left and a sorted part on the right. The sorted part starts empty.</p>' +
+    '<p>Each pass goes through the unsorted part, compares neighbors, and swaps any pair that&#x27;s out of order. That guarantees the largest unsorted element ends up at the right end of the unsorted part. It then belongs to the sorted part, so after every pass the sorted part grows by one and the unsorted part shrinks by one. Other elements may also move, or bubble, to the right along the way, which is where the name comes from.</p>' +
+    '<p>This version can also stop early. If a pass makes no swaps, the unsorted part was already in order, so the whole array is sorted.</p></div>';
   expect(html).toContain(expected);
-  expect(html.indexOf('class="explanation"')).toBeLessThan(
-    html.indexOf('class="stage"'),
-  );
 });
 
 test('App shows no explanation for an algorithm that has none', () => {
@@ -177,6 +181,7 @@ test('App shows no explanation for an algorithm that has none', () => {
     />,
   );
   expect(html).not.toContain('class="explanation"');
+  expect(html).not.toContain('>Explanation</button>');
 });
 
 test("App shows a new call's arguments and the globals, without its caller's variables", () => {
@@ -199,6 +204,56 @@ test("App shows a new call's arguments and the globals, without its caller's var
     'aria-label="Permutations, backtracking, step 8 of 41"',
   );
   expect(html).toContain(
-    '>Variables</text><text class="panel-row" x="24" y="334">n: 2</text><text class="panel-row" x="24" y="354">found: 0</text><text class="panel-row" x="24" y="374">start: 1</text></g>',
+    '<dl class="variables"><div><dt>n</dt><dd>2</dd></div><div><dt>found</dt><dd>0</dd></div><div><dt>start</dt><dd>1</dd></div></dl>',
   );
+});
+
+test('App shows the validation error outside the tabs, whichever tab is open', () => {
+  const input = encodeURIComponent('{"values":"1"}');
+  const html = renderToStaticMarkup(
+    <App
+      newSeed={newSeed}
+      onSearchChange={() => {}}
+      search={`?alg=bubble-sort-early-exit&input=${input}`}
+      menuGroups={() => [
+        { name: 'Sorting', hidden: false, defs: [bubbleSortEarlyExitDef] },
+      ]}
+    />,
+  );
+  expect(html).toContain(
+    'aria-selected="true" aria-controls="panel-explanation"',
+  );
+  expect(html.indexOf('role="alert"')).toBeLessThan(
+    html.indexOf('role="tablist"'),
+  );
+});
+
+test('App offers Reset, Back, Play and Forward and no First or Last', () => {
+  const html = renderAt('');
+  expect(html).toContain(
+    '<div class="buttons"><button type="button">Reset</button><button type="button">Back</button><button type="button" class="play">Play</button><button type="button">Forward</button></div>',
+  );
+});
+
+test('App lists explanation, input, clarifying questions and complexity as tabs', () => {
+  const html = renderToStaticMarkup(
+    <App
+      newSeed={newSeed}
+      onSearchChange={() => {}}
+      search=""
+      menuGroups={() => [
+        { name: 'Algorithms', hidden: false, defs: [binarySearchDef] },
+      ]}
+    />,
+  );
+  const tabs = [...html.matchAll(/role="tab"[^>]*>([^<]*)</g)].map(
+    (match) => match[1],
+  );
+  expect(tabs).toEqual([
+    'Explanation',
+    'Input',
+    'Stats',
+    'Clarifying questions',
+    'Complexity',
+  ]);
 });

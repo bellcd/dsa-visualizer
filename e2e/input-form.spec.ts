@@ -15,12 +15,10 @@ test('input form starts with the default input and its trace', async ({
   await expect(page.getByRole('group', { name: TRACE_LABEL })).toBeVisible();
 });
 
-test('picker marks the current algorithm with aria-current', async ({
-  page,
-}) => {
-  await expect(
-    page.getByRole('button', { name: 'Demo: swap' }),
-  ).toHaveAttribute('aria-current', 'true');
+test('the dropdown shows the current algorithm', async ({ page }) => {
+  await expect(page.getByRole('combobox', { name: 'Algorithm' })).toHaveValue(
+    'demo-swap',
+  );
 });
 
 test('the wrong number of items shows an inline error and no trace', async ({
@@ -80,6 +78,7 @@ test('an edge case button fills the form with that case and starts from the firs
   page,
 }) => {
   await page.goto('/?alg=reverse-in-place');
+  await page.getByRole('tab', { name: 'Input', exact: true }).click();
   const edgeCases = page.getByRole('group', { name: 'Edge cases' });
   await edgeCases.getByRole('button', { name: 'Palindrome' }).click();
   await expect(page.getByRole('textbox', { name: 'values' })).toHaveValue(
