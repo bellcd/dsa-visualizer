@@ -258,3 +258,13 @@ test('an invalid input round-trips through a reload', async ({ page }) => {
     'values must hold exactly 5 items, got 2',
   );
 });
+
+test('every step has a sentence, even when the algorithm gives no note', async ({
+  page,
+}) => {
+  const player = new PlayerPage(page);
+  await player.open(DEMO_SWAP);
+  await expect(player.sentence).toHaveText('Start with the input as given.');
+  await player.scrubber.fill('2');
+  await expect(player.sentence).toHaveText('Swap a[0] and a[1].');
+});

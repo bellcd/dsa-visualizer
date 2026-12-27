@@ -58,6 +58,76 @@ body {
   font-family: Inter, "Segoe UI", system-ui, sans-serif;
 }
 
+/* ---------- Step panels ---------- */
+
+.panel {
+  padding: 10px 12px;
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.panel-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.pseudocode {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+
+.code-line {
+  display: block;
+  padding: 3px 6px;
+  border-radius: var(--radius);
+  white-space: pre;
+}
+
+.code-line.current {
+  background: var(--highlight);
+}
+
+.depth-badge {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.variables {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.variables > div {
+  display: contents;
+}
+
+.variables dt {
+  color: var(--muted);
+}
+
+.variables dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.sentence {
+  margin: 0;
+  padding: 10px 16px 0;
+  font-size: 15px;
+  min-height: 1.5em;
+}
+
 /* ---------- Controls ---------- */
 
 button {
@@ -421,17 +491,12 @@ svg.step {
   fill: var(--muted);
   font-size: 11px;
 }
-.panel-empty,
 .legend-label {
   fill: var(--muted);
 }
 .pointer-label {
   fill: var(--pointer-color, var(--accent));
   font-weight: 700;
-}
-.panel-title {
-  fill: var(--brand);
-  font-weight: 600;
 }
 .baseline {
   stroke: var(--muted);
@@ -471,19 +536,6 @@ svg.step {
 }
 .outline.swap {
   stroke-width: 4;
-}
-.code-highlight {
-  fill: transparent;
-  rx: var(--radius);
-}
-.code-line.current .code-highlight {
-  fill: var(--highlight);
-}
-.code-text {
-  font-family: ui-monospace, monospace;
-}
-.depth-badge {
-  fill: var(--muted);
 }
 
 .range-band.band-0 {

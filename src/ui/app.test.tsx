@@ -199,6 +199,6 @@ test("App shows a new call's arguments and the globals, without its caller's var
     'aria-label="Permutations, backtracking, step 8 of 41"',
   );
   expect(html).toContain(
-    '>Variables</text><text class="panel-row" x="24" y="334">n: 2</text><text class="panel-row" x="24" y="354">found: 0</text><text class="panel-row" x="24" y="374">start: 1</text></g>',
+    '<dl class="variables"><div><dt>n</dt><dd>2</dd></div><div><dt>found</dt><dd>0</dd></div><div><dt>start</dt><dd>1</dd></div></dl>',
   );
 });
