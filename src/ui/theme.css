@@ -24,6 +24,8 @@
   --band-1-strong: light-dark(#b45309, #fdba74);
   --band-2-strong: light-dark(#15803d, #86efac);
   --band-3-strong: light-dark(#7e22ce, #d8b4fe);
+  --error: light-dark(#b91c1c, #fca5a5);
+  --error-bg: light-dark(#fee2e2, #3b1212);
   --accent: var(--brand);
   --pointer-0: var(--brand);
   --pointer-1: light-dark(#c2410c, #fb923c);
@@ -112,6 +114,15 @@ body {
   min-width: 220px;
 }
 
+.input-error {
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 /* ---------- Step panels ---------- */
 
 .panel {
@@ -195,13 +206,6 @@ body {
   gap: 20px;
 }
 
-.explanation p {
-  max-width: 80ch;
-  margin: 0 0 10px;
-  color: var(--muted);
-  line-height: 1.55;
-}
-
 .stage {
   padding: 24px 28px;
   border: 1px solid var(--line);
@@ -209,35 +213,6 @@ body {
   background: var(--glass);
   backdrop-filter: blur(12px);
   box-shadow: 0 30px 80px -40px rgb(35 24 46 / 0.45);
-}
-
-.drawers {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  align-items: start;
-}
-
-.drawer {
-  padding: 16px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.drawer > summary {
-  cursor: pointer;
-}
-
-.drawer > summary h2 {
-  display: inline;
-  margin: 0;
-  font-size: 15px;
-}
-
-.drawer[open] > summary {
-  margin-bottom: 12px;
 }
 
 /* ---------- Controls ---------- */
@@ -275,43 +250,6 @@ select:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
-}
-
-form[aria-label="Input"] {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.edge-cases {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 4px 0 0;
-  padding: 0;
-  border: 0;
-}
-
-.edge-cases legend {
-  margin-bottom: 6px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.edge-cases button {
-  padding: 4px 12px;
-  background: var(--hover);
-  font-weight: 500;
 }
 
 .controls {
@@ -358,8 +296,88 @@ form[aria-label="Input"] {
   font-size: 13px;
 }
 
-form[aria-label="Input"] > button {
-  align-self: flex-start;
+/* ---------- Tabs ---------- */
+
+.tabs {
+  display: flex;
+  flex-direction: column;
+  height: clamp(150px, 30vh, 260px);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.tabs [role="tablist"] {
+  display: flex;
+  gap: 4px;
+  padding: 6px 16px 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs [role="tab"] {
+  flex: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.tabs [role="tab"][aria-selected="true"] {
+  border-bottom-color: var(--brand);
+  color: var(--brand);
+}
+
+.tab-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 16px;
+}
+
+.explanation p {
+  max-width: 80ch;
+  margin: 0 0 10px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+form[aria-label="Input"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.edge-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.edge-cases legend {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.edge-cases button {
+  padding: 4px 12px;
+  background: var(--hover);
+  font-weight: 500;
 }
 
 /* ---------- Clarifying questions ---------- */
@@ -566,9 +584,6 @@ svg.step {
   }
   .stage {
     padding: 12px;
-  }
-  .drawers {
-    grid-template-columns: minmax(0, 1fr);
   }
   .controls {
     flex-wrap: wrap;

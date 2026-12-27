@@ -56,7 +56,7 @@ _Avoid_: Shared
 A mark that belongs to one call, and is gone when the call returns.
 
 **Explanation**:
-The plain-words account of an algorithm's general idea and why it works, shown above the player. It stays the same on every step.
+The plain-words account of an algorithm's general idea and why it works, shown in the Explanation tab. It stays the same on every step.
 _Avoid_: Description, summary, intro
 
 **Note**:
@@ -85,7 +85,7 @@ _Avoid_: Limit, budget
 A named input an algorithm declares, such as "Empty" or "Palindrome". The input form offers each one as a button, and the test contract always runs it.
 
 **Clarifying question**:
-A question and answer an algorithm declares about a case the page leaves unclear, such as duplicate values or several valid answers. The page shows them in a collapsible section beside Input and Complexity.
+A question and answer an algorithm declares about a case the page leaves unclear, such as duplicate values or several valid answers. The page shows them in the Clarifying questions tab.
 _Avoid_: FAQ
 
 **Test contract**:
@@ -109,3 +109,6 @@ The drawing of a step's arrays with their marks. It leaves out the variables, ps
 
 **Step sentence**:
 The one sentence under the chart saying what happened in the step.
+
+**Tab**:
+One panel of the strip under the player: Explanation, Input, Stats, Clarifying questions or Complexity.

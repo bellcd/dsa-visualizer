@@ -59,6 +59,10 @@ export class PlayerPage {
     return this.page.locator('.sentence');
   }
 
+  tab(name: string): Locator {
+    return this.page.getByRole('tab', { name, exact: true });
+  }
+
   queryParam(name: string): string | null {
     return new URL(this.page.url()).searchParams.get(name);
   }

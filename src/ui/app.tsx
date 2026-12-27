@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AlgorithmGroup, AnyAlgorithmDef } from '../algorithms/index.js';
 import { AlgorithmPicker } from './algorithm-picker.js';
-import { ClarifyingQuestionsDrawer } from './clarifying-questions.js';
-import { ComplexityPanel } from './complexity.js';
+import { DetailTabs } from './detail-tabs.js';
 import {
   type FormTexts,
   randomInput,
@@ -33,7 +32,7 @@ function InputForm(props: {
   def: AnyAlgorithmDef;
   texts: FormTexts;
   seed: number;
-  error: string | undefined;
+  invalid: boolean;
   onTextChange: (name: string, text: string) => void;
   onSeedChange: (seed: number) => void;
   onRandom: () => void;
@@ -43,7 +42,7 @@ function InputForm(props: {
     def,
     texts,
     seed,
-    error,
+    invalid,
     onTextChange,
     onSeedChange,
     onRandom,
@@ -71,7 +70,7 @@ function InputForm(props: {
               id={`field-${field.name}`}
               type="text"
               value={texts[field.name] ?? ''}
-              aria-invalid={error !== undefined}
+              aria-invalid={invalid}
               onChange={(event) => onTextChange(field.name, event.target.value)}
             />
           )}
@@ -106,7 +105,6 @@ function InputForm(props: {
           ))}
         </fieldset>
       )}
-      {error === undefined ? null : <p role="alert">{error}</p>}
     </form>
   );
 }
@@ -125,6 +123,7 @@ export function App(props: AppProps) {
       (initialDef === undefined ? {} : defaultTexts(initialDef, seed)),
   );
   const [stepIndex, setStepIndex] = useState(initial.stepIndex ?? 0);
+  const [tabId, setTabId] = useState<string | undefined>(undefined);
 
   const outcome = useMemo(
     () =>
@@ -162,13 +161,14 @@ export function App(props: AppProps) {
     setStepIndex(0);
   };
 
+  const error = outcome?.kind === 'error' ? outcome.message : undefined;
   const form =
     def === undefined ? null : (
       <InputForm
         def={def}
         texts={texts}
         seed={seed}
-        error={outcome?.kind === 'error' ? outcome.message : undefined}
+        invalid={error !== undefined}
         onTextChange={(name, text) => {
           setTexts({ ...texts, [name]: text });
           setStepIndex(0);
@@ -184,18 +184,7 @@ export function App(props: AppProps) {
         }}
       />
     );
-  const player =
-    outcome?.kind === 'trace' ? (
-      <Player
-        trace={outcome.trace}
-        stepIndex={clampedStepIndex}
-        onStepIndexChange={setStepIndex}
-      />
-    ) : null;
-  const complexity =
-    def?.complexity === undefined ? null : (
-      <ComplexityPanel complexity={def.complexity} />
-    );
+  const trace = outcome?.kind === 'trace' ? outcome.trace : undefined;
 
   return (
     <div className="app">
@@ -208,32 +197,29 @@ export function App(props: AppProps) {
         <h1>{def?.name ?? 'DSA visualizer'}</h1>
         <ThemeToggle />
       </header>
+      {error === undefined ? null : (
+        <p role="alert" className="input-error">
+          {error}
+        </p>
+      )}
       <main className="content">
-        {def?.explanation === undefined ? null : (
-          <div className="explanation">
-            {def.explanation.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
+        {trace === undefined ? null : (
+          <div className="stage">
+            <Player
+              trace={trace}
+              stepIndex={clampedStepIndex}
+              onStepIndexChange={setStepIndex}
+            />
           </div>
         )}
-        {player === null ? null : <div className="stage">{player}</div>}
-        <div className="drawers">
-          <details className="drawer" open>
-            <summary>
-              <h2>Input</h2>
-            </summary>
-            {form}
-          </details>
-          <ClarifyingQuestionsDrawer questions={def?.clarifyingQuestions} />
-          {complexity === null ? null : (
-            <details className="drawer" open>
-              <summary>
-                <h2>Complexity</h2>
-              </summary>
-              {complexity}
-            </details>
-          )}
-        </div>
+        <DetailTabs
+          def={def}
+          trace={trace}
+          stepIndex={clampedStepIndex}
+          form={form}
+          selectedId={tabId}
+          onSelect={setTabId}
+        />
       </main>
     </div>
   );
