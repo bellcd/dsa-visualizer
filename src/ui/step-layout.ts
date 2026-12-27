@@ -3,7 +3,7 @@ import type { TraceFacts } from './trace-facts.js';
 
 export const WIDTH = 640;
 export const PADDING = 24;
-export const ARROW_HALF_WIDTH = 6;
+const ARROW_HALF_WIDTH = 6;
 const RANGE_LABEL_HEIGHT = 16;
 const RANGE_LABEL_ROWS = 3;
 const RANGE_LABEL_CHAR_WIDTH = 8;
@@ -25,6 +25,9 @@ const POINTER_BLOCK_HEIGHT = ARROW_HEIGHT * 2 + 16;
 const ROW_HEIGHT = 20;
 const INDEX_ROW_HEIGHT = 34;
 const MAX_SLOT_WIDTH = 72;
+// NOTE: matches the font size of `svg.step` in theme.css; bold text averages about 0.65em a character.
+const LABEL_FONT_SIZE = 14;
+const PHONE_FONT_SIZE = 22;
 
 type Metrics = {
   textScale: number;
@@ -33,18 +36,19 @@ type Metrics = {
   indexClearance: number;
   reservedPointerRows: number;
   alwaysReserveLegend: boolean;
+  phone: boolean;
 };
-// NOTE: the phone rules in theme.css draw chart text at 22px against 14px, so the phone trades bar height and unused rows for room.
-// NOTE: the phone's chart is short, so it gives up bar height and unused rows to keep that text readable.
+// NOTE: the phone's chart is short, so it gives up bar height and unused rows to keep its larger text readable.
 function metricsFor(phone: boolean): Metrics {
   if (phone) {
     return {
-      textScale: 22 / 14,
+      textScale: PHONE_FONT_SIZE / LABEL_FONT_SIZE,
       barScaleHeight: 50,
       pointerLine: 27,
       indexClearance: 5,
       reservedPointerRows: 1,
       alwaysReserveLegend: false,
+      phone: true,
     };
   }
   return {
@@ -54,6 +58,7 @@ function metricsFor(phone: boolean): Metrics {
     indexClearance: 0,
     reservedPointerRows: POINTER_ROWS_IN_BLOCK,
     alwaysReserveLegend: true,
+    phone: false,
   };
 }
 
@@ -70,6 +75,8 @@ export type ArrayLayout = {
   scale: number;
   textScale: number;
   pointerLine: number;
+  packPointerRows: boolean;
+  valueLabelStride: number;
 };
 
 type StepLayout = {
@@ -150,8 +157,6 @@ export function placeRangeLabels(
 
 const ARROW_STROKE_ALLOWANCE = 6;
 const MAX_OFF_END_OFFSET = PADDING - ARROW_HALF_WIDTH - ARROW_STROKE_ALLOWANCE;
-// NOTE: matches the font size of `svg.step` in theme.css; bold text averages about 0.65em a character.
-const LABEL_FONT_SIZE = 14;
 const POINTER_LABEL_CHAR_WIDTH = LABEL_FONT_SIZE * 0.65;
 const POINTER_LABEL_SPACING = 8;
 
@@ -190,6 +195,7 @@ export function placePointers(
   marks: Marks,
 ): PointerPlacement[] {
   const taken: Array<Array<[number, number]>> = [];
+  const sharingSlot = new Map<number, number>();
   const { textScale } = layout;
   return Object.entries(marks.pointers).flatMap(([label, pointer]) => {
     if (pointer.target !== layout.name || typeof pointer.at !== 'number') {
@@ -197,6 +203,11 @@ export function placePointers(
     }
     const index = pointer.at;
     const x = pointerLabelX(layout, index, label);
+    if (!layout.packPointerRows) {
+      const stack = sharingSlot.get(index) ?? 0;
+      sharingSlot.set(index, stack + 1);
+      return [{ label, index, x, row: stack }];
+    }
     const halfWidth =
       (label.length * POINTER_LABEL_CHAR_WIDTH * textScale) / 2 +
       (POINTER_LABEL_SPACING * textScale) / 2;
@@ -245,7 +256,7 @@ export function barLabelY(layout: ArrayLayout, bar: BarGeometry): number {
     : bar.y - BAR_LABEL_GAP * layout.textScale;
 }
 
-export type LegendLayout = {
+type LegendLayout = {
   swatchSize: number;
   labelOffset: number;
   labelBaseline: number;
@@ -282,7 +293,8 @@ function layoutArray(params: {
   metrics: Metrics;
 }): ArrayLayout {
   const { extent, name, items, top, metrics } = params;
-  const { textScale, barScaleHeight, pointerLine, indexClearance } = metrics;
+  const { textScale, barScaleHeight, pointerLine, indexClearance, phone } =
+    metrics;
   const [low, high] = extent;
   const largest = Math.max(Math.abs(low), high, 1);
   const scale = barScaleHeight / largest;
@@ -290,6 +302,13 @@ function layoutArray(params: {
     MAX_SLOT_WIDTH,
     (WIDTH - 2 * PADDING) / Math.max(items.length, 1),
   );
+  const widestValue = Math.max(
+    ...items.map((item) => String(item.value).length),
+    1,
+  );
+  const valueLabelWidth =
+    widestValue * RANGE_LABEL_CHAR_WIDTH * textScale + LABEL_MARGIN;
+  const valueLabelStride = phone ? Math.ceil(valueLabelWidth / slotWidth) : 1;
   const labelBlock = RANGE_LABEL_HEIGHT * RANGE_LABEL_ROWS * textScale;
   const chartTop = top + labelBlock + ROW_HEIGHT * textScale;
   const baselineY = chartTop + high * scale;
@@ -307,6 +326,8 @@ function layoutArray(params: {
     scale,
     textScale,
     pointerLine,
+    packPointerRows: phone,
+    valueLabelStride,
   };
 }
 

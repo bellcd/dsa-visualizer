@@ -84,3 +84,18 @@ test('pointerLabelX keeps a three-letter label before the start of 64 items insi
 test('pointerLabelX leaves a label that already fits on its pointer', () => {
   expect(pointerLabelX(layoutOfItems(5), 2, 'end')).toBe(204);
 });
+
+test('value labels are thinned on a phone only when 64 items leave no room', () => {
+  const items = Array.from({ length: 64 }, (_, id) => ({ id, value: id }));
+  const step = demoTrace.steps[0];
+  if (step === undefined) throw new Error('demo trace has no steps');
+  const strides = [true, false].map((phone) => {
+    const { arrays } = layoutStep({
+      step: { ...step, state: { a: { kind: 'array', items } } },
+      facts: traceFacts(demoTrace),
+      phone,
+    });
+    return arrays[0]?.valueLabelStride;
+  });
+  expect(strides).toEqual([4, 1]);
+});

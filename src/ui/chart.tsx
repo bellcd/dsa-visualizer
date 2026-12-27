@@ -131,14 +131,16 @@ function Bars(props: { layout: ArrayLayout; step: Step; allTags: string[] }) {
                 height={barHeight + 6}
               />
             )}
-            <text
-              className="bar-label"
-              x={x + layout.barWidth / 2}
-              y={barLabelY(layout, bar)}
-              textAnchor="middle"
-            >
-              {item.value}
-            </text>
+            {index % layout.valueLabelStride === 0 ? (
+              <text
+                className="bar-label"
+                x={x + layout.barWidth / 2}
+                y={barLabelY(layout, bar)}
+                textAnchor="middle"
+              >
+                {item.value}
+              </text>
+            ) : null}
           </g>
         );
       })}
