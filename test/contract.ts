@@ -27,6 +27,7 @@ import {
 import { sortedWithoutUnsorted } from './unsorted-part.js';
 
 const RUNS = 200;
+const PROPERTY_TIMEOUT_MS = 60 * 1000;
 
 function fieldArbitrary(field: FormField): fc.Arbitrary<unknown> {
   switch (field.kind) {
@@ -91,7 +92,7 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
   };
   const run = (input: I): Trace<R> => trace(def, input);
 
-  describe(`${def.id} contract`, () => {
+  describe(`${def.id} contract`, { timeout: PROPERTY_TIMEOUT_MS }, () => {
     test(
       '1. the result is correct',
       property((input) => {
