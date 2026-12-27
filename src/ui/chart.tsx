@@ -340,7 +340,7 @@ function Pseudocode(props: { trace: Trace; step: Step; y: number }) {
   );
 }
 
-function StepView(props: { trace: Trace; stepIndex: number }) {
+export function Chart(props: { trace: Trace; stepIndex: number }) {
   const { trace, stepIndex } = props;
   const step = trace.steps[stepIndex];
   if (step === undefined) {
@@ -390,8 +390,4 @@ function StepView(props: { trace: Trace; stepIndex: number }) {
       <Pseudocode trace={trace} step={step} y={codeY} />
     </svg>
   );
-}
-
-export function renderStep(trace: Trace, stepIndex: number) {
-  return <StepView trace={trace} stepIndex={stepIndex} />;
 }
