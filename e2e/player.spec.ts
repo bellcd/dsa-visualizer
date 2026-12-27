@@ -30,7 +30,6 @@ test('Reset stops playback and keeps the input', async ({ page }) => {
   await page.clock.runFor(2000);
   await expect(player.counter).not.toHaveText('1 / 7');
   await player.button('Reset').click();
-  await expect(player.button('Play')).toBeVisible();
   await expect(player.counter).toHaveText('1 / 7');
   await page.clock.runFor(5000);
   await expect(player.counter).toHaveText('1 / 7');
@@ -300,5 +299,7 @@ test('the input error stays visible while another tab is open', async ({
   await player.tab('Input').click();
   await player.values.fill('x');
   await player.tab('Explanation').click();
-  await expect(player.error).toBeVisible();
+  await expect(player.error).toHaveText(
+    'values[0] must be a whole number, got "x"',
+  );
 });

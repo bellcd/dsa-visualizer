@@ -1,6 +1,9 @@
+import type { ReactNode } from 'react';
+import type { AnyAlgorithmDef } from '../algorithms/index.js';
 import type { Trace } from '../trace/index.js';
 import { Chart } from './chart.js';
 import { Controls } from './controls.js';
+import { DetailTabs } from './detail-tabs.js';
 import { useFlip } from './flip.js';
 import {
   CurrentLine,
@@ -8,7 +11,7 @@ import {
   StepSentence,
   Variables,
 } from './step-panels.js';
-import { type Tab, Tabs } from './tabs.js';
+import type { Tab } from './tabs.js';
 import { usePhone } from './use-phone.js';
 import { usePlayback } from './use-playback.js';
 
@@ -16,7 +19,8 @@ export function Workbench(props: {
   trace: Trace;
   stepIndex: number;
   onStepIndexChange: (stepIndex: number) => void;
-  tabs: Tab[];
+  def: AnyAlgorithmDef;
+  form: ReactNode;
   selectedTabId: string | undefined;
   onTabSelect: (id: string) => void;
 }) {
@@ -24,7 +28,8 @@ export function Workbench(props: {
     trace,
     stepIndex,
     onStepIndexChange,
-    tabs,
+    def,
+    form,
     selectedTabId,
     onTabSelect,
   } = props;
@@ -63,8 +68,12 @@ export function Workbench(props: {
         stepIndex={stepIndex}
         stepCount={trace.steps.length}
       />
-      <Tabs
-        tabs={phone ? [pseudocodeTab, ...tabs] : tabs}
+      <DetailTabs
+        def={def}
+        trace={trace}
+        stepIndex={stepIndex}
+        form={form}
+        leadingTab={phone ? pseudocodeTab : undefined}
         selectedId={selectedTabId}
         onSelect={onTabSelect}
       />

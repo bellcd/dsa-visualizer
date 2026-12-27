@@ -4,7 +4,7 @@ import type { Trace } from '../trace/index.js';
 import { ClarifyingQuestions } from './clarifying-questions.js';
 import { ComplexityPanel } from './complexity.js';
 import { Stats } from './step-panels.js';
-import type { Tab } from './tabs.js';
+import { type Tab, Tabs } from './tabs.js';
 
 function Explanation(props: { paragraphs: string[] }) {
   return (
@@ -16,44 +16,49 @@ function Explanation(props: { paragraphs: string[] }) {
   );
 }
 
-export function detailTabs(params: {
+export function DetailTabs(props: {
   def: AnyAlgorithmDef | undefined;
   trace: Trace | undefined;
   stepIndex: number;
   form: ReactNode;
-}): Tab[] {
-  const { def, trace, stepIndex, form } = params;
+  leadingTab: Tab | undefined;
+  selectedId: string | undefined;
+  onSelect: (id: string) => void;
+}) {
+  const { def, trace, stepIndex, form, leadingTab } = props;
   const { explanation, clarifyingQuestions, complexity } = def ?? {};
-  const tabs: Array<Tab | undefined> = [
-    explanation === undefined
-      ? undefined
-      : {
-          id: 'explanation',
-          label: 'Explanation',
-          content: <Explanation paragraphs={explanation} />,
-        },
-    { id: 'input', label: 'Input', content: form },
-    trace === undefined || Object.keys(trace.stats).length === 0
-      ? undefined
-      : {
-          id: 'stats',
-          label: 'Stats',
-          content: <Stats trace={trace} stepIndex={stepIndex} />,
-        },
-    clarifyingQuestions === undefined || clarifyingQuestions.length === 0
-      ? undefined
-      : {
-          id: 'questions',
-          label: 'Clarifying questions',
-          content: <ClarifyingQuestions questions={clarifyingQuestions} />,
-        },
-    complexity === undefined
-      ? undefined
-      : {
-          id: 'complexity',
-          label: 'Complexity',
-          content: <ComplexityPanel complexity={complexity} />,
-        },
-  ];
-  return tabs.filter((tab) => tab !== undefined);
+  const tabs: Tab[] = [];
+  if (leadingTab !== undefined) tabs.push(leadingTab);
+  if (explanation !== undefined) {
+    tabs.push({
+      id: 'explanation',
+      label: 'Explanation',
+      content: <Explanation paragraphs={explanation} />,
+    });
+  }
+  tabs.push({ id: 'input', label: 'Input', content: form });
+  if (trace !== undefined && Object.keys(trace.stats).length > 0) {
+    tabs.push({
+      id: 'stats',
+      label: 'Stats',
+      content: <Stats trace={trace} stepIndex={stepIndex} />,
+    });
+  }
+  if (clarifyingQuestions !== undefined && clarifyingQuestions.length > 0) {
+    tabs.push({
+      id: 'questions',
+      label: 'Clarifying questions',
+      content: <ClarifyingQuestions questions={clarifyingQuestions} />,
+    });
+  }
+  if (complexity !== undefined) {
+    tabs.push({
+      id: 'complexity',
+      label: 'Complexity',
+      content: <ComplexityPanel complexity={complexity} />,
+    });
+  }
+  return (
+    <Tabs tabs={tabs} selectedId={props.selectedId} onSelect={props.onSelect} />
+  );
 }

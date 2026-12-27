@@ -1,9 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
+import { reverseInPlaceDef } from '../src/algorithms/reverse-in-place.js';
+import { trace } from '../src/trace/index.js';
+import { randomInput } from '../src/ui/input-form.js';
 import { PlayerPage } from './player-page.js';
 
 const DESKTOP = { width: 1280, height: 800 };
 const PHONE = { width: 375, height: 667 };
 const MIN_READABLE_PX = 11;
+const DEFAULT_SEED = 1;
 const BUBBLE_SORT = '?alg=bubble-sort-early-exit&step=14';
 
 type Size = { width: number; height: number };
@@ -111,7 +115,9 @@ test('at 375×667 the workbench fits with the input error showing', async ({
   await player.open(BUBBLE_SORT);
   await player.tab('Input').click();
   await player.values.fill('x');
-  await expect(player.error).toBeVisible();
+  await expect(player.error).toHaveText(
+    'values[0] must be a whole number, got "x"',
+  );
   const overflow = await page.evaluate(() => ({
     sideways: document.documentElement.scrollWidth - window.innerWidth,
     down: document.documentElement.scrollHeight - window.innerHeight,
@@ -166,19 +172,29 @@ test('on a phone, picking an algorithm, stepping forward and picking an edge cas
   page,
 }) => {
   const player = new PlayerPage(page);
+  const pickedStepCount = trace(
+    reverseInPlaceDef,
+    randomInput(reverseInPlaceDef.input, DEFAULT_SEED),
+    DEFAULT_SEED,
+  ).steps.length;
+  const palindromeStepCount = trace(
+    reverseInPlaceDef,
+    { values: [3, 6, 9, 6, 3] },
+    DEFAULT_SEED,
+  ).steps.length;
   await page.setViewportSize(PHONE);
   await player.open('');
   await page
     .getByRole('combobox', { name: 'Algorithm' })
     .selectOption({ label: 'Reverse in place' });
-  await expect(player.counter).toHaveText(/^1 \/ \d+$/);
+  await expect(player.counter).toHaveText(`1 / ${pickedStepCount}`);
   await player.button('Forward').click();
-  await expect(player.counter).toHaveText(/^2 \/ \d+$/);
+  await expect(player.counter).toHaveText(`2 / ${pickedStepCount}`);
   await player.tab('Input').click();
   await page
     .getByRole('group', { name: 'Edge cases' })
     .getByRole('button', { name: 'Palindrome' })
     .click();
   await expect(player.values).toHaveValue('3, 6, 9, 6, 3');
-  await expect(player.counter).toHaveText(/^1 \/ \d+$/);
+  await expect(player.counter).toHaveText(`1 / ${palindromeStepCount}`);
 });

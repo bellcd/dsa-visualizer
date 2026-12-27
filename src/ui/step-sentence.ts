@@ -1,13 +1,15 @@
 import type { Step } from '../trace/index.js';
 
-function valueAt(
-  step: Step,
-  target: string,
-  index: number,
-): number | undefined {
+function valueAt(step: Step, target: string, index: number): number {
   const structure = step.state[target];
-  if (structure === undefined || structure.kind !== 'array') return undefined;
-  return structure.items[index]?.value;
+  if (structure === undefined || structure.kind !== 'array') {
+    throw new Error(`${target} is not an array`);
+  }
+  const item = structure.items[index];
+  if (item === undefined) {
+    throw new RangeError(`${slot(target, index)} is out of range`);
+  }
+  return item.value;
 }
 
 function slot(target: string, index: number): string {

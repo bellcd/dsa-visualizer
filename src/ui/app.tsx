@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AlgorithmGroup, AnyAlgorithmDef } from '../algorithms/index.js';
 import { AlgorithmPicker } from './algorithm-picker.js';
-import { detailTabs } from './detail-tabs.js';
+import { DetailTabs } from './detail-tabs.js';
 import {
   type FormTexts,
   randomInput,
   textsFromInput,
   traceFromTexts,
 } from './input-form.js';
-import { Tabs } from './tabs.js';
 import { ThemeToggle } from './theme-toggle.js';
 import { buildSearch, parseUrlState } from './url-state.js';
 import { Workbench } from './workbench.js';
@@ -186,7 +185,6 @@ export function App(props: AppProps) {
       />
     );
   const trace = outcome?.kind === 'trace' ? outcome.trace : undefined;
-  const tabs = detailTabs({ def, trace, stepIndex: clampedStepIndex, form });
 
   return (
     <div className="app">
@@ -204,17 +202,26 @@ export function App(props: AppProps) {
           {error}
         </p>
       )}
-      {trace === undefined ? (
+      {trace === undefined || def === undefined ? (
         <>
           <div className="workbench" />
-          <Tabs tabs={tabs} selectedId={tabId} onSelect={setTabId} />
+          <DetailTabs
+            def={def}
+            trace={trace}
+            stepIndex={clampedStepIndex}
+            form={form}
+            leadingTab={undefined}
+            selectedId={tabId}
+            onSelect={setTabId}
+          />
         </>
       ) : (
         <Workbench
           trace={trace}
           stepIndex={clampedStepIndex}
           onStepIndexChange={setStepIndex}
-          tabs={tabs}
+          def={def}
+          form={form}
           selectedTabId={tabId}
           onTabSelect={setTabId}
         />
