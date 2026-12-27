@@ -319,56 +319,6 @@ test('Chart flashes the item of a set', () => {
   expect(html.split('outline set').length - 1).toBe(1);
 });
 
-test('Chart lists vars as key and value', () => {
-  expect(markupAt(1)).toContain(
-    '<g class="panel" data-panel="Variables"><text class="panel-title" x="24" y="394">Variables</text><text class="panel-row" x="24" y="414">held: -8</text></g>',
-  );
-});
-
-test('Chart says none when there are no vars', () => {
-  expect(markupAt(0)).toContain(
-    '<text class="panel-empty" x="24" y="414">none</text>',
-  );
-});
-
-test('Chart puts the note in an aria-live region', () => {
-  expect(markupAt(1)).toContain(
-    '<g aria-live="polite" class="note"><text class="panel-row" x="24" y="462">compare the first two</text></g>',
-  );
-});
-
-test('Chart leaves the note region empty when a step has no note', () => {
-  expect(markupAt(2)).toContain(
-    '<g aria-live="polite" class="note"><text class="panel-row" x="24" y="462"></text></g>',
-  );
-});
-
-test('Chart highlights the pseudocode line of the step', () => {
-  const html = markupAt(2);
-  expect(html).toContain('<g class="code-line current" aria-current="step">');
-  expect(html.split('code-line current').length - 1).toBe(1);
-  expect(html).toContain('>swap a[0], a[1]</text>');
-});
-
-test('Chart highlights no pseudocode line before a line is set', () => {
-  expect(markupAt(0)).not.toContain('code-line current');
-});
-
-test('Chart shows depth as a badge when the step has one', () => {
-  expect(markupAt(3)).toContain('>depth 1</text>');
-});
-
-test('Chart shows no depth badge when the step has none', () => {
-  expect(markupAt(1)).not.toContain('depth-badge');
-});
-
-test('Chart counts stats up to the shown step only', () => {
-  const html = markupAt(3);
-  expect(html).toContain('>compares: 2</text>');
-  expect(html).toContain('>swaps: 1</text>');
-  expect(html).toContain('>sets: 0</text>');
-});
-
 test('Chart throws for a step index outside the trace', () => {
   expect(() =>
     renderToStaticMarkup(<Chart trace={demoTrace} stepIndex={7} />),

@@ -60,7 +60,7 @@ The plain-words account of an algorithm's general idea and why it works, shown u
 _Avoid_: Description, summary, intro
 
 **Note**:
-A short explanation attached to a single step, such as "9 > 4, swap".
+A short explanation attached to a single step, such as "9 > 4, swap". The step sentence shows it, or a sentence made from the operation when the step has none.
 _Avoid_: Caption, comment
 
 **Stats**:
@@ -103,3 +103,9 @@ _Avoid_: Catalog, index
 **Renderer**:
 The part that draws one step of a trace. It holds no state of its own between steps.
 _Avoid_: View, player
+
+**Chart**:
+The drawing of a step's arrays with their marks. It leaves out the variables, pseudocode and note.
+
+**Step sentence**:
+The one sentence under the chart saying what happened in the step.

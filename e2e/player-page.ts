@@ -55,6 +55,10 @@ export class PlayerPage {
     return this.page.getByRole('region', { name: 'Player' });
   }
 
+  get sentence(): Locator {
+    return this.page.locator('.sentence');
+  }
+
   queryParam(name: string): string | null {
     return new URL(this.page.url()).searchParams.get(name);
   }
