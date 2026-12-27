@@ -15,6 +15,7 @@ export type Playback = {
   speed: number;
   setSpeed: (speed: number) => void;
   togglePlaying: () => void;
+  reset: () => void;
   back: () => void;
   forward: () => void;
   jumpTo: (stepIndex: number) => void;
@@ -35,6 +36,10 @@ export function usePlayback(params: {
   const togglePlaying = () => {
     if (!playing && stepIndex === lastIndex) onStepIndexChange(0);
     setPlaying(!playing);
+  };
+  const reset = () => {
+    setPlaying(false);
+    onStepIndexChange(0);
   };
   const back = () => jumpTo(stepIndex - 1);
   const forward = () => jumpTo(stepIndex + 1);
@@ -79,6 +84,7 @@ export function usePlayback(params: {
     speed,
     setSpeed,
     togglePlaying,
+    reset,
     back,
     forward,
     jumpTo,

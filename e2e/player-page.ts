@@ -51,8 +51,8 @@ export class PlayerPage {
     return this.page.getByRole('alert');
   }
 
-  get player(): Locator {
-    return this.page.getByRole('region', { name: 'Player' });
+  get controls(): Locator {
+    return this.page.getByRole('region', { name: 'Playback' });
   }
 
   get sentence(): Locator {

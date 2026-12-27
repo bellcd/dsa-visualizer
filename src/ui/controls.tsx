@@ -10,12 +10,11 @@ export function Controls(props: {
   stepCount: number;
 }) {
   const { playback, stepIndex, stepCount } = props;
-  const lastIndex = stepCount - 1;
   return (
-    <>
-      <div className="controls">
-        <button type="button" onClick={() => playback.jumpTo(0)}>
-          First
+    <section className="controls" aria-label="Playback">
+      <div className="buttons">
+        <button type="button" onClick={playback.reset}>
+          Reset
         </button>
         <button type="button" onClick={playback.back}>
           Back
@@ -26,19 +25,16 @@ export function Controls(props: {
         <button type="button" onClick={playback.forward}>
           Forward
         </button>
-        <button type="button" onClick={() => playback.jumpTo(lastIndex)}>
-          Last
-        </button>
-        <output aria-label="Step counter">{`${stepIndex + 1} / ${stepCount}`}</output>
       </div>
       <input
         type="range"
         aria-label="Scrubber"
         min={0}
-        max={lastIndex}
+        max={stepCount - 1}
         value={stepIndex}
         onChange={(event) => playback.jumpTo(Number(event.target.value))}
       />
+      <output aria-label="Step counter">{`${stepIndex + 1} / ${stepCount}`}</output>
       <label>
         Speed
         <select
@@ -52,6 +48,6 @@ export function Controls(props: {
           ))}
         </select>
       </label>
-    </>
+    </section>
   );
 }

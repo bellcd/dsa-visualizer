@@ -202,3 +202,10 @@ test("App shows a new call's arguments and the globals, without its caller's var
     '<dl class="variables"><div><dt>n</dt><dd>2</dd></div><div><dt>found</dt><dd>0</dd></div><div><dt>start</dt><dd>1</dd></div></dl>',
   );
 });
+
+test('App offers Reset, Back, Play and Forward and no First or Last', () => {
+  const html = renderAt('');
+  expect(html).toContain(
+    '<div class="buttons"><button type="button">Reset</button><button type="button">Back</button><button type="button" class="play">Play</button><button type="button">Forward</button></div>',
+  );
+});
