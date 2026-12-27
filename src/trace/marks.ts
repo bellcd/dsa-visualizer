@@ -115,3 +115,14 @@ export class MarkSet {
     return structuredClone(this.#marks);
   }
 }
+
+/** The marks a step shows: the active call's marks over the globals. Tags are always global. */
+export function visibleMarks(globals: Marks, local: Marks | undefined): Marks {
+  if (local === undefined) return globals;
+  return {
+    pointers: { ...globals.pointers, ...local.pointers },
+    ranges: { ...globals.ranges, ...local.ranges },
+    tags: globals.tags,
+    vars: { ...globals.vars, ...local.vars },
+  };
+}

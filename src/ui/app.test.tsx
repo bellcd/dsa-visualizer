@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { bubbleSortEarlyExitDef } from '../algorithms/bubble-sort-early-exit.js';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
+import { permutationsBacktrackingDef } from '../algorithms/permutations-backtracking.js';
 import { reverseInPlaceDef } from '../algorithms/reverse-in-place.js';
 import { App } from './app.js';
 
@@ -176,4 +177,28 @@ test('App shows no explanation for an algorithm that has none', () => {
     />,
   );
   expect(html).not.toContain('class="explanation"');
+});
+
+test("App shows a new call's arguments and the globals, without its caller's variables", () => {
+  const input = encodeURIComponent('{"values":"1, 2"}');
+  const html = renderToStaticMarkup(
+    <App
+      newSeed={newSeed}
+      onSearchChange={() => {}}
+      search={`?alg=permutations-backtracking&input=${input}&step=8`}
+      menuGroups={() => [
+        {
+          name: 'Algorithms',
+          hidden: false,
+          defs: [permutationsBacktrackingDef],
+        },
+      ]}
+    />,
+  );
+  expect(html).toContain(
+    'aria-label="Permutations, backtracking, step 8 of 41"',
+  );
+  expect(html).toContain(
+    '>Variables</text><text class="panel-row" x="24" y="334">n: 2</text><text class="panel-row" x="24" y="354">found: 0</text><text class="panel-row" x="24" y="374">start: 1</text></g>',
+  );
 });

@@ -37,6 +37,24 @@ One element of an array structure: a value with an id that follows it through sw
 Something drawn over the structures to point a part out: a pointer, a range, a tag or a variable.
 _Avoid_: Highlight, annotation
 
+**Call**:
+One run of a function in an algorithm's pseudocode, such as `permute(1)`. It has a name and arguments, and its own marks.
+_Avoid_: Invocation, recursion level
+
+**Frame**:
+What a call keeps while it runs: its own pointers, ranges and variables. A paused frame is a caller waiting for a call to return, or the global code while any call is active. It records its call (none for the global code), its line and the step it paused on.
+_Avoid_: Stack entry, scope (for the thing itself)
+
+**Active call**:
+The call a step runs in. The player shows its marks over the globals.
+
+**Global**:
+A mark or structure visible in every call: arrays, tags, inputs and anything the pseudocode sets outside a function.
+_Avoid_: Shared
+
+**Local**:
+A mark that belongs to one call, and is gone when the call returns.
+
 **Explanation**:
 The plain-words account of an algorithm's general idea and why it works, shown under its title and above the player. It stays the same on every step.
 _Avoid_: Description, summary, intro

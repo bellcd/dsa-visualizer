@@ -1,5 +1,5 @@
 import { TraceLimitExceeded } from './errors.js';
-import { MarkSet } from './marks.js';
+import { MarkSet, visibleMarks } from './marks.js';
 import {
   applyOperation,
   arrayIn,
@@ -9,8 +9,10 @@ import {
   unknownArrayMessage,
 } from './operations.js';
 import type {
+  Call,
   Item,
   Operation,
+  PausedFrame,
   State,
   Step,
   Structure,
@@ -101,6 +103,8 @@ export type ArrayTracer = Pick<
   | 'tag'
   | 'untag'
   | 'setVar'
+  | 'setGlobalVar'
+  | 'call'
   | 'line'
   | 'note'
   | 'step'
@@ -108,14 +112,26 @@ export type ArrayTracer = Pick<
   | 'exit'
 >;
 
+type CallSpec = {
+  name: string;
+  /** `indexOf` names the array an argument is an index into, so it gets a pointer too. */
+  args: Array<{ name: string; value: number; indexOf?: string }>;
+  callLine: number;
+  headerLine: number;
+};
+
+type OpenCall = { call: Call; marks: MarkSet };
+
 export class Tracer {
   readonly rng: () => number;
   #state: State = {};
   readonly #steps: Step[] = [];
   readonly #stats = { compares: 0, swaps: 0, sets: 0 };
-  readonly #marks = new MarkSet(
+  readonly #globals = new MarkSet(
     (target) => arrayIn(this.#state, target)?.items.length,
   );
+  readonly #openCalls: OpenCall[] = [];
+  readonly #pausedFrames: PausedFrame[] = [];
   #line: number | undefined;
   #note: string | undefined;
   #depth = 0;
@@ -165,11 +181,17 @@ export class Tracer {
     this.#state = state;
     const room = reserveDone ? MAX_STEPS - 1 : MAX_STEPS;
     if (this.#steps.length >= room) throw new TraceLimitExceeded(MAX_STEPS);
+    const open = this.#innermostCall();
+    const local = open?.marks.snapshot();
     const step: Step = {
       operation,
       state: structuredClone(this.#state),
-      marks: this.#marks.snapshot(),
+      marks: visibleMarks(this.#globals.snapshot(), local),
+      frames: structuredClone(this.#pausedFrames),
     };
+    if (open !== undefined && local !== undefined) {
+      step.active = { call: structuredClone(open.call), marks: local };
+    }
     if (this.#line !== undefined) step.line = this.#line;
     if (this.#note !== undefined) step.note = this.#note;
     if (this.#depth > 0) step.depth = this.#depth;
@@ -177,33 +199,80 @@ export class Tracer {
     this.#steps.push(step);
   }
 
+  #innermostCall(): OpenCall | undefined {
+    return this.#openCalls[this.#openCalls.length - 1];
+  }
+
+  #scope(): MarkSet {
+    return this.#innermostCall()?.marks ?? this.#globals;
+  }
+
   pointer(name: string, target: string, at: number | string | null): void {
-    this.#marks.pointer(name, target, at);
+    this.#scope().pointer(name, target, at);
   }
 
   index(name: string, target: string, at: number): void {
-    this.#marks.pointer(name, target, at);
-    this.#marks.setVar(name, at);
+    this.#scope().pointer(name, target, at);
+    this.#scope().setVar(name, at);
   }
 
   range(name: string, target: string, from: number, to: number): void {
-    this.#marks.range(name, target, from, to);
+    this.#scope().range(name, target, from, to);
   }
 
   clearRange(name: string): void {
-    this.#marks.clearRange(name);
+    this.#scope().clearRange(name);
   }
 
   tag(target: string, at: number | string, tag: string): void {
-    this.#marks.tag(target, at, tag);
+    this.#globals.tag(target, at, tag);
   }
 
   untag(target: string, at: number | string, tag: string): void {
-    this.#marks.untag(target, at, tag);
+    this.#globals.untag(target, at, tag);
   }
 
   setVar(name: string, value: VarValue): void {
-    this.#marks.setVar(name, value);
+    this.#scope().setVar(name, value);
+  }
+
+  setGlobalVar(name: string, value: VarValue): void {
+    this.#globals.setVar(name, value);
+  }
+
+  call<R>(spec: CallSpec, body: () => R): R {
+    const { name, args, callLine, headerLine } = spec;
+    this.#line = callLine;
+    this.step();
+    const caller = this.#innermostCall();
+    this.#pausedFrames.push({
+      ...(caller === undefined ? {} : { call: caller.call }),
+      line: callLine,
+      step: this.#steps.length - 1,
+    });
+    const marks = new MarkSet(
+      (target) => arrayIn(this.#state, target)?.items.length,
+    );
+    for (const arg of args) {
+      marks.setVar(arg.name, arg.value);
+      if (arg.indexOf !== undefined)
+        marks.pointer(arg.name, arg.indexOf, arg.value);
+    }
+    this.#openCalls.push({
+      call: {
+        name,
+        args: Object.fromEntries(args.map((arg) => [arg.name, arg.value])),
+      },
+      marks,
+    });
+    this.#line = headerLine;
+    this.step();
+    const result = body();
+    this.#openCalls.pop();
+    this.#pausedFrames.pop();
+    this.#line = callLine;
+    this.step();
+    return result;
   }
 
   line(index: number): void {

@@ -111,6 +111,7 @@ describe('missingVariables', () => {
     operation: { op: 'mark' },
     state: {},
     marks: { pointers: {}, ranges: {}, tags: {}, vars },
+    frames: [],
     ...(line === undefined ? {} : { line }),
   });
 
@@ -197,6 +198,7 @@ describe('unpointedIndices', () => {
       tags: {},
       vars,
     },
+    frames: [],
   });
 
   test('unpointedIndices reports an index variable with no pointer, or a pointer elsewhere', () => {

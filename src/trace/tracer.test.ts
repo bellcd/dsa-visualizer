@@ -137,6 +137,7 @@ describe('init and done', () => {
       operation: { op: 'init' },
       state: { a: { kind: 'array', items: [{ id: 0, value: 1 }] } },
       marks: { pointers: {}, ranges: {}, tags: {}, vars: {} },
+      frames: [],
     });
   });
 

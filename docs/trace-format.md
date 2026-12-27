@@ -43,11 +43,16 @@ type Trace = {
 type Step = {
   operation: Operation;
   state: Record<string, Structure>;         // full snapshot after the operation
-  marks: Marks;                             // full marks after the operation (not a diff)
+  marks: Marks;                             // full marks after the operation (not a diff): the active call's marks over the globals
   line?: number;                            // index into pseudocode
   note?: string;                            // e.g. "9 > 4, swap"
   depth?: number;                           // recursion depth, for merge sort and quicksort
+  frames: PausedFrame[];                    // the global code, then the callers waiting for the active call, outermost first; empty in global code
+  active?: { call: Call; marks: Marks };    // the call this step runs in; absent in global code
 };
+
+type Call = { name: string; args: Record<string, VarValue> };
+type PausedFrame = { call?: Call; line: number; step: number };  // no call: the global code
 
 type Structure =
   | { kind: 'array'; items: { id: number; value: number }[] }
@@ -106,9 +111,31 @@ export const bubbleSortDef: AlgorithmDef<{ values: number[] }> = {
 };
 ```
 
-`ArrayTracer` gives you `array(name)`. That returns `length`, `get(i)`, `compare(i, j)`, `compareValue(i, v)`, `swap(i, j)`, `set(i, v)` and `values()`. The tracer itself has `pointer`, `index`, `range`, `tag`, `untag`, `setVar`, `line`, `note`, `step`, `rng` and `depth` (with `enter()` and `exit()`). Passing `null` to `pointer` or `range` clears the mark. `index(name, target, at)` sets the variable `name` and a pointer `name` to `at` (off-end positions allowed, as for `pointer`), and has no way to clear either. Use it for every index variable. `pointer` doesn't set a variable, for a pointer that follows an item rather than holding an index variable. A variable and its pointer keep their value until a line changes them.
+`ArrayTracer` gives you `array(name)`. That returns `length`, `get(i)`, `compare(i, j)`, `compareValue(i, v)`, `swap(i, j)`, `set(i, v)` and `values()`. The tracer itself has `pointer`, `index`, `range`, `tag`, `untag`, `setVar`, `setGlobalVar`, `call`, `line`, `note`, `step`, `rng` and `depth` (with `enter()` and `exit()`). Passing `null` to `pointer` or `range` clears the mark. `index(name, target, at)` sets the variable `name` and a pointer `name` to `at` (off-end positions allowed, as for `pointer`), and has no way to clear either. Use it for every index variable. `pointer` doesn't set a variable, for a pointer that follows an item rather than holding an index variable. A variable and its pointer keep their value until a line changes them.
 
 Pass an `AlgorithmDef` to `trace(def, input, seed?)` to get a `Trace`. A registry lists all the defs. The UI builds its algorithm menu from the registry.
+
+## Calls and frames
+
+A recursive algorithm's calls behave like stack frames, and the tracer handles entering and leaving them. An algorithm never saves or restores marks itself.
+
+**Scope.** Arrays, tags, inputs and anything the pseudocode sets outside a function are **global**: visible in every call. Pointers, ranges and variables set inside a call belong to that call. Outside any function they are global too. `t.setVar`, `t.pointer`, `t.range`, `t.index` and `t.clearRange` act on the active call. `t.setGlobalVar` sets a global variable from inside a call, such as a count of results. Tags are always global.
+
+**Entering a call.** `t.call({ name, args, callLine, headerLine }, body)` records, in order:
+
+1. A step on the call line, showing the caller's state.
+2. A step on the function's header line, showing the new call's arguments. The call starts with only its arguments as variables. An argument with `indexOf` is an index into that array, so it gets a pointer of the same name.
+3. The call's own steps, from `body`.
+4. A step back on the call line, once `body` returns. The call's marks are gone and the caller's are exactly as they were at step 1. Globals keep any change the call made.
+
+**What a step holds.** `marks` is what the player draws: the active call's marks over the globals. `active` holds the call (`name` and `args`) and its own marks alone, and is absent while global code runs. While a call is active, `frames` lists the global code as the outermost paused frame, then the callers waiting for the active call, outermost first. Each paused frame records its `call` (absent for the global code), the `line` it paused on and the `step` index it paused on. So a call made from global code has one paused frame, the global code. After the outermost call returns, the last step has no `active` and no frames, so it shows only globals and tags.
+
+**The contract checks** that a new call's marks are only its arguments, that a call has no tags of its own, that a call's marks show in the step's `marks`, that each paused frame names a step on its line in its call (or in global code, when it has no call), that the caller's marks, line and frames on a return equal those on the call step, and that the last step is inside no call.
+
+**Not built yet.** These rules are decided, and no tracer code carries them:
+
+- **Return values.** A value a call returns is shown on the step back on the call line. When a variable is set from the call (`x = f(…)`), that variable changes on that step, and not before.
+- **Arrays local to a call.** An array a call makes is part of that call: it exists from the call's header step, shows in the state only while the call is active or paused, and is gone on the step back on the call line. Arrays are global for now.
 
 ## Algorithm input
 

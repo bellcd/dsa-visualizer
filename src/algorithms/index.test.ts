@@ -19,6 +19,7 @@ describe('registry', () => {
       'bubble-sort-early-exit',
       'pair-sum-two-pointers',
       'insertion-sort-swaps',
+      'permutations-backtracking',
     ]);
   });
 

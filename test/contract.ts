@@ -12,6 +12,12 @@ import {
 import { checkConsistency } from './consistency.js';
 import { changedFinalMarks } from './final-state.js';
 import {
+  callerProblems,
+  lastStepProblems,
+  pausedFrameProblems,
+  scopeProblems,
+} from './frames.js';
+import {
   indexVariables,
   inlineBranches,
   missingVariables,
@@ -122,6 +128,21 @@ export function algorithmContract<I extends Record<string, unknown>, R>(
       property((input) => {
         const problems = changedFinalMarks(run(input).steps);
         expect(problems.map((problem) => `${def.id}: ${problem}`)).toEqual([]);
+      }),
+    );
+
+    test(
+      'calls keep to their scope, give the caller its marks back, and leave only globals at the end',
+      property((input) => {
+        const { steps } = run(input);
+        expect(
+          [
+            ...scopeProblems(steps),
+            ...callerProblems(steps),
+            ...pausedFrameProblems(steps),
+            ...lastStepProblems(steps),
+          ].map((problem) => `${def.id}: ${problem}`),
+        ).toEqual([]);
       }),
     );
 

@@ -21,9 +21,12 @@ export {
   seededRng,
 } from './tracer.js';
 export type {
+  ActiveCall,
+  Call,
   Item,
   Marks,
   Operation,
+  PausedFrame,
   State,
   Step,
   Structure,
