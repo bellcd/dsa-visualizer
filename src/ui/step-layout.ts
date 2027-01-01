@@ -81,8 +81,8 @@ export function placeRangeLabels(
 
 const ARROW_STROKE_ALLOWANCE = 6;
 const MAX_OFF_END_OFFSET = PADDING - ARROW_HALF_WIDTH - ARROW_STROKE_ALLOWANCE;
-// NOTE: matches the font size of `svg.step` in theme.css; bold text averages about 0.65em a character.
-const LABEL_FONT_SIZE = 14;
+// NOTE: bold text averages about 0.65em a character.
+export const LABEL_FONT_SIZE = 14;
 const POINTER_LABEL_CHAR_WIDTH = LABEL_FONT_SIZE * 0.65;
 
 export function isOffEnd(layout: ArrayLayout, index: number): boolean {
