@@ -22,9 +22,9 @@ test('Chart reads only the shown step once the trace facts are computed', () => 
   const { proxied, reads } = countingTrace(
     trace(demoSwapDef, { values: [5, 2, -8, 1, 12] }),
   );
-  renderToStaticMarkup(<Chart trace={proxied} stepIndex={0} />);
+  renderToStaticMarkup(<Chart trace={proxied} stepIndex={0} phone={false} />);
   reads.length = 0;
-  renderToStaticMarkup(<Chart trace={proxied} stepIndex={3} />);
+  renderToStaticMarkup(<Chart trace={proxied} stepIndex={3} phone={false} />);
   expect(reads.sort()).toEqual(['3', 'length']);
 });
 
@@ -43,12 +43,15 @@ test('traceFacts keeps extents separate between different traces', () => {
 test('Chart scales a trace by its own extent after rendering a taller trace', () => {
   const tall = trace(demoSwapDef, { values: [99, 1, 2, 3, 4] });
   const short = trace(demoSwapDef, { values: [2, 1, 1, 1, 1] });
-  renderToStaticMarkup(<Chart trace={tall} stepIndex={0} />);
-  const fresh = renderToStaticMarkup(<Chart trace={short} stepIndex={0} />);
+  renderToStaticMarkup(<Chart trace={tall} stepIndex={0} phone={false} />);
+  const fresh = renderToStaticMarkup(
+    <Chart trace={short} stepIndex={0} phone={false} />,
+  );
   const alone = renderToStaticMarkup(
     <Chart
       trace={trace(demoSwapDef, { values: [2, 1, 1, 1, 1] })}
       stepIndex={0}
+      phone={false}
     />,
   );
   expect(fresh).toBe(alone);

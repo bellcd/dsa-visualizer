@@ -2,13 +2,15 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { bubbleSortEarlyExitDef } from '../algorithms/bubble-sort-early-exit.js';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
-import { trace } from '../trace/index.js';
+import { type Marks, trace } from '../trace/index.js';
 import { Chart } from './chart.js';
 
 const demoTrace = trace(demoSwapDef, { values: [5, 2, -8, 1, 12] });
 
 function markupAt(index: number): string {
-  return renderToStaticMarkup(<Chart trace={demoTrace} stepIndex={index} />);
+  return renderToStaticMarkup(
+    <Chart trace={demoTrace} stepIndex={index} phone={false} />,
+  );
 }
 
 test('Chart labels each bar with its value, in slot order', () => {
@@ -91,7 +93,7 @@ function withPointerAt(at: number) {
 
 test('Chart draws a pointer one past the end in a slot outside the array, marked out of bounds', () => {
   const html = renderToStaticMarkup(
-    <Chart trace={withPointerAt(5)} stepIndex={0} />,
+    <Chart trace={withPointerAt(5)} stepIndex={0} phone={false} />,
   );
   expect(html).toContain(
     '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="5" data-x="396">',
@@ -100,7 +102,7 @@ test('Chart draws a pointer one past the end in a slot outside the array, marked
 
 test('Chart draws a pointer before the start in a slot outside the array, marked out of bounds', () => {
   const html = renderToStaticMarkup(
-    <Chart trace={withPointerAt(-1)} stepIndex={0} />,
+    <Chart trace={withPointerAt(-1)} stepIndex={0} phone={false} />,
   );
   expect(html).toContain(
     '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="-1" data-x="12">',
@@ -127,7 +129,7 @@ function withPointerAtOf64(at: number) {
 
 test('Chart keeps a pointer one past the end of 64 items inside the viewBox', () => {
   const html = renderToStaticMarkup(
-    <Chart trace={withPointerAtOf64(64)} stepIndex={0} />,
+    <Chart trace={withPointerAtOf64(64)} stepIndex={0} phone={false} />,
   );
   expect(html).toContain(
     '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="64" data-x="620.625">',
@@ -136,7 +138,7 @@ test('Chart keeps a pointer one past the end of 64 items inside the viewBox', ()
 
 test('Chart keeps a pointer before the start of 64 items inside the viewBox', () => {
   const html = renderToStaticMarkup(
-    <Chart trace={withPointerAtOf64(-1)} stepIndex={0} />,
+    <Chart trace={withPointerAtOf64(-1)} stepIndex={0} phone={false} />,
   );
   expect(html).toContain(
     '<g class="pointer pointer-0 out-of-bounds" data-pointer="i" data-at="-1" data-x="19.375">',
@@ -145,7 +147,7 @@ test('Chart keeps a pointer before the start of 64 items inside the viewBox', ()
 
 test('Chart does not mark an in-bounds pointer out of bounds', () => {
   const html = renderToStaticMarkup(
-    <Chart trace={withPointerAt(4)} stepIndex={0} />,
+    <Chart trace={withPointerAt(4)} stepIndex={0} phone={false} />,
   );
   expect(html).not.toContain('out-of-bounds');
 });
@@ -164,13 +166,29 @@ test('Chart stacks the labels of pointers on one item', () => {
       },
     })),
   };
-  const html = renderToStaticMarkup(<Chart trace={stacked} stepIndex={0} />);
+  const html = renderToStaticMarkup(
+    <Chart trace={stacked} stepIndex={0} phone={false} />,
+  );
   expect(html).toContain(
     '<text class="pointer-label" x="276" y="340" text-anchor="middle">i</text>',
   );
   expect(html).toContain(
     '<text class="pointer-label" x="276" y="354" text-anchor="middle">j</text>',
   );
+});
+
+test('Chart on a desktop keeps its height when three pointers share one item', () => {
+  const pointer = { target: 'a', at: 3 };
+  const viewBox = 'viewBox="0 0 640 386"';
+  expect(markupWithMarks({ marks: { pointers: {} }, phone: false })).toContain(
+    viewBox,
+  );
+  expect(
+    markupWithMarks({
+      marks: { pointers: { i: pointer, j: pointer, k: pointer } },
+      phone: false,
+    }),
+  ).toContain(viewBox);
 });
 
 test('Chart draws a band behind the bars for a range, with its label centered above it', () => {
@@ -198,7 +216,9 @@ test('Chart tints each range by its name across the trace', () => {
       },
     })),
   };
-  const html = renderToStaticMarkup(<Chart trace={twoRanges} stepIndex={0} />);
+  const html = renderToStaticMarkup(
+    <Chart trace={twoRanges} stepIndex={0} phone={false} />,
+  );
   expect(html).toContain(
     '<rect class="range-band band-0" data-range="left" x="24"',
   );
@@ -218,7 +238,9 @@ function withRanges(
       marks: { ...step.marks, ranges },
     })),
   };
-  return renderToStaticMarkup(<Chart trace={withMarks} stepIndex={0} />);
+  return renderToStaticMarkup(
+    <Chart trace={withMarks} stepIndex={0} phone={false} />,
+  );
 }
 
 test('Chart draws an empty range at the start as a thin line with its label centered on it', () => {
@@ -321,7 +343,9 @@ test('Chart flashes the item of a set', () => {
 
 test('Chart throws for a step index outside the trace', () => {
   expect(() =>
-    renderToStaticMarkup(<Chart trace={demoTrace} stepIndex={7} />),
+    renderToStaticMarkup(
+      <Chart trace={demoTrace} stepIndex={7} phone={false} />,
+    ),
   ).toThrow('Step 7 is out of range');
 });
 
@@ -331,3 +355,120 @@ function outlineX(html: string, kind: string, y: string): number {
   );
   return Number(match?.[1]);
 }
+
+function markupWithMarks(params: { marks: Partial<Marks>; phone: boolean }) {
+  const { marks, phone } = params;
+  const withMarks = {
+    ...demoTrace,
+    steps: demoTrace.steps.map((step) => ({
+      ...step,
+      marks: { ...step.marks, ...marks },
+    })),
+  };
+  return renderToStaticMarkup(
+    <Chart trace={withMarks} stepIndex={0} phone={phone} />,
+  );
+}
+
+function textY(html: string, className: string, content: string): number {
+  const [, ...texts] = html.split(`<text class="${className}"`);
+  for (const text of texts) {
+    const [markup = ''] = text.split('</text>');
+    if (!markup.endsWith(`>${content}`)) continue;
+    const yStart = markup.indexOf(' y="') + ' y="'.length;
+    return Number(markup.slice(yStart, markup.indexOf('"', yStart)));
+  }
+  throw new Error(`No ${className} ${content}`);
+}
+
+const PHONE_FONT_SIZE = 22;
+const LINE_HEIGHT_RATIO = 1.2;
+
+test('Chart on a phone leaves a negative value label room above the index below it', () => {
+  const html = markupWithMarks({ marks: {}, phone: true });
+  const gap = textY(html, 'index-label', '2') - textY(html, 'bar-label', '-8');
+  expect(gap).toBeGreaterThanOrEqual(PHONE_FONT_SIZE * LINE_HEIGHT_RATIO);
+});
+
+test('Chart on a phone leaves a full line between the labels of pointers on one item', () => {
+  const html = markupWithMarks({
+    marks: {
+      pointers: { i: { target: 'a', at: 3 }, j: { target: 'a', at: 3 } },
+    },
+    phone: true,
+  });
+  const gap =
+    textY(html, 'pointer-label', 'j') - textY(html, 'pointer-label', 'i');
+  expect(gap).toBeGreaterThanOrEqual(PHONE_FONT_SIZE * LINE_HEIGHT_RATIO);
+});
+
+test('Chart on a phone moves a pointer label that would touch its neighbour to a second row', () => {
+  const html = markupWithMarks({
+    marks: {
+      pointers: { left: { target: 'a', at: 0 }, right: { target: 'a', at: 1 } },
+    },
+    phone: true,
+  });
+  const gap =
+    textY(html, 'pointer-label', 'right') -
+    textY(html, 'pointer-label', 'left');
+  expect(gap).toBeGreaterThanOrEqual(PHONE_FONT_SIZE * LINE_HEIGHT_RATIO);
+});
+
+test('Chart on a desktop keeps the labels of neighbouring pointers on one row', () => {
+  const html = markupWithMarks({
+    marks: {
+      pointers: { left: { target: 'a', at: 0 }, right: { target: 'a', at: 1 } },
+    },
+    phone: false,
+  });
+  expect(textY(html, 'pointer-label', 'right')).toBe(
+    textY(html, 'pointer-label', 'left'),
+  );
+});
+
+test('Chart on a phone scales the legend to the larger text', () => {
+  const html = markupWithMarks({
+    marks: {
+      tags: {
+        a: [
+          { target: 'a', at: 0, tag: 'visited' },
+          { target: 'a', at: 1, tag: 'swapped' },
+        ],
+      },
+    },
+    phone: true,
+  });
+  expect(html).toContain(
+    '<rect class="legend-swatch tag-0" x="24" y="317.61904761904765" width="22" height="22">',
+  );
+  expect(html).toContain(
+    '<rect class="legend-swatch tag-1" x="168.57142857142856" y="317.61904761904765" width="22" height="22">',
+  );
+});
+
+test('Chart on a phone scales the range label row to the larger text', () => {
+  const html = markupWithMarks({
+    marks: { ranges: { none: { target: 'a', from: 0, to: 0 } } },
+    phone: true,
+  });
+  expect(html).toContain(
+    '<text class="range-label band-0" data-range="none" x="29.142857142857142" y="77.14285714285714" text-anchor="middle">none</text>',
+  );
+});
+
+test('Chart on a phone labels the value and index of every 4th of 64 items', () => {
+  const html = renderToStaticMarkup(
+    <Chart trace={withPointerAtOf64(0)} stepIndex={0} phone={true} />,
+  );
+  expect(html.split('class="bar-label"').length - 1).toBe(16);
+  expect(html.split('class="index-label"').length - 1).toBe(16);
+});
+
+test('Chart on a desktop labels the value and index of all 64 items', () => {
+  const html = renderToStaticMarkup(
+    <Chart trace={withPointerAtOf64(0)} stepIndex={0} phone={false} />,
+  );
+  expect(html.split('class="bar-label"').length - 1).toBe(64);
+  expect(html.split('class="index-label"').length - 1).toBe(64);
+});

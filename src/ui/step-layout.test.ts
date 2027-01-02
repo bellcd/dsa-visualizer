@@ -17,6 +17,7 @@ function firstArrayLayout() {
   const { arrays } = layoutStep({
     step,
     facts: traceFacts(demoTrace),
+    phone: false,
   });
   const [layout] = arrays;
   if (layout === undefined) throw new Error('demo trace has no array');
@@ -65,6 +66,7 @@ function layoutOfItems(count: number) {
   const { arrays } = layoutStep({
     step: { ...step, state: { a: { kind: 'array', items } } },
     facts: traceFacts(demoTrace),
+    phone: false,
   });
   const [layout] = arrays;
   if (layout === undefined) throw new Error('no array');
