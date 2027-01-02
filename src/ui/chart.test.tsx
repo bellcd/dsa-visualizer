@@ -415,19 +415,19 @@ test('Chart on a phone moves a pointer label that would touch its neighbour to a
   expect(gap).toBeGreaterThanOrEqual(PHONE_FONT_SIZE * LINE_HEIGHT_RATIO);
 });
 
-test('Chart on a desktop keeps neighbouring pointer labels that fit on one row', () => {
+test('Chart on a desktop keeps the labels of neighbouring pointers on one row', () => {
   const html = markupWithMarks({
     marks: {
-      pointers: { i: { target: 'a', at: 0 }, j: { target: 'a', at: 1 } },
+      pointers: { left: { target: 'a', at: 0 }, right: { target: 'a', at: 1 } },
     },
     phone: false,
   });
-  expect(textY(html, 'pointer-label', 'j')).toBe(
-    textY(html, 'pointer-label', 'i'),
+  expect(textY(html, 'pointer-label', 'right')).toBe(
+    textY(html, 'pointer-label', 'left'),
   );
 });
 
-test('Chart on a phone spaces legend entries wider and draws the swatch larger', () => {
+test('Chart on a phone scales the legend to the larger text', () => {
   const html = markupWithMarks({
     marks: {
       tags: {

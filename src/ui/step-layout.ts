@@ -6,7 +6,7 @@ export const PADDING = 24;
 const ARROW_HALF_WIDTH = 6;
 const RANGE_LABEL_HEIGHT = 16;
 const RANGE_LABEL_ROWS = 3;
-const RANGE_LABEL_CHAR_WIDTH = 8;
+const LABEL_CHAR_WIDTH = 8;
 const RANGE_LABEL_GAP = 8;
 const LABEL_MARGIN = 4;
 const ARROW_HEIGHT = 20;
@@ -26,18 +26,17 @@ const MAX_SLOT_WIDTH = 72;
 export const LABEL_FONT_SIZE = 14;
 const PHONE_FONT_SIZE = 22;
 
-type Metrics = {
+type Sizing = {
   textScale: number;
   barScaleHeight: number;
   pointerLine: number;
   indexClearance: number;
   pointerBlockHeight: number;
   pointerRowsInBlock: number;
-  alwaysReserveLegend: boolean;
   phone: boolean;
 };
 // NOTE: the phone's chart is short, so it gives up bar height and unused rows to keep its larger text readable.
-function metricsFor(phone: boolean): Metrics {
+function sizingFor(phone: boolean): Sizing {
   if (phone) {
     return {
       textScale: PHONE_FONT_SIZE / LABEL_FONT_SIZE,
@@ -46,7 +45,6 @@ function metricsFor(phone: boolean): Metrics {
       indexClearance: 5,
       pointerBlockHeight: 61,
       pointerRowsInBlock: 1,
-      alwaysReserveLegend: false,
       phone: true,
     };
   }
@@ -57,7 +55,6 @@ function metricsFor(phone: boolean): Metrics {
     indexClearance: 0,
     pointerBlockHeight: 56,
     pointerRowsInBlock: 3,
-    alwaysReserveLegend: true,
     phone: false,
   };
 }
@@ -97,6 +94,8 @@ export function slotX(layout: ArrayLayout, index: number): number {
   return PADDING + index * layout.slotWidth;
 }
 
+type Span = [start: number, end: number];
+
 function clampLabelCenter(center: number, halfWidth: number): number {
   return Math.min(
     Math.max(center, LABEL_MARGIN + halfWidth),
@@ -105,8 +104,8 @@ function clampLabelCenter(center: number, halfWidth: number): number {
 }
 
 function takeFreeRow(params: {
-  rows: Array<Array<[number, number]>>;
-  span: [number, number];
+  rows: Span[][];
+  span: Span;
   maxRows: number;
 }): number {
   const { rows, span, maxRows } = params;
@@ -139,17 +138,17 @@ export function placeRangeLabels(
   layout: ArrayLayout,
   ranges: Array<{ label: string; from: number; to: number }>,
 ): RangeLabelPlacement[] {
-  const rows: Array<Array<[number, number]>> = [];
+  const rows: Span[][] = [];
   const { textScale } = layout;
   return ranges.map(({ label, from, to }) => {
-    const halfWidth = (label.length * RANGE_LABEL_CHAR_WIDTH * textScale) / 2;
+    const halfWidth = (label.length * LABEL_CHAR_WIDTH * textScale) / 2;
     const center =
       to <= from
         ? slotX(layout, from)
         : (slotX(layout, from) + slotX(layout, to)) / 2;
     const x = clampLabelCenter(center, halfWidth);
     const gap = (RANGE_LABEL_GAP * textScale) / 2;
-    const span: [number, number] = [x - halfWidth - gap, x + halfWidth + gap];
+    const span: Span = [x - halfWidth - gap, x + halfWidth + gap];
     const row = takeFreeRow({ rows, span, maxRows: RANGE_LABEL_ROWS });
     return { label, x, row };
   });
@@ -195,7 +194,7 @@ export function placePointers(
   layout: ArrayLayout,
   marks: Marks,
 ): PointerPlacement[] {
-  const rows: Array<Array<[number, number]>> = [];
+  const rows: Span[][] = [];
   return Object.entries(marks.pointers).flatMap(([label, pointer]) => {
     if (pointer.target !== layout.name || typeof pointer.at !== 'number') {
       return [];
@@ -206,7 +205,7 @@ export function placePointers(
       ((label.length * POINTER_LABEL_CHAR_WIDTH + POINTER_LABEL_SPACING) *
         layout.textScale) /
       2;
-    const span: [number, number] = layout.packPointerRows
+    const span: Span = layout.packPointerRows
       ? [x - halfWidth, x + halfWidth]
       : [index, index + 1];
     const row = takeFreeRow({ rows, span, maxRows: Infinity });
@@ -250,7 +249,7 @@ type LegendLayout = {
   swatchSize: number;
   labelOffset: number;
   labelBaseline: number;
-  entryXs: number[];
+  entries: Array<{ tag: string; x: number }>;
 };
 
 export function layoutLegend(params: {
@@ -258,20 +257,20 @@ export function layoutLegend(params: {
   textScale: number;
 }): LegendLayout {
   const { tags, textScale } = params;
-  let x = PADDING;
-  const entryXs = tags.map((tag) => {
-    const entryX = x;
-    const labelWidth = tag.length * RANGE_LABEL_CHAR_WIDTH * textScale;
+  let nextX = PADDING;
+  const entries = tags.map((tag) => {
+    const x = nextX;
+    const labelWidth = tag.length * LABEL_CHAR_WIDTH * textScale;
     const needed =
       (LEGEND_LABEL_OFFSET + LEGEND_ENTRY_GAP) * textScale + labelWidth;
-    x += Math.max(LEGEND_MIN_PITCH, needed);
-    return entryX;
+    nextX += Math.max(LEGEND_MIN_PITCH, needed);
+    return { tag, x };
   });
   return {
     swatchSize: LEGEND_SWATCH_SIZE * textScale,
     labelOffset: LEGEND_LABEL_OFFSET * textScale,
     labelBaseline: LEGEND_LABEL_BASELINE * textScale,
-    entryXs,
+    entries,
   };
 }
 
@@ -280,11 +279,11 @@ function layoutArray(params: {
   name: string;
   items: Item[];
   top: number;
-  metrics: Metrics;
+  sizing: Sizing;
 }): ArrayLayout {
-  const { extent, name, items, top, metrics } = params;
+  const { extent, name, items, top, sizing } = params;
   const { textScale, barScaleHeight, pointerLine, indexClearance, phone } =
-    metrics;
+    sizing;
   const [low, high] = extent;
   const largest = Math.max(Math.abs(low), high, 1);
   const scale = barScaleHeight / largest;
@@ -296,13 +295,12 @@ function layoutArray(params: {
     String(items.length - 1).length,
     ...items.map((item) => String(item.value).length),
   );
-  const labelWidth =
-    widestLabel * RANGE_LABEL_CHAR_WIDTH * textScale + LABEL_MARGIN;
+  const labelWidth = widestLabel * LABEL_CHAR_WIDTH * textScale + LABEL_MARGIN;
   const labelStride = phone ? Math.ceil(labelWidth / slotWidth) : 1;
-  const labelBlock = rangeLabelBlockHeight(textScale);
-  const chartTop = top + labelBlock + ROW_HEIGHT * textScale;
+  const chartTop =
+    top + rangeLabelBlockHeight(textScale) + ROW_HEIGHT * textScale;
   const baselineY = chartTop + high * scale;
-  const height = labelBlock + ROW_HEIGHT * textScale + (high - low) * scale;
+  const height = chartTop - top + (high - low) * scale;
   return {
     name,
     items,
@@ -327,8 +325,8 @@ export function layoutStep(params: {
   phone: boolean;
 }): StepLayout {
   const { step, facts, phone } = params;
-  const metrics = metricsFor(phone);
-  const { textScale } = metrics;
+  const sizing = sizingFor(phone);
+  const { textScale } = sizing;
   let y = 8;
   const arrays: ArrayLayout[] = [];
   for (const [name, structure] of Object.entries(step.state)) {
@@ -338,23 +336,23 @@ export function layoutStep(params: {
       name,
       items: structure.items,
       top: y,
-      metrics,
+      sizing,
     });
     arrays.push(layout);
     const extraPointerRows = Math.max(
       0,
       ...placePointers(layout, step.marks).map(
-        ({ row }) => row + 1 - metrics.pointerRowsInBlock,
+        ({ row }) => row + 1 - sizing.pointerRowsInBlock,
       ),
     );
     y +=
       layout.height +
-      (INDEX_ROW_HEIGHT * textScale + metrics.indexClearance) +
-      metrics.pointerBlockHeight +
-      extraPointerRows * metrics.pointerLine;
+      (INDEX_ROW_HEIGHT * textScale + sizing.indexClearance) +
+      sizing.pointerBlockHeight +
+      extraPointerRows * sizing.pointerLine;
   }
   const legendY = y;
-  const hasLegend = metrics.alwaysReserveLegend || facts.tagNames.length > 0;
+  const hasLegend = !phone || facts.tagNames.length > 0;
   const legendHeight = hasLegend ? LEGEND_HEIGHT * textScale : 0;
   return {
     arrays,
