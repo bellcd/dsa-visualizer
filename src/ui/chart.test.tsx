@@ -381,14 +381,13 @@ function textY(html: string, className: string, content: string): number {
   throw new Error(`No ${className} ${content}`);
 }
 
-const PHONE_INDEX_FONT_SIZE = 21;
-const PHONE_LABEL_FONT_SIZE = 22;
+const PHONE_FONT_SIZE = 22;
 const LINE_HEIGHT_RATIO = 1.2;
 
 test('Chart on a phone leaves a negative value label room above the index below it', () => {
   const html = markupWithMarks({ marks: {}, phone: true });
   const gap = textY(html, 'index-label', '2') - textY(html, 'bar-label', '-8');
-  expect(gap).toBeGreaterThanOrEqual(PHONE_INDEX_FONT_SIZE * LINE_HEIGHT_RATIO);
+  expect(gap).toBeGreaterThanOrEqual(PHONE_FONT_SIZE * LINE_HEIGHT_RATIO);
 });
 
 test('Chart on a phone leaves a full line between the labels of pointers on one item', () => {
@@ -400,7 +399,7 @@ test('Chart on a phone leaves a full line between the labels of pointers on one 
   });
   const gap =
     textY(html, 'pointer-label', 'j') - textY(html, 'pointer-label', 'i');
-  expect(gap).toBeGreaterThanOrEqual(PHONE_LABEL_FONT_SIZE * LINE_HEIGHT_RATIO);
+  expect(gap).toBeGreaterThanOrEqual(PHONE_FONT_SIZE * LINE_HEIGHT_RATIO);
 });
 
 test('Chart on a phone moves a pointer label that would touch its neighbour to a second row', () => {
@@ -413,7 +412,7 @@ test('Chart on a phone moves a pointer label that would touch its neighbour to a
   const gap =
     textY(html, 'pointer-label', 'right') -
     textY(html, 'pointer-label', 'left');
-  expect(gap).toBeGreaterThanOrEqual(PHONE_LABEL_FONT_SIZE * LINE_HEIGHT_RATIO);
+  expect(gap).toBeGreaterThanOrEqual(PHONE_FONT_SIZE * LINE_HEIGHT_RATIO);
 });
 
 test('Chart on a desktop keeps neighbouring pointer labels that fit on one row', () => {
@@ -458,17 +457,18 @@ test('Chart on a phone scales the range label row to the larger text', () => {
   );
 });
 
-test('Chart on a phone omits the value label between every 4th of 64 items', () => {
+test('Chart on a phone labels the value and index of every 4th of 64 items', () => {
   const html = renderToStaticMarkup(
     <Chart trace={withPointerAtOf64(0)} stepIndex={0} phone={true} />,
   );
-  expect(() => textY(html, 'bar-label', '5')).not.toThrow();
-  expect(() => textY(html, 'bar-label', '2')).toThrow('No bar-label 2');
+  expect(html.split('class="bar-label"').length - 1).toBe(16);
+  expect(html.split('class="index-label"').length - 1).toBe(16);
 });
 
-test('Chart on a desktop draws every value label of 64 items', () => {
+test('Chart on a desktop labels the value and index of all 64 items', () => {
   const html = renderToStaticMarkup(
     <Chart trace={withPointerAtOf64(0)} stepIndex={0} phone={false} />,
   );
   expect(html.split('class="bar-label"').length - 1).toBe(64);
+  expect(html.split('class="index-label"').length - 1).toBe(64);
 });

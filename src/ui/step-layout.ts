@@ -76,7 +76,7 @@ export type ArrayLayout = {
   textScale: number;
   pointerLine: number;
   packPointerRows: boolean;
-  valueLabelStride: number;
+  labelStride: number;
 };
 
 type StepLayout = {
@@ -292,13 +292,13 @@ function layoutArray(params: {
     MAX_SLOT_WIDTH,
     (WIDTH - 2 * PADDING) / Math.max(items.length, 1),
   );
-  const widestValue = Math.max(
+  const widestLabel = Math.max(
+    String(items.length - 1).length,
     ...items.map((item) => String(item.value).length),
-    1,
   );
-  const valueLabelWidth =
-    widestValue * RANGE_LABEL_CHAR_WIDTH * textScale + LABEL_MARGIN;
-  const valueLabelStride = phone ? Math.ceil(valueLabelWidth / slotWidth) : 1;
+  const labelWidth =
+    widestLabel * RANGE_LABEL_CHAR_WIDTH * textScale + LABEL_MARGIN;
+  const labelStride = phone ? Math.ceil(labelWidth / slotWidth) : 1;
   const labelBlock = rangeLabelBlockHeight(textScale);
   const chartTop = top + labelBlock + ROW_HEIGHT * textScale;
   const baselineY = chartTop + high * scale;
@@ -317,7 +317,7 @@ function layoutArray(params: {
     textScale,
     pointerLine,
     packPointerRows: phone,
-    valueLabelStride,
+    labelStride,
   };
 }
 

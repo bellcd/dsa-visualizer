@@ -131,7 +131,7 @@ function Bars(props: { layout: ArrayLayout; step: Step; allTags: string[] }) {
                 height={barHeight + 6}
               />
             )}
-            {index % layout.valueLabelStride === 0 ? (
+            {index % layout.labelStride === 0 ? (
               <text
                 className="bar-label"
                 x={x + layout.barWidth / 2}
@@ -159,18 +159,20 @@ function Indices(props: { layout: ArrayLayout }) {
   const { layout } = props;
   return (
     <g className="indices">
-      {layout.items.map((_, index) => (
-        <text
-          // biome-ignore lint/suspicious/noArrayIndexKey: an index label belongs to its slot, not to the item in it
-          key={index}
-          className="index-label"
-          x={slotX(layout, index) + layout.slotWidth / 2}
-          y={layout.indexY}
-          textAnchor="middle"
-        >
-          {index}
-        </text>
-      ))}
+      {layout.items.map((_, index) =>
+        index % layout.labelStride === 0 ? (
+          <text
+            // biome-ignore lint/suspicious/noArrayIndexKey: an index label belongs to its slot, not to the item in it
+            key={index}
+            className="index-label"
+            x={slotX(layout, index) + layout.slotWidth / 2}
+            y={layout.indexY}
+            textAnchor="middle"
+          >
+            {index}
+          </text>
+        ) : null,
+      )}
     </g>
   );
 }
