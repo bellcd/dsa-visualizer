@@ -104,27 +104,31 @@ function clampLabelCenter(center: number, halfWidth: number): number {
   );
 }
 
-function firstFreeRow(
-  rows: Array<Array<[number, number]>>,
-  span: [number, number],
-): number {
+function takeFreeRow(params: {
+  rows: Array<Array<[number, number]>>;
+  span: [number, number];
+  maxRows: number;
+}): number {
+  const { rows, span, maxRows } = params;
   const [start, end] = span;
   const free = rows.findIndex((row) =>
     row.every(
       ([otherStart, otherEnd]) => end <= otherStart || otherEnd <= start,
     ),
   );
-  return free === -1 ? rows.length - 1 : free;
+  const row = free === -1 ? Math.min(rows.length, maxRows - 1) : free;
+  rows[row] = [...(rows[row] ?? []), span];
+  return row;
 }
 
-export function rangeLabelBlockHeight(layout: ArrayLayout): number {
-  return RANGE_LABEL_HEIGHT * RANGE_LABEL_ROWS * layout.textScale;
+export function rangeLabelBlockHeight(textScale: number): number {
+  return RANGE_LABEL_HEIGHT * RANGE_LABEL_ROWS * textScale;
 }
 
 export function rangeLabelY(layout: ArrayLayout, row: number): number {
   return (
     layout.top +
-    rangeLabelBlockHeight(layout) -
+    rangeLabelBlockHeight(layout.textScale) -
     (RANGE_LABEL_HEIGHT * row + 4) * layout.textScale
   );
 }
@@ -135,10 +139,7 @@ export function placeRangeLabels(
   layout: ArrayLayout,
   ranges: Array<{ label: string; from: number; to: number }>,
 ): RangeLabelPlacement[] {
-  const taken: Array<Array<[number, number]>> = Array.from(
-    { length: RANGE_LABEL_ROWS },
-    () => [],
-  );
+  const rows: Array<Array<[number, number]>> = [];
   const { textScale } = layout;
   return ranges.map(({ label, from, to }) => {
     const halfWidth = (label.length * RANGE_LABEL_CHAR_WIDTH * textScale) / 2;
@@ -149,10 +150,7 @@ export function placeRangeLabels(
     const x = clampLabelCenter(center, halfWidth);
     const gap = (RANGE_LABEL_GAP * textScale) / 2;
     const span: [number, number] = [x - halfWidth - gap, x + halfWidth + gap];
-    const row = firstFreeRow(taken, span);
-    const rowSpans = taken[row];
-    if (rowSpans === undefined) throw new Error(`No range row ${row}`);
-    rowSpans.push(span);
+    const row = takeFreeRow({ rows, span, maxRows: RANGE_LABEL_ROWS });
     return { label, x, row };
   });
 }
@@ -197,34 +195,21 @@ export function placePointers(
   layout: ArrayLayout,
   marks: Marks,
 ): PointerPlacement[] {
-  const taken: Array<Array<[number, number]>> = [];
-  const sharingSlot = new Map<number, number>();
-  const { textScale } = layout;
+  const rows: Array<Array<[number, number]>> = [];
   return Object.entries(marks.pointers).flatMap(([label, pointer]) => {
     if (pointer.target !== layout.name || typeof pointer.at !== 'number') {
       return [];
     }
     const index = pointer.at;
     const x = pointerLabelX(layout, index, label);
-    if (!layout.packPointerRows) {
-      const stack = sharingSlot.get(index) ?? 0;
-      sharingSlot.set(index, stack + 1);
-      return [{ label, index, x, row: stack }];
-    }
     const halfWidth =
-      (label.length * POINTER_LABEL_CHAR_WIDTH * textScale) / 2 +
-      (POINTER_LABEL_SPACING * textScale) / 2;
-    const span: [number, number] = [x - halfWidth, x + halfWidth];
-    const row = taken.findIndex((spans) =>
-      spans.every(([start, end]) => span[1] <= start || end <= span[0]),
-    );
-    if (row === -1) {
-      taken.push([span]);
-      return [{ label, index, x, row: taken.length - 1 }];
-    }
-    const rowSpans = taken[row];
-    if (rowSpans === undefined) throw new Error(`No pointer row ${row}`);
-    rowSpans.push(span);
+      ((label.length * POINTER_LABEL_CHAR_WIDTH + POINTER_LABEL_SPACING) *
+        layout.textScale) /
+      2;
+    const span: [number, number] = layout.packPointerRows
+      ? [x - halfWidth, x + halfWidth]
+      : [index, index + 1];
+    const row = takeFreeRow({ rows, span, maxRows: Infinity });
     return [{ label, index, x, row }];
   });
 }
@@ -314,7 +299,7 @@ function layoutArray(params: {
   const valueLabelWidth =
     widestValue * RANGE_LABEL_CHAR_WIDTH * textScale + LABEL_MARGIN;
   const valueLabelStride = phone ? Math.ceil(valueLabelWidth / slotWidth) : 1;
-  const labelBlock = RANGE_LABEL_HEIGHT * RANGE_LABEL_ROWS * textScale;
+  const labelBlock = rangeLabelBlockHeight(textScale);
   const chartTop = top + labelBlock + ROW_HEIGHT * textScale;
   const baselineY = chartTop + high * scale;
   const height = labelBlock + ROW_HEIGHT * textScale + (high - low) * scale;

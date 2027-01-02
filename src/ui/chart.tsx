@@ -42,8 +42,8 @@ function Ranges(props: {
   const ranges = Object.entries(marks.ranges).filter(
     ([, range]) => range.target === layout.name,
   );
-  const bandTop = layout.top + rangeLabelBlockHeight(layout);
-  const bandHeight = layout.height - rangeLabelBlockHeight(layout);
+  const bandTop = layout.top + rangeLabelBlockHeight(layout.textScale);
+  const bandHeight = layout.height - rangeLabelBlockHeight(layout.textScale);
   const placements = placeRangeLabels(
     layout,
     ranges.map(([label, range]) => ({ label, ...range })),

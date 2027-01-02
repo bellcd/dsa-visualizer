@@ -465,3 +465,10 @@ test('Chart on a phone omits the value label between every 4th of 64 items', () 
   expect(() => textY(html, 'bar-label', '5')).not.toThrow();
   expect(() => textY(html, 'bar-label', '2')).toThrow('No bar-label 2');
 });
+
+test('Chart on a desktop draws every value label of 64 items', () => {
+  const html = renderToStaticMarkup(
+    <Chart trace={withPointerAtOf64(0)} stepIndex={0} phone={false} />,
+  );
+  expect(html.split('class="bar-label"').length - 1).toBe(64);
+});
