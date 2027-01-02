@@ -15,7 +15,7 @@ import {
 test.describe.configure({ mode: 'parallel', timeout: 60 * 1000 });
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-// NOTE: at 1280px value labels overlap from about 26 items in a wide system font such as CI's.
+// NOTE: the longest array charts are designed for; see "Readable size" in docs/trace-format.md.
 const LONG_ARRAY_LENGTH = 24;
 
 // NOTE: high and low values alternate so that sorts move them far, and targets are ones no search finds, so every walk is long.

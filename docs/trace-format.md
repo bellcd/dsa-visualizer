@@ -154,6 +154,7 @@ Decided 2026-12-10. An Algorithm declares its input once, in `input`. One module
 - **Extra validation:** an Algorithm may give its own `validate(input)` for rules the declaration can't express. It runs after the declared checks.
 - **`setup`:** omit it when the declaration has exactly one `numberArray` field. The derived setup is `{ a: <that array> }`, whatever other fields there are (binary search's target). An Algorithm with two array fields gives its own `setup`.
 - **Default input:** an Algorithm may give `defaultInput`, which the form starts with. The Dutch national flag uses it for values from {0, 1, 2} with pivot 1.
+- **Readable size:** charts are designed and checked for arrays of up to 24 items (`e2e/chart-layout.spec.ts`). Longer arrays, up to `maxItems`, still run, but on desktop their labels can overlap.
 - **Form fields:** `formFields(def.input)` returns every field with its limits filled in, for the input form.
 - **Test contract:** `algorithmContract` takes its generated inputs from `inputArbitrary(def)` unless the spec gives its own `arbitrary`. Don't repeat the bounds in the spec.
 
