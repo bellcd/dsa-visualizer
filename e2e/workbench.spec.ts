@@ -2,11 +2,8 @@ import { expect, type Page, test } from '@playwright/test';
 import { reverseInPlaceDef } from '../src/algorithms/reverse-in-place.js';
 import { trace } from '../src/trace/index.js';
 import { randomInput } from '../src/ui/input-form.js';
-import { PlayerPage } from './player-page.js';
+import { DESKTOP, MIN_READABLE_PX, PHONE, PlayerPage } from './player-page.js';
 
-const DESKTOP = { width: 1280, height: 800 };
-const PHONE = { width: 375, height: 667 };
-const MIN_READABLE_PX = 11;
 const DEFAULT_SEED = 1;
 const BUBBLE_SORT = '?alg=bubble-sort-early-exit&step=14';
 
