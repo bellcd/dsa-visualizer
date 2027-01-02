@@ -15,8 +15,8 @@ import {
 test.describe.configure({ mode: 'parallel', timeout: 60 * 1000 });
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-// NOTE: value labels overlap at 1280px from about 30 items.
-const LONG_ARRAY_LENGTH = 28;
+// NOTE: at 1280px value labels overlap from about 26 items in a wide system font such as CI's.
+const LONG_ARRAY_LENGTH = 24;
 
 // NOTE: high and low values alternate so that sorts move them far, and targets are ones no search finds, so every walk is long.
 function longValue(field: FormField): unknown {
