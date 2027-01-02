@@ -4,5 +4,8 @@ import { configDefaults, defineConfig } from 'vitest/config';
 export default defineConfig({
   base: './',
   plugins: [react()],
-  test: { exclude: [...configDefaults.exclude, 'e2e/**'] },
+  test: {
+    exclude: [...configDefaults.exclude, 'e2e/**'],
+    css: { include: [/theme\.css/] },
+  },
 });

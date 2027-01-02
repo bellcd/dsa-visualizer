@@ -25,8 +25,7 @@ const POINTER_BLOCK_HEIGHT = ARROW_HEIGHT * 2 + 16;
 const ROW_HEIGHT = 20;
 const INDEX_ROW_HEIGHT = 34;
 const MAX_SLOT_WIDTH = 72;
-// NOTE: matches the font size of `svg.step` in theme.css; bold text averages about 0.65em a character.
-const LABEL_FONT_SIZE = 14;
+export const LABEL_FONT_SIZE = 14;
 const PHONE_FONT_SIZE = 22;
 
 type Metrics = {
@@ -159,6 +158,7 @@ export function placeRangeLabels(
 
 const ARROW_STROKE_ALLOWANCE = 6;
 const MAX_OFF_END_OFFSET = PADDING - ARROW_HALF_WIDTH - ARROW_STROKE_ALLOWANCE;
+// NOTE: bold text averages about 0.65em a character.
 const POINTER_LABEL_CHAR_WIDTH = LABEL_FONT_SIZE * 0.65;
 const POINTER_LABEL_SPACING = 8;
 
