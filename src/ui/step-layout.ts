@@ -20,8 +20,6 @@ const LEGEND_LABEL_OFFSET = 20;
 const LEGEND_ENTRY_GAP = 16;
 const LEGEND_SWATCH_SIZE = 14;
 const LEGEND_LABEL_BASELINE = 12;
-const POINTER_ROWS_IN_BLOCK = 2;
-const POINTER_BLOCK_HEIGHT = ARROW_HEIGHT * 2 + 16;
 const ROW_HEIGHT = 20;
 const INDEX_ROW_HEIGHT = 34;
 const MAX_SLOT_WIDTH = 72;
@@ -33,7 +31,8 @@ type Metrics = {
   barScaleHeight: number;
   pointerLine: number;
   indexClearance: number;
-  reservedPointerRows: number;
+  pointerBlockHeight: number;
+  pointerRowsInBlock: number;
   alwaysReserveLegend: boolean;
   phone: boolean;
 };
@@ -45,7 +44,8 @@ function metricsFor(phone: boolean): Metrics {
       barScaleHeight: 50,
       pointerLine: 27,
       indexClearance: 5,
-      reservedPointerRows: 1,
+      pointerBlockHeight: 61,
+      pointerRowsInBlock: 1,
       alwaysReserveLegend: false,
       phone: true,
     };
@@ -55,7 +55,8 @@ function metricsFor(phone: boolean): Metrics {
     barScaleHeight: 120,
     pointerLine: 14,
     indexClearance: 0,
-    reservedPointerRows: POINTER_ROWS_IN_BLOCK,
+    pointerBlockHeight: 56,
+    pointerRowsInBlock: 3,
     alwaysReserveLegend: true,
     phone: false,
   };
@@ -355,15 +356,17 @@ export function layoutStep(params: {
       metrics,
     });
     arrays.push(layout);
-    const pointerRows = Math.max(
-      metrics.reservedPointerRows,
-      ...placePointers(layout, step.marks).map((p) => p.row + 1),
+    const extraPointerRows = Math.max(
+      0,
+      ...placePointers(layout, step.marks).map(
+        ({ row }) => row + 1 - metrics.pointerRowsInBlock,
+      ),
     );
     y +=
       layout.height +
       (INDEX_ROW_HEIGHT * textScale + metrics.indexClearance) +
-      POINTER_BLOCK_HEIGHT * textScale +
-      (pointerRows - POINTER_ROWS_IN_BLOCK) * metrics.pointerLine;
+      metrics.pointerBlockHeight +
+      extraPointerRows * metrics.pointerLine;
   }
   const legendY = y;
   const hasLegend = metrics.alwaysReserveLegend || facts.tagNames.length > 0;

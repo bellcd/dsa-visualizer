@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { bubbleSortEarlyExitDef } from '../algorithms/bubble-sort-early-exit.js';
 import { demoSwapDef } from '../algorithms/fixtures/demo-swap.js';
-import { trace } from '../trace/index.js';
+import { type Marks, trace } from '../trace/index.js';
 import { Chart } from './chart.js';
 
 const demoTrace = trace(demoSwapDef, { values: [5, 2, -8, 1, 12] });
@@ -177,6 +177,20 @@ test('Chart stacks the labels of pointers on one item', () => {
   );
 });
 
+test('Chart on a desktop keeps its height when three pointers share one item', () => {
+  const pointer = { target: 'a', at: 3 };
+  const viewBox = 'viewBox="0 0 640 386"';
+  expect(markupWithMarks({ marks: { pointers: {} }, phone: false })).toContain(
+    viewBox,
+  );
+  expect(
+    markupWithMarks({
+      marks: { pointers: { i: pointer, j: pointer, k: pointer } },
+      phone: false,
+    }),
+  ).toContain(viewBox);
+});
+
 test('Chart draws a band behind the bars for a range, with its label centered above it', () => {
   const html = markupAt(3);
   expect(html).toContain(
@@ -342,9 +356,8 @@ function outlineX(html: string, kind: string, y: string): number {
   return Number(match?.[1]);
 }
 
-function phoneMarkup(marks: {
-  pointers?: Record<string, { target: string; at: number }>;
-}) {
+function markupWithMarks(params: { marks: Partial<Marks>; phone: boolean }) {
+  const { marks, phone } = params;
   const withMarks = {
     ...demoTrace,
     steps: demoTrace.steps.map((step) => ({
@@ -353,7 +366,7 @@ function phoneMarkup(marks: {
     })),
   };
   return renderToStaticMarkup(
-    <Chart trace={withMarks} stepIndex={0} phone={true} />,
+    <Chart trace={withMarks} stepIndex={0} phone={phone} />,
   );
 }
 
@@ -373,14 +386,17 @@ const PHONE_LABEL_FONT_SIZE = 22;
 const LINE_HEIGHT_RATIO = 1.2;
 
 test('Chart on a phone leaves a negative value label room above the index below it', () => {
-  const html = phoneMarkup({});
+  const html = markupWithMarks({ marks: {}, phone: true });
   const gap = textY(html, 'index-label', '2') - textY(html, 'bar-label', '-8');
   expect(gap).toBeGreaterThanOrEqual(PHONE_INDEX_FONT_SIZE * LINE_HEIGHT_RATIO);
 });
 
 test('Chart on a phone leaves a full line between the labels of pointers on one item', () => {
-  const html = phoneMarkup({
-    pointers: { i: { target: 'a', at: 3 }, j: { target: 'a', at: 3 } },
+  const html = markupWithMarks({
+    marks: {
+      pointers: { i: { target: 'a', at: 3 }, j: { target: 'a', at: 3 } },
+    },
+    phone: true,
   });
   const gap =
     textY(html, 'pointer-label', 'j') - textY(html, 'pointer-label', 'i');
@@ -388,8 +404,11 @@ test('Chart on a phone leaves a full line between the labels of pointers on one 
 });
 
 test('Chart on a phone moves a pointer label that would touch its neighbour to a second row', () => {
-  const html = phoneMarkup({
-    pointers: { left: { target: 'a', at: 0 }, right: { target: 'a', at: 1 } },
+  const html = markupWithMarks({
+    marks: {
+      pointers: { left: { target: 'a', at: 0 }, right: { target: 'a', at: 1 } },
+    },
+    phone: true,
   });
   const gap =
     textY(html, 'pointer-label', 'right') -
@@ -398,43 +417,29 @@ test('Chart on a phone moves a pointer label that would touch its neighbour to a
 });
 
 test('Chart on a desktop keeps neighbouring pointer labels that fit on one row', () => {
-  const withMarks = {
-    ...demoTrace,
-    steps: demoTrace.steps.map((step) => ({
-      ...step,
-      marks: {
-        ...step.marks,
-        pointers: { i: { target: 'a', at: 0 }, j: { target: 'a', at: 1 } },
-      },
-    })),
-  };
-  const html = renderToStaticMarkup(
-    <Chart trace={withMarks} stepIndex={0} phone={false} />,
-  );
+  const html = markupWithMarks({
+    marks: {
+      pointers: { i: { target: 'a', at: 0 }, j: { target: 'a', at: 1 } },
+    },
+    phone: false,
+  });
   expect(textY(html, 'pointer-label', 'j')).toBe(
     textY(html, 'pointer-label', 'i'),
   );
 });
 
 test('Chart on a phone spaces legend entries wider and draws the swatch larger', () => {
-  const withTags = {
-    ...demoTrace,
-    steps: demoTrace.steps.map((step) => ({
-      ...step,
-      marks: {
-        ...step.marks,
-        tags: {
-          a: [
-            { target: 'a', at: 0, tag: 'visited' },
-            { target: 'a', at: 1, tag: 'swapped' },
-          ],
-        },
+  const html = markupWithMarks({
+    marks: {
+      tags: {
+        a: [
+          { target: 'a', at: 0, tag: 'visited' },
+          { target: 'a', at: 1, tag: 'swapped' },
+        ],
       },
-    })),
-  };
-  const html = renderToStaticMarkup(
-    <Chart trace={withTags} stepIndex={0} phone={true} />,
-  );
+    },
+    phone: true,
+  });
   expect(html).toContain(
     '<rect class="legend-swatch tag-0" x="24" y="317.61904761904765" width="22" height="22">',
   );
@@ -444,19 +449,10 @@ test('Chart on a phone spaces legend entries wider and draws the swatch larger',
 });
 
 test('Chart on a phone scales the range label row to the larger text', () => {
-  const withRange = {
-    ...demoTrace,
-    steps: demoTrace.steps.map((step) => ({
-      ...step,
-      marks: {
-        ...step.marks,
-        ranges: { none: { target: 'a', from: 0, to: 0 } },
-      },
-    })),
-  };
-  const html = renderToStaticMarkup(
-    <Chart trace={withRange} stepIndex={0} phone={true} />,
-  );
+  const html = markupWithMarks({
+    marks: { ranges: { none: { target: 'a', from: 0, to: 0 } } },
+    phone: true,
+  });
   expect(html).toContain(
     '<text class="range-label band-0" data-range="none" x="29.142857142857142" y="77.14285714285714" text-anchor="middle">none</text>',
   );
